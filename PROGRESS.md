@@ -1,5 +1,12 @@
 # Progress Log
 
+## 2026-12-14 — Landing Page Premium Sesuai Mockup
+
+- Landing `/` dirombak mengikuti mockup premium enterprise SaaS: hero + dashboard, quick strip, fitur unggulan, band konvensional/syariah, showcase, akuntansi, keamanan, langkah instalasi, harga, FAQ, CTA, footer.
+- Visual memakai **screenshot aplikasi asli** (`public/marketing/screens/02-dashboard`, `05-simpanan`, `07-pinjaman`, `12-jurnal`, `16-laporan-keuangan`) — bukan mockup dashboard ilustratif.
+- Navigasi mobile, tab showcase (Dashboard/Simpanan/Pinjaman/Laporan), accordion FAQ, dan reveal-on-scroll berfungsi.
+- Build aset Vite dijalankan ulang; landing test diperluas (section utama + file screenshot) — total **163 test / 664 assertion** hijau.
+
 ## 2026-12-14 — Sesi Kepatuhan Syariah & Perbaikan Mesin Finansial
 
 - **Bunga simpanan**: hanya produk konvensional, selalu berjurnal (beban → simpanan/pajak), PPh final 4(2) dipotong, idempotent; jadwal harian diganti bulanan (menghindari double-post).

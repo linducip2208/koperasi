@@ -14,6 +14,14 @@ class LandingTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
         $response->assertSee('Koperasi');
+        $response->assertSee('Kelola Koperasi.');
+        $response->assertSee('Konvensional &amp; Syariah', false);
+        $response->assertSee('Jadwalkan Demo');
+        $response->assertSee('marketing/screens/02-dashboard.png', false);
+        $response->assertSee('Fitur Unggulan');
+        $response->assertSee('Pilih paket yang sesuai');
+        $this->assertFileExists(public_path('marketing/screens/02-dashboard.png'));
+        $this->assertFileExists(public_path('marketing/screens/12-jurnal.png'));
     }
 
     public function test_docs_page_returns_200(): void
