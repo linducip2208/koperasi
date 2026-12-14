@@ -2,26 +2,33 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Asset\AssetService;
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\AssetResource\Pages;
 use App\Models\Asset;
 use App\Models\Coa;
+use App\Models\Kas;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class AssetResource extends Resource
 {
     use HasRoleAccess;
 
     protected static ?string $permissionModule = 'asset';
+
     protected static ?string $model = Asset::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-cube';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Aset Tetap';
+
     protected static ?int $navigationSort = 52;
 
     public static function form(Form $form): Form
@@ -43,10 +50,10 @@ class AssetResource extends Resource
                         Forms\Components\Select::make('kategori')
                             ->label('Kategori')
                             ->options([
-                                'tanah'      => 'Tanah',
-                                'bangunan'   => 'Bangunan',
-                                'kendaraan'  => 'Kendaraan',
-                                'peralatan'  => 'Peralatan Kantor',
+                                'tanah' => 'Tanah',
+                                'bangunan' => 'Bangunan',
+                                'kendaraan' => 'Kendaraan',
+                                'peralatan' => 'Peralatan Kantor',
                                 'inventaris' => 'Inventaris',
                             ])
                             ->required()
@@ -81,7 +88,7 @@ class AssetResource extends Resource
                         Forms\Components\Select::make('metode_susut')
                             ->label('Metode Penyusutan')
                             ->options([
-                                'garis_lurus'   => 'Garis Lurus',
+                                'garis_lurus' => 'Garis Lurus',
                                 'saldo_menurun' => 'Saldo Menurun (Double Declining)',
                             ])
                             ->default('garis_lurus')
@@ -111,10 +118,10 @@ class AssetResource extends Resource
                         Forms\Components\Select::make('status')
                             ->label('Status')
                             ->options([
-                                'aktif'  => 'Aktif',
+                                'aktif' => 'Aktif',
                                 'dijual' => 'Dijual',
-                                'rusak'  => 'Rusak',
-                                'hapus'  => 'Dihapus',
+                                'rusak' => 'Rusak',
+                                'hapus' => 'Dihapus',
                             ])
                             ->default('aktif')
                             ->helperText('Status terkini aset'),
@@ -147,12 +154,12 @@ class AssetResource extends Resource
                             'dijual' => 'Dijual', 'rusak' => 'Rusak', 'hapus' => 'Dihapus',
                         ])->required()->default('dijual'),
                         Forms\Components\TextInput::make('harga_jual')->label('Harga Jual (Rp, 0 bila non-tunai)')->numeric()->default(0)->required(),
-                        Forms\Components\Select::make('kas_id')->label('Kas Penerima')->options(\App\Models\Kas::where('aktif', true)->pluck('nama', 'id'))->required(),
+                        Forms\Components\Select::make('kas_id')->label('Kas Penerima')->options(Kas::where('aktif', true)->pluck('nama', 'id'))->required(),
                     ])
                     ->requiresConfirmation()
                     ->action(function ($record, array $data) {
-                        \App\Domain\Asset\AssetService::lepas($record, (int) $data['harga_jual'], (int) $data['kas_id'], $data['status']);
-                        \Filament\Notifications\Notification::make()->title('Aset dilepas + jurnal tercatat.')->success()->send();
+                        AssetService::lepas($record, (int) $data['harga_jual'], (int) $data['kas_id'], $data['status']);
+                        Notification::make()->title('Aset dilepas + jurnal tercatat.')->success()->send();
                     }),
                 Tables\Actions\EditAction::make(),
             ]);
@@ -161,9 +168,9 @@ class AssetResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListAssets::route('/'),
+            'index' => Pages\ListAssets::route('/'),
             'create' => Pages\CreateAsset::route('/create'),
-            'edit'   => Pages\EditAsset::route('/{record}/edit'),
+            'edit' => Pages\EditAsset::route('/{record}/edit'),
         ];
     }
 }

@@ -9,6 +9,7 @@ use Illuminate\Console\Command;
 class PenyusutanAsetBulanan extends Command
 {
     protected $signature = 'koperasi:penyusutan-aset';
+
     protected $description = 'Hitung penyusutan aset bulanan + auto-jurnal';
 
     public function handle(): int
@@ -17,11 +18,13 @@ class PenyusutanAsetBulanan extends Command
         $count = 0;
 
         foreach ($asets as $aset) {
-            if ($aset->nilai_buku <= $aset->nilai_residu) continue;
+            if ($aset->nilai_buku <= $aset->nilai_residu) {
+                continue;
+            }
 
             $susut = $aset->susutBulanan();
             $aset->akumulasi_susut += $susut;
-            $aset->nilai_buku       = max($aset->nilai_residu, $aset->harga_perolehan - $aset->akumulasi_susut);
+            $aset->nilai_buku = max($aset->nilai_residu, $aset->harga_perolehan - $aset->akumulasi_susut);
             $aset->save();
 
             if ($aset->coa_susut_id && $aset->coa_akumulasi_id) {
@@ -38,6 +41,7 @@ class PenyusutanAsetBulanan extends Command
         }
 
         $this->info("Penyusutan dihitung untuk {$count} aset.");
+
         return self::SUCCESS;
     }
 }

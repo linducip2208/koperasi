@@ -17,30 +17,34 @@ class IndexNowSubmit extends Command
     public function handle(IndexNowService $service): int
     {
         if ($url = $this->option('url')) {
-            $this->info("Mengirim 1 URL ke IndexNow...");
+            $this->info('Mengirim 1 URL ke IndexNow...');
             $results = $service->submitSingle($url);
             $this->table(['Search Engine', 'Status', 'Success'], $this->formatResults($results));
+
             return self::SUCCESS;
         }
 
         if ($this->option('new')) {
-            $this->info("Membangun daftar URL dan mengirim yang baru...");
+            $this->info('Membangun daftar URL dan mengirim yang baru...');
             $allUrls = $service->buildAllUrls();
             $results = $service->submitNewOnly($allUrls);
             if (empty($results)) {
-                $this->info("Tidak ada URL baru. Semua sudah dikirim sebelumnya.");
+                $this->info('Tidak ada URL baru. Semua sudah dikirim sebelumnya.');
+
                 return self::SUCCESS;
             }
             $this->table(['Search Engine', 'Status', 'Success'], $this->formatResults($results));
+
             return self::SUCCESS;
         }
 
-        $this->info("Mengirim semua URL ke IndexNow (per 5000)...");
+        $this->info('Mengirim semua URL ke IndexNow (per 5000)...');
         $results = $service->submitAll();
         foreach ($results as $i => $batch) {
-            $this->info("Batch " . ($i + 1) . ":");
+            $this->info('Batch '.($i + 1).':');
             $this->table(['Search Engine', 'Status', 'Success'], $this->formatResults($batch));
         }
+
         return self::SUCCESS;
     }
 

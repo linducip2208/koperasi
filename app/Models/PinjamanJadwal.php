@@ -20,15 +20,15 @@ class PinjamanJadwal extends Model
 
     protected $casts = [
         'tanggal_jatuh_tempo' => 'date',
-        'tanggal_bayar'       => 'date',
-        'pokok'               => 'integer',
-        'margin'              => 'integer',
-        'total_angsuran'      => 'integer',
-        'saldo_pokok'         => 'integer',
-        'terbayar_pokok'      => 'integer',
-        'terbayar_margin'     => 'integer',
-        'denda'               => 'integer',
-        'terbayar_denda'      => 'integer',
+        'tanggal_bayar' => 'date',
+        'pokok' => 'integer',
+        'margin' => 'integer',
+        'total_angsuran' => 'integer',
+        'saldo_pokok' => 'integer',
+        'terbayar_pokok' => 'integer',
+        'terbayar_margin' => 'integer',
+        'denda' => 'integer',
+        'terbayar_denda' => 'integer',
     ];
 
     public function pinjaman()

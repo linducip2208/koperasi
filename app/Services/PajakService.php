@@ -26,6 +26,7 @@ class PajakService
         $pkp = max(0, $gajiTahunan - $ptkp);
 
         $pphTahunan = self::tarifProgresif($pkp);
+
         return (int) round($pphTahunan / 12);
     }
 
@@ -36,7 +37,10 @@ class PajakService
      */
     public static function hitungPphBungaSimpanan(int $bungaDiterima): int
     {
-        if ($bungaDiterima <= 240_000) return 0;
+        if ($bungaDiterima <= 240_000) {
+            return 0;
+        }
+
         return (int) round($bungaDiterima * 0.10);
     }
 
@@ -57,12 +61,12 @@ class PajakService
             $pph21 = self::hitungPph21($gajiBulanan, $k->status_pajak ?? 'tk0');
 
             return [
-                'nip'          => $k->nip,
-                'nama'         => $k->nama,
-                'npwp'         => $k->npwp,
-                'gaji_bruto'   => $gajiBulanan,
-                'pph21'        => $pph21,
-                'gaji_neto'    => $gajiBulanan - $pph21,
+                'nip' => $k->nip,
+                'nama' => $k->nama,
+                'npwp' => $k->npwp,
+                'gaji_bruto' => $gajiBulanan,
+                'pph21' => $pph21,
+                'gaji_neto' => $gajiBulanan - $pph21,
                 'status_pajak' => $k->status_pajak ?? 'tk0',
             ];
         });
@@ -92,32 +96,32 @@ class PajakService
             if ($pph > 0) {
                 $anggota = $tx->simpanan->anggota ?? null;
                 $detail[] = [
-                    'nama'  => $anggota?->nama ?? '-',
-                    'npwp'  => $anggota?->npwp ?? '-',
+                    'nama' => $anggota?->nama ?? '-',
+                    'npwp' => $anggota?->npwp ?? '-',
                     'bunga' => $bunga,
-                    'pph'   => $pph,
+                    'pph' => $pph,
                 ];
             }
         }
 
         return [
             'total_bunga' => $totalBunga,
-            'total_pph'   => $totalPph,
-            'detail'      => $detail,
+            'total_pph' => $totalPph,
+            'detail' => $detail,
         ];
     }
 
     private static function ptkp(string $status): int
     {
         return match ($status) {
-            'k0'   => 58_500_000,   // Kawin 0 tanggungan
-            'k1'   => 63_000_000,   // Kawin 1 tanggungan
-            'k2'   => 67_500_000,   // Kawin 2 tanggungan
-            'k3'   => 72_000_000,   // Kawin 3 tanggungan
-            'tk0'  => 54_000_000,   // Tidak kawin 0 tanggungan
-            'tk1'  => 58_500_000,
-            'tk2'  => 63_000_000,
-            'tk3'  => 67_500_000,
+            'k0' => 58_500_000,   // Kawin 0 tanggungan
+            'k1' => 63_000_000,   // Kawin 1 tanggungan
+            'k2' => 67_500_000,   // Kawin 2 tanggungan
+            'k3' => 72_000_000,   // Kawin 3 tanggungan
+            'tk0' => 54_000_000,   // Tidak kawin 0 tanggungan
+            'tk1' => 58_500_000,
+            'tk2' => 63_000_000,
+            'tk3' => 67_500_000,
             default => 54_000_000,
         };
     }

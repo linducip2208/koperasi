@@ -18,11 +18,11 @@ class PeriodeAkuntansi extends Model
     ];
 
     protected $casts = [
-        'tahun'         => 'integer',
-        'bulan'         => 'integer',
+        'tahun' => 'integer',
+        'bulan' => 'integer',
         'tanggal_mulai' => 'date',
         'tanggal_akhir' => 'date',
-        'closed_at'     => 'datetime',
+        'closed_at' => 'datetime',
     ];
 
     public function closedByUser()

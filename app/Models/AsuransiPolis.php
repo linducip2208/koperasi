@@ -19,13 +19,28 @@ class AsuransiPolis extends Model
 
     protected $casts = [
         'nilai_pertanggungan' => 'integer',
-        'premi'               => 'integer',
-        'tanggal_mulai'       => 'date',
-        'tanggal_akhir'       => 'date',
+        'premi' => 'integer',
+        'tanggal_mulai' => 'date',
+        'tanggal_akhir' => 'date',
     ];
 
-    public function produk()    { return $this->belongsTo(AsuransiProduk::class, 'produk_id'); }
-    public function anggota()   { return $this->belongsTo(Anggota::class); }
-    public function pinjaman()  { return $this->belongsTo(Pinjaman::class); }
-    public function klaim()     { return $this->hasMany(AsuransiKlaim::class, 'polis_id'); }
+    public function produk()
+    {
+        return $this->belongsTo(AsuransiProduk::class, 'produk_id');
+    }
+
+    public function anggota()
+    {
+        return $this->belongsTo(Anggota::class);
+    }
+
+    public function pinjaman()
+    {
+        return $this->belongsTo(Pinjaman::class);
+    }
+
+    public function klaim()
+    {
+        return $this->hasMany(AsuransiKlaim::class, 'polis_id');
+    }
 }

@@ -4,12 +4,13 @@ namespace App\Filament\Pages;
 
 use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Concerns\HasTranslatedNav;
+use App\Http\Controllers\PaymentWebhookController;
 use App\Models\WebhookEvent;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Tables;
-use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 
 class WebhookCenterPage extends Page implements HasTable
@@ -19,11 +20,17 @@ class WebhookCenterPage extends Page implements HasTable
     use InteractsWithTable;
 
     protected static ?string $permissionModule = 'setting';
+
     protected static ?string $navKey = 'Webhook Center';
+
     protected static ?string $navigationIcon = 'heroicon-o-arrow-path-rounded-square';
+
     protected static ?string $navigationGroup = 'SYSTEM';
+
     protected static ?string $navigationLabel = 'Webhook Center';
+
     protected static ?string $title = 'Webhook Center';
+
     protected static ?int $navigationSort = 95;
 
     protected static string $view = 'filament.pages.webhook-center';
@@ -49,7 +56,7 @@ class WebhookCenterPage extends Page implements HasTable
                     ->label('Proses Ulang')->icon('heroicon-o-arrow-path')->requiresConfirmation()
                     ->visible(fn ($r) => $r->status !== 'processed')
                     ->action(function ($record) {
-                        $controller = app(\App\Http\Controllers\PaymentWebhookController::class);
+                        $controller = app(PaymentWebhookController::class);
                         $req = request()->merge($record->raw ?? []);
                         try {
                             $resp = $controller->handle($req, (string) ($record->provider->kode ?? $record->payment_provider_id));

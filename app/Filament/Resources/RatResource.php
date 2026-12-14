@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\RatResource\Pages;
 use App\Models\Rat;
 use Filament\Forms;
@@ -9,18 +10,22 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
+use Illuminate\Support\Facades\URL;
 
 class RatResource extends Resource
 {
     use HasRoleAccess;
 
     protected static ?string $permissionModule = 'rat';
+
     protected static ?string $model = Rat::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-presentation-chart-bar';
+
     protected static ?string $navigationGroup = 'GOVERNANCE';
+
     protected static ?string $navigationLabel = 'Rapat Anggota Tahunan';
+
     protected static ?int $navigationSort = 71;
 
     public static function form(Form $form): Form
@@ -47,10 +52,10 @@ class RatResource extends Resource
                         Forms\Components\Select::make('status')
                             ->label('Status RAT')
                             ->options([
-                                'rencana'     => 'Rencana',
+                                'rencana' => 'Rencana',
                                 'berlangsung' => 'Sedang Berlangsung',
-                                'selesai'     => 'Selesai',
-                                'batal'       => 'Dibatalkan',
+                                'selesai' => 'Selesai',
+                                'batal' => 'Dibatalkan',
                             ])
                             ->default('rencana')
                             ->required()
@@ -126,7 +131,7 @@ class RatResource extends Resource
                 Tables\Columns\TextColumn::make('tanggal')->date('d M Y'),
                 Tables\Columns\TextColumn::make('lokasi'),
                 Tables\Columns\TextColumn::make('jumlah_hadir')->label('Hadir')
-                    ->description(fn ($record) => $record->jumlah_anggota_terdaftar . ' terdaftar (' . $record->quorumAktualPersen() . '%)'),
+                    ->description(fn ($record) => $record->jumlah_anggota_terdaftar.' terdaftar ('.$record->quorumAktualPersen().'%)'),
                 Tables\Columns\IconColumn::make('quorum_tercapai')->label('Quorum')->boolean(),
                 Tables\Columns\TextColumn::make('status')->badge()->color(fn ($state) => match ($state) {
                     'rencana' => 'gray', 'berlangsung' => 'info', 'selesai' => 'success', 'batal' => 'danger',
@@ -137,7 +142,7 @@ class RatResource extends Resource
                     ->label('QR Check-in')
                     ->icon('heroicon-o-qr-code')
                     ->color('success')
-                    ->url(fn ($record) => \Illuminate\Support\Facades\URL::signedRoute('rat.checkin', ['rat' => $record->id], now()->addDays(30)))
+                    ->url(fn ($record) => URL::signedRoute('rat.checkin', ['rat' => $record->id], now()->addDays(30)))
                     ->openUrlInNewTab(),
                 Tables\Actions\Action::make('buku')
                     ->label('Buku Tahunan')
@@ -153,9 +158,9 @@ class RatResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListRats::route('/'),
+            'index' => Pages\ListRats::route('/'),
             'create' => Pages\CreateRat::route('/create'),
-            'edit'   => Pages\EditRat::route('/{record}/edit'),
+            'edit' => Pages\EditRat::route('/{record}/edit'),
         ];
     }
 }

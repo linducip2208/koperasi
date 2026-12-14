@@ -27,5 +27,8 @@ class AuditFinding extends Model
             ->useLogName('audit');
     }
 
-    public function owner() { return $this->belongsTo(User::class, 'owner_id'); }
+    public function owner()
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
 }

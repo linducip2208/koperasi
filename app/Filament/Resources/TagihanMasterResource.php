@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\TagihanMasterResource\Pages;
 use App\Models\Coa;
-use App\Filament\Concerns\HasRoleAccess;
 use App\Models\TagihanMaster;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -15,14 +15,21 @@ use Filament\Tables\Table;
 class TagihanMasterResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'tagihan';
 
     protected static ?string $model = TagihanMaster::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-clipboard-document';
+
     protected static ?string $navigationGroup = 'SYSTEM';
+
     protected static ?string $navigationLabel = 'Master Iuran/Tagihan';
+
     protected static ?string $modelLabel = 'Iuran';
+
     protected static ?string $pluralModelLabel = 'Master Iuran/Tagihan';
+
     protected static ?int $navigationSort = 93;
 
     public static function form(Form $form): Form
@@ -35,8 +42,8 @@ class TagihanMasterResource extends Resource
                     ->placeholder('Iuran Wajib Bulanan'),
                 Forms\Components\TextInput::make('nominal')->prefix('Rp')->numeric()->required(),
                 Forms\Components\Select::make('siklus')->required()->options([
-                    'bulanan'      => 'Bulanan',
-                    'tahunan'      => 'Tahunan',
+                    'bulanan' => 'Bulanan',
+                    'tahunan' => 'Tahunan',
                     'sekali_bayar' => 'Sekali Bayar',
                 ])->default('bulanan'),
                 Forms\Components\Select::make('coa_id')->label('COA Pendapatan')
@@ -74,9 +81,9 @@ class TagihanMasterResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListTagihanMasters::route('/'),
+            'index' => Pages\ListTagihanMasters::route('/'),
             'create' => Pages\CreateTagihanMaster::route('/create'),
-            'edit'   => Pages\EditTagihanMaster::route('/{record}/edit'),
+            'edit' => Pages\EditTagihanMaster::route('/{record}/edit'),
         ];
     }
 }

@@ -10,6 +10,7 @@ use Filament\Tables\Table;
 class JadwalRelationManager extends RelationManager
 {
     protected static string $relationship = 'jadwal';
+
     protected static ?string $title = 'Jadwal Angsuran';
 
     public function form(Form $form): Form

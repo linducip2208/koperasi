@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\MemberDocumentResource\Pages;
 use App\Models\Anggota;
 use App\Models\MemberDocument;
@@ -10,17 +11,22 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
+use Illuminate\Support\Str;
 
 class MemberDocumentResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'anggota';
 
     protected static ?string $model = MemberDocument::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-folder';
+
     protected static ?string $navigationGroup = 'OPERASIONAL';
+
     protected static ?string $navigationLabel = 'Dokumen Anggota';
+
     protected static ?int $navigationSort = 5;
 
     public static function form(Form $form): Form
@@ -35,10 +41,10 @@ class MemberDocumentResource extends Resource
                 ])->required(),
                 Forms\Components\TextInput::make('nama')->label('Nama Dokumen')->required()->maxLength(255),
                 Forms\Components\FileUpload::make('file_path')->label('File')
-                    ->directory(fn ($get) => 'dokumen/' . date('Y/m'))
+                    ->directory(fn ($get) => 'dokumen/'.date('Y/m'))
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
                     ->maxSize(5120)->required()->columnSpanFull()
-                    ->getUploadedFileNameForStorageUsing(fn ($file) => \Illuminate\Support\Str::random(32) . '.' . $file->getClientOriginalExtension()),
+                    ->getUploadedFileNameForStorageUsing(fn ($file) => Str::random(32).'.'.$file->getClientOriginalExtension()),
                 Forms\Components\DatePicker::make('tanggal_berlaku')->label('Berlaku'),
                 Forms\Components\DatePicker::make('tanggal_kedaluwarsa')->label('Kedaluwarsa'),
                 Forms\Components\Select::make('status')->label('Status')->options([
@@ -73,7 +79,7 @@ class MemberDocumentResource extends Resource
                     ->form([Forms\Components\FileUpload::make('file')->label('File pengganti')
                         ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])->maxSize(5120)->required()->storeFiles(false)])
                     ->action(function ($record, array $data) {
-                        $path = $data['file']->store('dokumen/' . date('Y/m'), 'local');
+                        $path = $data['file']->store('dokumen/'.date('Y/m'), 'local');
                         $record->update([
                             'file_path' => $path, 'versi' => $record->versi + 1,
                             'mime' => $data['file']->getMimeType(), 'ukuran' => $data['file']->getSize(),

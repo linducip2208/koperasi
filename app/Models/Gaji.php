@@ -20,15 +20,18 @@ class Gaji extends Model
     ];
 
     protected $casts = [
-        'tanggal_bayar'   => 'date',
-        'gaji_pokok'      => 'integer', 'total_tunjangan' => 'integer',
-        'lembur'          => 'integer', 'total_potongan' => 'integer',
-        'pph21'           => 'integer', 'bpjs_potongan' => 'integer',
-        'total_bruto'     => 'integer', 'total_netto'  => 'integer',
-        'detail'          => 'array',
+        'tanggal_bayar' => 'date',
+        'gaji_pokok' => 'integer', 'total_tunjangan' => 'integer',
+        'lembur' => 'integer', 'total_potongan' => 'integer',
+        'pph21' => 'integer', 'bpjs_potongan' => 'integer',
+        'total_bruto' => 'integer', 'total_netto' => 'integer',
+        'detail' => 'array',
     ];
 
-    public function karyawan() { return $this->belongsTo(Karyawan::class); }
+    public function karyawan()
+    {
+        return $this->belongsTo(Karyawan::class);
+    }
 
     public function jurnal()
     {

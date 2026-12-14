@@ -9,15 +9,21 @@ trait HasTranslatedNav
 {
     public static function getNavigationLabel(): string
     {
-        if (! isset(static::$navKey)) return static::$navigationLabel ?? '';
+        if (! isset(static::$navKey)) {
+            return static::$navigationLabel ?? '';
+        }
         $t = __('nav.'.static::$navKey);
+
         return $t === 'nav.'.static::$navKey ? static::$navigationLabel ?? static::$navKey : $t;
     }
 
-    public function getTitle(): string | Htmlable
+    public function getTitle(): string|Htmlable
     {
-        if (! isset(static::$navKey)) return static::$title ?? '';
+        if (! isset(static::$navKey)) {
+            return static::$title ?? '';
+        }
         $t = __('nav.'.static::$navKey);
+
         return $t === 'nav.'.static::$navKey ? (static::$title ?? static::$navKey) : $t;
     }
 }

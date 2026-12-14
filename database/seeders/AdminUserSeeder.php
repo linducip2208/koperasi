@@ -14,10 +14,10 @@ class AdminUserSeeder extends Seeder
             ['email' => 'admin@koperasi.local'],
             [
                 'tenant_id' => 1,
-                'name'      => 'Super Admin',
-                'nip'       => 'ADM001',
-                'password'  => Hash::make('admin123'),
-                'aktif'     => true,
+                'name' => 'Super Admin',
+                'nip' => 'ADM001',
+                'password' => Hash::make('admin123'),
+                'aktif' => true,
             ]
         );
 

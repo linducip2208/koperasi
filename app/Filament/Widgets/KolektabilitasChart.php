@@ -3,7 +3,6 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Pinjaman;
-use App\Filament\Widgets\DashboardWidgetFilter;
 use Filament\Widgets\ChartWidget;
 
 class KolektabilitasChart extends ChartWidget
@@ -11,8 +10,11 @@ class KolektabilitasChart extends ChartWidget
     use DashboardWidgetFilter;
 
     protected static ?string $heading = '🎯 Distribusi Kolektabilitas Pinjaman';
+
     protected static ?int $sort = 3;
+
     protected int|string|array $columnSpan = 1;
+
     protected static ?string $maxHeight = '280px';
 
     protected function getData(): array

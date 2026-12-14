@@ -5,14 +5,16 @@ namespace App\Filament\Widgets;
 use App\Models\Anggota;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Widgets\DashboardWidgetFilter;
 use Filament\Widgets\TableWidget as BaseWidget;
 
 class TopAnggotaTable extends BaseWidget
 {
     use DashboardWidgetFilter;
+
     protected static ?int $sort = 4;
+
     protected int|string|array $columnSpan = 1;
+
     protected static ?string $heading = '🏆 Top 10 Anggota — Saldo Terbesar';
 
     public function table(Table $table): Table

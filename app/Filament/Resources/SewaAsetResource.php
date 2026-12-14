@@ -2,28 +2,35 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\SewaAsetResource\Pages;
-use App\Models\SewaAset;
-use App\Models\Asset;
 use App\Models\Anggota;
+use App\Models\Asset;
+use App\Models\SewaAset;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class SewaAsetResource extends Resource
 {
     use HasRoleAccess;
 
     protected static ?string $permissionModule = 'asset';
+
     protected static ?string $model = SewaAset::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-key';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Sewa Aset';
+
     protected static ?string $modelLabel = 'Sewa Aset';
+
     protected static ?string $pluralModelLabel = 'Sewa Aset';
+
     protected static ?int $navigationSort = 54;
 
     public static function form(Form $form): Form
@@ -75,9 +82,9 @@ class SewaAsetResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListSewaAsets::route('/'),
+            'index' => Pages\ListSewaAsets::route('/'),
             'create' => Pages\CreateSewaAset::route('/create'),
-            'edit'   => Pages\EditSewaAset::route('/{record}/edit'),
+            'edit' => Pages\EditSewaAset::route('/{record}/edit'),
         ];
     }
 }

@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\TokoBarangResource\Pages;
 use App\Filament\Concerns\HasRoleAccess;
+use App\Filament\Resources\TokoBarangResource\Pages;
 use App\Models\TokoBarang;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -14,15 +14,21 @@ use Filament\Tables\Table;
 class TokoBarangResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'pos';
 
     protected static ?string $model = TokoBarang::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-shopping-bag';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Master Barang';
+
     protected static ?string $modelLabel = 'Barang';
+
     protected static ?string $pluralModelLabel = 'Master Barang';
+
     protected static ?int $navigationSort = 24;
 
     public static function form(Form $form): Form
@@ -79,9 +85,9 @@ class TokoBarangResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListTokoBarangs::route('/'),
+            'index' => Pages\ListTokoBarangs::route('/'),
             'create' => Pages\CreateTokoBarang::route('/create'),
-            'edit'   => Pages\EditTokoBarang::route('/{record}/edit'),
+            'edit' => Pages\EditTokoBarang::route('/{record}/edit'),
         ];
     }
 }

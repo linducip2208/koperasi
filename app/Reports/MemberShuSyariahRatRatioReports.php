@@ -3,13 +3,17 @@
 namespace App\Reports\Domain;
 
 use App\Domain\Akuntansi\LaporanKeuanganService;
+use App\Domain\Syariah\ZakatService;
 use App\Models\Anggota;
+use App\Models\InvestasiTerikat;
 use App\Models\Pinjaman;
 use App\Models\PinjamanPembayaran;
 use App\Models\Rat;
 use App\Models\ShuDistribusi;
 use App\Models\ShuPerhitungan;
 use App\Models\Simpanan;
+use App\Models\SimpananTransaksi;
+use App\Models\ZakatTransaksi;
 use App\Reports\ReportDefinition;
 use App\Reports\ReportFilter;
 use App\Reports\ReportResult;
@@ -299,15 +303,253 @@ class SyariahRevenueReport extends ReportDefinition
             ->whereHas('pinjaman.produk', fn ($q) => $q->whereIn('akad_type', SyariahPortfolioReport::SYARIAH_AKAD));
         $margin = (int) (clone $bayar)->sum('alokasi_margin');
         $denda = (int) (clone $bayar)->sum('alokasi_denda');
+        $bagiHasil = (int) SimpananTransaksi::where('jenis', 'bagi_hasil')
+            ->whereDate('tanggal', '>=', $params['dari'])
+            ->whereDate('tanggal', '<=', $params['sampai'])
+            ->sum('jumlah');
 
         return new ReportResult(
             [['key' => 'pos', 'label' => 'Pos'], $this->moneyCol('nilai', 'Nilai (Rp)')],
             [
-                ['pos' => 'Margin/ujrah diterima', 'nilai' => $margin],
-                ['pos' => 'Denda (ta’zir)', 'nilai' => $denda],
-                ['pos' => 'Total pendapatan syariah', 'nilai' => $margin + $denda],
+                ['pos' => 'Margin/ujrah diterima (pendapatan)', 'nilai' => $margin],
+                ['pos' => 'Bagi hasil disalurkan ke anggota', 'nilai' => $bagiHasil],
+                ['pos' => 'Ta’zir disalurkan ke dana sosial (bukan pendapatan)', 'nilai' => $denda],
+                ['pos' => 'Total pendapatan syariah', 'nilai' => $margin],
             ],
             [], []
+        );
+    }
+}
+
+class ZakatReport extends ReportDefinition
+{
+    public function key(): string
+    {
+        return 'zakat-infaq';
+    }
+
+    public function name(): string
+    {
+        return 'Zakat, Infaq & Sedekah';
+    }
+
+    public function description(): string
+    {
+        return 'Penerimaan dan penyaluran dana zakat/infaq/sedekah per jenis pada periode.';
+    }
+
+    public function category(): string
+    {
+        return 'syariah';
+    }
+
+    public function filters(): array
+    {
+        return ReportFilter::dateRange();
+    }
+
+    public function run(array $params): ReportResult
+    {
+        $rows = ZakatTransaksi::query()
+            ->whereDate('tanggal', '>=', $params['dari'])
+            ->whereDate('tanggal', '<=', $params['sampai'])
+            ->selectRaw('jenis, arah, COUNT(*) as transaksi, SUM(jumlah) as total')
+            ->groupBy('jenis', 'arah')
+            ->orderBy('jenis')
+            ->get()
+            ->map(fn ($r) => [
+                'jenis' => ucwords(str_replace('_', ' ', (string) $r->jenis)),
+                'arah' => $r->arah === 'masuk' ? 'Penerimaan' : 'Penyaluran',
+                'transaksi' => (int) $r->transaksi,
+                'total' => (int) $r->total,
+            ])->all();
+
+        return new ReportResult(
+            [
+                ['key' => 'jenis', 'label' => 'Jenis', 'format' => 'badge'],
+                ['key' => 'arah', 'label' => 'Arah'],
+                ['key' => 'transaksi', 'label' => 'Transaksi', 'align' => 'right'],
+                $this->moneyCol('total', 'Total'),
+            ],
+            $rows,
+            ['transaksi' => collect($rows)->sum('transaksi'), 'total' => collect($rows)->sum('total')],
+            []
+        );
+    }
+}
+
+class BagiHasilReport extends ReportDefinition
+{
+    public function key(): string
+    {
+        return 'syariah-bagi-hasil';
+    }
+
+    public function name(): string
+    {
+        return 'Distribusi Bagi Hasil Mudharabah';
+    }
+
+    public function description(): string
+    {
+        return 'Rincian bagi hasil yang dibagikan ke rekening simpanan mudharabah.';
+    }
+
+    public function category(): string
+    {
+        return 'syariah';
+    }
+
+    public function filters(): array
+    {
+        return ReportFilter::dateRange();
+    }
+
+    public function run(array $params): ReportResult
+    {
+        $trx = SimpananTransaksi::with(['simpanan.anggota', 'simpanan.produk'])
+            ->where('jenis', 'bagi_hasil')
+            ->whereDate('tanggal', '>=', $params['dari'])
+            ->whereDate('tanggal', '<=', $params['sampai'])
+            ->orderBy('tanggal')
+            ->get();
+
+        $rows = $trx->map(fn (SimpananTransaksi $t) => [
+            'tanggal' => $t->tanggal?->toDateString(),
+            'anggota' => $t->simpanan?->anggota?->nama ?? '—',
+            'rekening' => $t->simpanan?->nomor_rekening ?? '—',
+            'produk' => $t->simpanan?->produk?->nama ?? '—',
+            'jumlah' => (int) $t->jumlah,
+        ])->all();
+
+        return new ReportResult(
+            [
+                ['key' => 'tanggal', 'label' => 'Tanggal'],
+                ['key' => 'anggota', 'label' => 'Anggota'],
+                ['key' => 'rekening', 'label' => 'No. Rekening'],
+                ['key' => 'produk', 'label' => 'Produk'],
+                $this->moneyCol('jumlah', 'Bagi Hasil'),
+            ],
+            $rows,
+            ['jumlah' => collect($rows)->sum('jumlah')],
+            []
+        );
+    }
+}
+
+class ZakatFundReport extends ReportDefinition
+{
+    public function key(): string
+    {
+        return 'zakat-dana';
+    }
+
+    public function name(): string
+    {
+        return 'Sumber & Penggunaan Dana Zakat';
+    }
+
+    public function description(): string
+    {
+        return 'Saldo awal, penerimaan, penyaluran, dan saldo akhir dana zakat/infaq (PSAK 109).';
+    }
+
+    public function category(): string
+    {
+        return 'syariah';
+    }
+
+    public function filters(): array
+    {
+        return ReportFilter::dateRange();
+    }
+
+    public function run(array $params): ReportResult
+    {
+        $rows = ZakatService::laporanDana($params['dari'], $params['sampai']);
+
+        return new ReportResult(
+            [
+                ['key' => 'fund', 'label' => 'Dana'],
+                $this->moneyCol('saldo_awal', 'Saldo Awal'),
+                $this->moneyCol('penerimaan', 'Penerimaan'),
+                $this->moneyCol('penyaluran', 'Penyaluran'),
+                $this->moneyCol('saldo_akhir', 'Saldo Akhir'),
+            ],
+            $rows,
+            [
+                'saldo_awal' => collect($rows)->sum('saldo_awal'),
+                'penerimaan' => collect($rows)->sum('penerimaan'),
+                'penyaluran' => collect($rows)->sum('penyaluran'),
+                'saldo_akhir' => collect($rows)->sum('saldo_akhir'),
+            ],
+            []
+        );
+    }
+}
+
+class InvestasiTerikatReport extends ReportDefinition
+{
+    public function key(): string
+    {
+        return 'syariah-investasi-terikat';
+    }
+
+    public function name(): string
+    {
+        return 'Investasi Terikat (PSAK 106)';
+    }
+
+    public function description(): string
+    {
+        return 'Dana investasi terikat per investor, nisbah, bagi hasil, dan status.';
+    }
+
+    public function category(): string
+    {
+        return 'syariah';
+    }
+
+    public function filters(): array
+    {
+        return ReportFilter::dateRange();
+    }
+
+    public function run(array $params): ReportResult
+    {
+        $rows = InvestasiTerikat::with('bagiHasil')
+            ->whereDate('tanggal_mulai', '<=', $params['sampai'])
+            ->orderBy('nama_investor')
+            ->get()
+            ->map(fn (InvestasiTerikat $i) => [
+                'nomor' => $i->nomor,
+                'investor' => $i->nama_investor,
+                'jenis' => ucwords(str_replace('_', ' ', (string) $i->jenis)),
+                'nilai' => (int) $i->nilai_penyertaan,
+                'nisbah' => (float) $i->nisbah_investor,
+                'bagi_hasil' => (int) $i->bagiHasil
+                    ->where('tanggal', '>=', $params['dari'])
+                    ->where('tanggal', '<=', $params['sampai'])
+                    ->sum('porsi_investor'),
+                'status' => $i->status,
+            ])->all();
+
+        return new ReportResult(
+            [
+                ['key' => 'nomor', 'label' => 'Nomor'],
+                ['key' => 'investor', 'label' => 'Investor'],
+                ['key' => 'jenis', 'label' => 'Jenis', 'format' => 'badge'],
+                $this->moneyCol('nilai', 'Penyertaan'),
+                ['key' => 'nisbah', 'label' => 'Nisbah %', 'align' => 'right'],
+                $this->moneyCol('bagi_hasil', 'Bagi Hasil'),
+                ['key' => 'status', 'label' => 'Status', 'format' => 'badge'],
+            ],
+            $rows,
+            [
+                'nilai' => collect($rows)->sum('nilai'),
+                'bagi_hasil' => collect($rows)->sum('bagi_hasil'),
+            ],
+            []
         );
     }
 }

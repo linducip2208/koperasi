@@ -12,7 +12,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Jurnal extends Model
 {
-    use BelongsToTenant, SoftDeletes, LogsActivity;
+    use BelongsToTenant, LogsActivity, SoftDeletes;
 
     public function getActivitylogOptions(): LogOptions
     {
@@ -43,12 +43,12 @@ class Jurnal extends Model
     ];
 
     protected $casts = [
-        'tanggal'      => 'date',
-        'posted_at'    => 'datetime',
-        'is_posted'    => 'boolean',
-        'total_debit'  => 'integer',
+        'tanggal' => 'date',
+        'posted_at' => 'datetime',
+        'is_posted' => 'boolean',
+        'total_debit' => 'integer',
         'total_kredit' => 'integer',
-        'meta'         => 'array',
+        'meta' => 'array',
     ];
 
     public function details(): HasMany

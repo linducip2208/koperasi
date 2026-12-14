@@ -9,6 +9,9 @@ Base: `/api/v1/*` (alias legacy `/api/*` tetap hidup). Auth Sanctum token.
 | GET | `/api/v1/me` | token | 120/menit |
 | GET | `/api/v1/simpanan` | token (milik sendiri) | 120/menit |
 | GET | `/api/v1/pinjaman` | token (milik sendiri) | 120/menit |
+| GET | `/api/v1/syariah/ringkasan` | token (milik sendiri) | 120/menit |
+| GET | `/api/v1/syariah/akad` | token (milik sendiri) | 120/menit |
+| GET | `/api/v1/syariah/bagi-hasil` | token (milik sendiri) | 120/menit |
 
 | GET | `/api/v1/transaksi` | token (milik sendiri, paginasi) | 120/menit |
 | GET | `/api/v1/notifikasi` | token (pengumuman + jatuh tempo 7 hari) | 120/menit |

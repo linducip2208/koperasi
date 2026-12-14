@@ -4,6 +4,9 @@ namespace App\Filament\Pages;
 
 use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Concerns\HasTranslatedNav;
+use App\Models\Coa;
+use App\Models\SavedReport;
+use App\Reports\ReportDefinition;
 use App\Reports\ReportRegistry;
 use App\Reports\ReportRunner;
 use Filament\Forms\Components\DatePicker;
@@ -21,19 +24,29 @@ class ReportViewerPage extends Page implements HasForms
     use InteractsWithForms;
 
     protected static ?string $permissionModule = 'laporan';
+
     protected static ?string $navKey = 'Report Viewer';
+
     protected static ?string $navigationIcon = 'heroicon-o-magnifying-glass';
+
     protected static ?string $navigationGroup = 'REPORTS';
+
     protected static ?string $navigationLabel = 'Lihat Report';
+
     protected static ?string $title = 'Report Viewer';
+
     protected static ?int $navigationSort = 51;
+
     protected static bool $shouldRegisterNavigation = false;
 
     protected static string $view = 'filament.pages.report-viewer';
 
     public ?string $reportKey = null;
+
     public ?array $data = [];
+
     public array $result = [];
+
     public string $error = '';
 
     public function mount(): void
@@ -48,7 +61,7 @@ class ReportViewerPage extends Page implements HasForms
         $this->runReport();
     }
 
-    public function definition(): ?\App\Reports\ReportDefinition
+    public function definition(): ?ReportDefinition
     {
         return $this->reportKey ? ReportRegistry::find($this->reportKey) : null;
     }
@@ -63,22 +76,27 @@ class ReportViewerPage extends Page implements HasForms
                     ->options($this->selectOptions($f))->searchable()
                     ->placeholder($f['placeholder'] ?? 'Semua'),
                 'account' => Select::make($f['name'])->label($f['label'])
-                    ->options(\App\Models\Coa::where('is_postable', true)->where('is_aktif', true)->orderBy('kode')->pluck('nama', 'id'))
+                    ->options(Coa::where('is_postable', true)->where('is_aktif', true)->orderBy('kode')->pluck('nama', 'id'))
                     ->searchable()->placeholder($f['placeholder'] ?? 'Pilih…'),
                 default => TextInput::make($f['name'])->label($f['label']),
             };
         }
+
         return $form->schema($schema)->columns(4)->statePath('data');
     }
 
     protected function selectOptions(array $f): array
     {
-        if (isset($f['options'])) return $f['options'];
+        if (isset($f['options'])) {
+            return $f['options'];
+        }
         if (isset($f['model'])) {
             $model = $f['model'];
             $label = $f['option_label'] ?? 'nama';
+
             return $model::orderBy($label)->limit(500)->pluck($label, 'id')->all();
         }
+
         return [];
     }
 
@@ -87,7 +105,7 @@ class ReportViewerPage extends Page implements HasForms
         $this->error = '';
         try {
             $this->result = ReportRunner::run($this->reportKey, $this->data ?? [])->toArray();
-            \App\Models\SavedReport::updateOrCreate(
+            SavedReport::updateOrCreate(
                 ['user_id' => auth()->id(), 'report_key' => $this->reportKey],
                 ['name' => $this->definition()->name(), 'params' => $this->data ?? [], 'last_run_at' => now()]
             );

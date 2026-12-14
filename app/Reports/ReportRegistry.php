@@ -35,6 +35,7 @@ class ReportRegistry
             Financial\CashForecastReport::class,
             Financial\BudgetActualReport::class,
             Financial\InventoryValuationReport::class,
+            Financial\BranchConsolidationReport::class,
             // Savings
             Savings\SavingsSummaryReport::class,
             Savings\SavingsGrowthReport::class,
@@ -56,6 +57,10 @@ class ReportRegistry
             Domain\ShuReport::class,
             Domain\SyariahPortfolioReport::class,
             Domain\SyariahRevenueReport::class,
+            Domain\ZakatReport::class,
+            Domain\ZakatFundReport::class,
+            Domain\BagiHasilReport::class,
+            Domain\InvestasiTerikatReport::class,
             Domain\RatAnnualReport::class,
             Domain\FinancialRatioReport::class,
         ];

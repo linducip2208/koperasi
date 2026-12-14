@@ -1,6 +1,6 @@
 # Report Center
 
-Arsitektur: `app/Reports/` — `ReportDefinition` (key/nama/kategori/permission/filter/run/export) → `ReportRunner` (otorisasi + audit) → `ReportExporter` (CSV streaming / Excel / PDF branded). Registri: `ReportRegistry` (30 report). Semua angka dari database live.
+Arsitektur: `app/Reports/` — `ReportDefinition` (key/nama/kategori/permission/filter/run/export) → `ReportRunner` (otorisasi + audit) → `ReportExporter` (CSV streaming / Excel / PDF branded). Registri: `ReportRegistry` (35 report). Semua angka dari database live.
 
 ## Lokasi
 
@@ -8,9 +8,9 @@ Arsitektur: `app/Reports/` — `ReportDefinition` (key/nama/kategori/permission/
 - API: `GET /api/v1/reports`, `GET /api/v1/reports/{key}`, `POST /api/v1/reports/{key}/run`, `POST /api/v1/reports/{key}/export`.
 - CLI: `reports:list`, `reports:health`, `reports:generate`, `reports:scheduled` (harian 06:30).
 
-## Daftar report (30)
+## Daftar report (35)
 
-Keuangan: neraca, laba-rugi, arus-kas, perubahan-ekuitas, trial-balance, buku-besar, jurnal-umum, posisi-kas, rekap-pendapatan-beban, piutang-hutang. Simpanan: ringkasan, pertumbuhan, mutasi, dorman, top. Pinjaman: portofolio, pencairan, koleksi, tunggakan, aging-7-bucket, jatuh-tempo, restrukturisasi, risiko. Anggota: pertumbuhan, statement. SHU, syariah (portofolio akad, pendapatan), RAT tahunan, rasio keuangan (likuiditas/solvabilitas/profitabilitas + ambang).
+Keuangan: neraca, laba-rugi, arus-kas, perubahan-ekuitas, trial-balance, buku-besar, jurnal-umum, posisi-kas, rekap-pendapatan-beban, piutang-hutang, **konsolidasi cabang**. Simpanan: ringkasan, pertumbuhan, mutasi, dorman, top. Pinjaman: portofolio, pencairan, koleksi, tunggakan, aging-7-bucket, jatuh-tempo, restrukturisasi, risiko. Anggota: pertumbuhan, statement. SHU, syariah (portofolio akad, pendapatan, distribusi bagi hasil, zakat/infaq, **sumber & penggunaan dana zakat**, **investasi terikat**), RAT tahunan, rasio keuangan (likuiditas/solvabilitas/profitabilitas + ambang).
 
 ## Drill-down
 

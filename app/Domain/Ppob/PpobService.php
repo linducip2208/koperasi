@@ -4,6 +4,7 @@ namespace App\Domain\Ppob;
 
 use App\Models\PpobProduk;
 use App\Models\PpobTransaksi;
+use App\Models\Setting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -16,9 +17,10 @@ class PpobService
 {
     public static function provider(): PpobProviderInterface
     {
-        $name = \App\Models\Setting::get('ppob_provider', 'manual', 'ppob');
+        $name = Setting::get('ppob_provider', 'manual', 'ppob');
+
         return match ($name) {
-            default => new ManualPpobProvider(),
+            default => new ManualPpobProvider,
         };
     }
 
@@ -35,7 +37,9 @@ class PpobService
 
         return DB::transaction(function () use ($anggotaId, $tenantId, $produk, $noTujuan, $key) {
             $existing = PpobTransaksi::where('nomor', $key)->first();
-            if ($existing) return $existing; // retry aman — tidak dobel
+            if ($existing) {
+                return $existing;
+            } // retry aman — tidak dobel
 
             $trx = PpobTransaksi::create([
                 'tenant_id' => $tenantId,
@@ -53,6 +57,7 @@ class PpobService
                 $hasil = static::provider()->beli($produk, $noTujuan);
             } catch (\Throwable $e) {
                 $trx->update(['status' => 'gagal', 'keterangan' => 'Supplier error: '.class_basename($e)]);
+
                 return $trx;
             }
 

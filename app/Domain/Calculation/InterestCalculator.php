@@ -7,11 +7,10 @@ interface InterestCalculator
     /**
      * Generate jadwal angsuran.
      *
-     * @param int   $pokok    Pokok pinjaman (rupiah)
-     * @param float $rate     Bunga/margin per tahun (% — e.g. 12 = 12%)
-     * @param int   $tenor    Tenor dalam bulan
-     * @param array $opts     Opsi tambahan (nisbah_anggota, ekspektasi_bagi_hasil, dll)
-     *
+     * @param  int  $pokok  Pokok pinjaman (rupiah)
+     * @param  float  $rate  Bunga/margin per tahun (% — e.g. 12 = 12%)
+     * @param  int  $tenor  Tenor dalam bulan
+     * @param  array  $opts  Opsi tambahan (nisbah_anggota, ekspektasi_bagi_hasil, dll)
      * @return array{
      *   total_pokok: int,
      *   total_margin: int,

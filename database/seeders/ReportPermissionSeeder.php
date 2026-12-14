@@ -39,9 +39,13 @@ class ReportPermissionSeeder extends Seeder
 
         foreach ($grant as $roleName => $names) {
             $role = Role::where('name', $roleName)->where('guard_name', 'web')->first();
-            if (! $role) continue;
+            if (! $role) {
+                continue;
+            }
             foreach ($names as $n) {
-                if (! $role->hasPermissionTo($n)) $role->givePermissionTo($n);
+                if (! $role->hasPermissionTo($n)) {
+                    $role->givePermissionTo($n);
+                }
             }
         }
     }

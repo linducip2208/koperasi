@@ -5,6 +5,7 @@ namespace App\Domain\Notifikasi;
 use App\Jobs\SendWhatsApp;
 use App\Models\Anggota;
 use App\Models\NotifikasiTemplate;
+use App\Models\Tenant;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -22,7 +23,7 @@ class NotifikasiService
             'nomor_akad' => $data['nomor_akad'] ?? '-',
             'nominal' => 'Rp '.number_format($data['jumlah'] ?? 0, 0, ',', '.'),
             'jatuh_tempo' => $data['jatuh_tempo'] ?? '-',
-            'koperasi' => \App\Models\Tenant::current()?->displayName() ?? config('app.name'),
+            'koperasi' => Tenant::current()?->displayName() ?? config('app.name'),
         ];
         $fallback = "Yth. {nama},\n\nKami ingatkan angsuran pinjaman Anda akan jatuh tempo:\n"
             ."• No. Akad: {nomor_akad}\n• Jumlah: {nominal}\n• Jatuh Tempo: {jatuh_tempo}\n\nMohon segera melakukan pembayaran. Terima kasih.";
@@ -36,7 +37,7 @@ class NotifikasiService
             'nama' => $anggota->nama,
             'rekening' => $nomorRekening,
             'nominal' => 'Rp '.number_format($jumlah, 0, ',', '.'),
-            'koperasi' => \App\Models\Tenant::current()?->displayName() ?? config('app.name'),
+            'koperasi' => Tenant::current()?->displayName() ?? config('app.name'),
         ];
         $fallback = "Yth. {nama},\n\nSetoran simpanan Anda telah berhasil:\n• Rek: {rekening}\n• Jumlah: {nominal}\n\nTerima kasih.";
 
@@ -50,7 +51,7 @@ class NotifikasiService
             'nomor_akad' => $nomorAkad,
             'status' => $disetujui ? 'DISETUJUI' : 'DITOLAK',
             'alasan' => $alasan ? "\nAlasan: {$alasan}" : '',
-            'koperasi' => \App\Models\Tenant::current()?->displayName() ?? config('app.name'),
+            'koperasi' => Tenant::current()?->displayName() ?? config('app.name'),
         ];
         $fallback = "Yth. {nama},\n\nPengajuan pinjaman Anda nomor {nomor_akad} telah {status}.{alasan}\n\nSilakan menghubungi koperasi untuk informasi lebih lanjut.";
 
@@ -79,16 +80,19 @@ class NotifikasiService
         foreach ($vars as $k => $v) {
             $template = str_replace('{'.$k.'}', (string) $v, $template);
         }
+
         return $template;
     }
 
     protected static function sendEmail(string $to, string $subject, string $body): void
     {
         try {
-            $tenant = \App\Models\Tenant::current();
+            $tenant = Tenant::current();
             Mail::raw($body, function ($mail) use ($to, $subject, $tenant) {
                 $mail->to($to)->subject($subject);
-                if ($tenant?->email) $mail->from($tenant->email, $tenant->displayName());
+                if ($tenant?->email) {
+                    $mail->from($tenant->email, $tenant->displayName());
+                }
             });
         } catch (\Throwable $e) {
             Log::warning('Email send error: '.class_basename($e));

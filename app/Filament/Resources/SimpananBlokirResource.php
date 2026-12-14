@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\SimpananBlokirResource\Pages;
 use App\Models\Simpanan;
-use App\Filament\Concerns\HasRoleAccess;
 use App\Models\SimpananBlokir;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -15,14 +15,21 @@ use Filament\Tables\Table;
 class SimpananBlokirResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'simpanan';
 
     protected static ?string $model = SimpananBlokir::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-lock-closed';
+
     protected static ?string $navigationGroup = 'OPERASIONAL';
+
     protected static ?string $navigationLabel = 'Blokir Simpanan';
+
     protected static ?string $modelLabel = 'Blokir';
+
     protected static ?string $pluralModelLabel = 'Blokir Simpanan';
+
     protected static ?int $navigationSort = 15;
 
     public static function form(Form $form): Form
@@ -31,7 +38,7 @@ class SimpananBlokirResource extends Resource
             Forms\Components\Grid::make(2)->schema([
                 Forms\Components\Select::make('simpanan_id')->label('Rekening Simpanan')
                     ->options(fn () => Simpanan::with('anggota')->where('status', 'aktif')->limit(100)->get()
-                        ->mapWithKeys(fn ($s) => [$s->id => $s->nomor_rekening . ' — ' . ($s->anggota->nama ?? '')]))
+                        ->mapWithKeys(fn ($s) => [$s->id => $s->nomor_rekening.' — '.($s->anggota->nama ?? '')]))
                     ->searchable()->required(),
                 Forms\Components\TextInput::make('jumlah')->prefix('Rp')->numeric()->required()->minValue(1),
                 Forms\Components\TextInput::make('alasan')->required()->maxLength(255)
@@ -64,9 +71,9 @@ class SimpananBlokirResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListSimpananBlokirs::route('/'),
+            'index' => Pages\ListSimpananBlokirs::route('/'),
             'create' => Pages\CreateSimpananBlokir::route('/create'),
-            'edit'   => Pages\EditSimpananBlokir::route('/{record}/edit'),
+            'edit' => Pages\EditSimpananBlokir::route('/{record}/edit'),
         ];
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Models\KasTransaksi;
+use App\Models\PinjamanPembayaran;
 use App\Models\SimpananTransaksi;
 use App\Models\TokoPenjualan;
 use Filament\Widgets\Widget;
@@ -12,7 +13,9 @@ class KasirTodayWidget extends Widget
     use DashboardWidgetFilter;
 
     protected static ?int $sort = 6;
+
     protected int|string|array $columnSpan = 'full';
+
     protected static string $view = 'filament.widgets.kasir-today';
 
     protected static function isVisibleToRole($user): bool
@@ -37,7 +40,7 @@ class KasirTodayWidget extends Widget
         $kasKeluar = (int) KasTransaksi::whereDate('tanggal', $today)
             ->where('jenis', 'keluar')->sum('jumlah');
 
-        $pembayaranHarian = (int) \App\Models\PinjamanPembayaran::whereDate('tanggal_bayar', $today)->sum('total');
+        $pembayaranHarian = (int) PinjamanPembayaran::whereDate('tanggal_bayar', $today)->sum('total');
 
         return compact(
             'transaksiHarian', 'totalSetoran', 'totalPenarikan',

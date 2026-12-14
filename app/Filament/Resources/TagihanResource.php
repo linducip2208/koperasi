@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\TagihanResource\Pages;
 use App\Models\Anggota;
 use App\Models\Tagihan;
-use App\Filament\Concerns\HasRoleAccess;
 use App\Models\TagihanMaster;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -16,13 +16,17 @@ use Filament\Tables\Table;
 class TagihanResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'tagihan';
 
     protected static ?string $model = Tagihan::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-document-currency-dollar';
+
     protected static ?string $navigationGroup = 'OPERASIONAL';
+
     protected static ?string $navigationLabel = 'Iuran & Tagihan';
+
     protected static ?int $navigationSort = 16;
 
     public static function form(Form $form): Form
@@ -67,9 +71,9 @@ class TagihanResource extends Resource
                             ->label('Status')
                             ->options([
                                 'belum_bayar' => 'Belum Bayar',
-                                'sebagian'    => 'Dibayar Sebagian',
-                                'lunas'       => 'Lunas',
-                                'batal'       => 'Batal',
+                                'sebagian' => 'Dibayar Sebagian',
+                                'lunas' => 'Lunas',
+                                'batal' => 'Batal',
                             ])
                             ->default('belum_bayar')
                             ->required()
@@ -120,17 +124,17 @@ class TagihanResource extends Resource
                     ->label('Status')
                     ->badge()
                     ->color(fn ($state) => match ($state) {
-                        'lunas'        => 'success',
-                        'sebagian'     => 'warning',
-                        'belum_bayar'  => 'danger',
-                        default       => 'gray',
+                        'lunas' => 'success',
+                        'sebagian' => 'warning',
+                        'belum_bayar' => 'danger',
+                        default => 'gray',
                     })
                     ->formatStateUsing(fn ($state) => match ($state) {
-                        'belum_bayar'  => 'Belum Bayar',
-                        'sebagian'     => 'Dibayar Sebagian',
-                        'lunas'        => 'Lunas',
-                        'batal'        => 'Batal',
-                        default        => $state,
+                        'belum_bayar' => 'Belum Bayar',
+                        'sebagian' => 'Dibayar Sebagian',
+                        'lunas' => 'Lunas',
+                        'batal' => 'Batal',
+                        default => $state,
                     }),
             ])
             ->filters([
@@ -138,9 +142,9 @@ class TagihanResource extends Resource
                     ->label('Status')
                     ->options([
                         'belum_bayar' => 'Belum Bayar',
-                        'sebagian'    => 'Dibayar Sebagian',
-                        'lunas'       => 'Lunas',
-                        'batal'       => 'Batal',
+                        'sebagian' => 'Dibayar Sebagian',
+                        'lunas' => 'Lunas',
+                        'batal' => 'Batal',
                     ]),
                 Tables\Filters\SelectFilter::make('master_id')
                     ->label('Jenis Tagihan')
@@ -172,9 +176,9 @@ class TagihanResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListTagihans::route('/'),
+            'index' => Pages\ListTagihans::route('/'),
             'create' => Pages\CreateTagihan::route('/create'),
-            'edit'   => Pages\EditTagihan::route('/{record}/edit'),
+            'edit' => Pages\EditTagihan::route('/{record}/edit'),
         ];
     }
 }

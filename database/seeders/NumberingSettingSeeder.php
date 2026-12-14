@@ -29,12 +29,12 @@ class NumberingSettingSeeder extends Seeder
             DB::table('numbering_setting')->updateOrInsert(
                 ['tenant_id' => 1, 'kode' => $kode],
                 [
-                    'prefix'      => $prefix,
-                    'format'      => $format,
+                    'prefix' => $prefix,
+                    'format' => $format,
                     'panjang_seq' => 5,
                     'next_number' => 1,
-                    'updated_at'  => now(),
-                    'created_at'  => now(),
+                    'updated_at' => now(),
+                    'created_at' => now(),
                 ]
             );
         }

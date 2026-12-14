@@ -2,7 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Pinjaman\PinjamanService;
+use App\Domain\Simpanan\SimpananService;
+use App\Models\Kas;
 use App\Models\PaymentProvider;
+use App\Models\Pinjaman;
+use App\Models\Simpanan;
 use App\Models\WebhookEvent;
 use App\Services\Payment\PaymentManager;
 use Illuminate\Http\Request;
@@ -36,6 +41,7 @@ class PaymentWebhookController extends Controller
 
             if (! ($result['valid'] ?? false)) {
                 Log::warning('Payment callback invalid signature', ['provider' => $provider->id]);
+
                 return response()->json(['status' => 'invalid_signature'], 400);
             }
 
@@ -76,6 +82,7 @@ class PaymentWebhookController extends Controller
         } catch (\Throwable $e) {
             // Pesan exception hanya ke server log (tidak dikembalikan ke gateway).
             Log::error('Payment webhook error', ['provider' => $provider->id, 'error' => $e->getMessage()]);
+
             return response()->json(['status' => 'error'], 500);
         }
     }
@@ -84,15 +91,20 @@ class PaymentWebhookController extends Controller
     protected function maskedRaw(array $callback): array
     {
         foreach (['signature', 'signature_key', 'token', 'api_key', 'card_number', 'phone', 'email'] as $k) {
-            if (array_key_exists($k, $callback)) $callback[$k] = '***';
+            if (array_key_exists($k, $callback)) {
+                $callback[$k] = '***';
+            }
         }
+
         return $callback;
     }
 
     protected function processPayment(array $result): void
     {
         $orderId = $result['order_id'] ?? null;
-        if (! $orderId) return;
+        if (! $orderId) {
+            return;
+        }
 
         if (str_starts_with($orderId, 'INV-')) {
             $this->processInvoicePayment($orderId, $result);
@@ -105,8 +117,10 @@ class PaymentWebhookController extends Controller
 
     protected function processInvoicePayment(string $orderId, array $result): void
     {
-        $simpanan = \App\Models\Simpanan::find((int) str_replace('INV-', '', $orderId));
-        if (! $simpanan) return;
+        $simpanan = Simpanan::find((int) str_replace('INV-', '', $orderId));
+        if (! $simpanan) {
+            return;
+        }
 
         $this->setorOnline($simpanan, (int) ($result['amount'] ?? 0), (string) ($result['payment_id'] ?? ''));
     }
@@ -114,31 +128,35 @@ class PaymentWebhookController extends Controller
     protected function processPinjamanPayment(string $orderId, array $result): void
     {
         $parts = explode('-', $orderId);
-        $pinjaman = \App\Models\Pinjaman::find((int) ($parts[1] ?? 0));
-        if (! $pinjaman) return;
+        $pinjaman = Pinjaman::find((int) ($parts[1] ?? 0));
+        if (! $pinjaman) {
+            return;
+        }
 
         // Uang sudah diterima gateway → catat + verifikasi otomatis (bukan manual).
-        $bayar = \App\Domain\Pinjaman\PinjamanService::bayar(
+        $bayar = PinjamanService::bayar(
             $pinjaman, (int) ($result['amount'] ?? 0), $this->onlineKasId(),
             now(), 'online', null
         );
-        \App\Domain\Pinjaman\PinjamanService::verifikasiPembayaran(
+        PinjamanService::verifikasiPembayaran(
             $bayar, true, 'Auto-verifikasi webhook: '.substr((string) ($result['payment_id'] ?? ''), 0, 60)
         );
     }
 
     protected function processSimpananPayment(string $orderId, array $result): void
     {
-        $simpanan = \App\Models\Simpanan::find((int) str_replace('SIMP-', '', $orderId));
-        if (! $simpanan) return;
+        $simpanan = Simpanan::find((int) str_replace('SIMP-', '', $orderId));
+        if (! $simpanan) {
+            return;
+        }
 
         $this->setorOnline($simpanan, (int) ($result['amount'] ?? 0), (string) ($result['payment_id'] ?? ''));
     }
 
     /** Setoran online lewat service resmi: nomor unik + saldo + jurnal. */
-    protected function setorOnline(\App\Models\Simpanan $simpanan, int $amount, string $paymentId): void
+    protected function setorOnline(Simpanan $simpanan, int $amount, string $paymentId): void
     {
-        \App\Domain\Simpanan\SimpananService::setor(
+        SimpananService::setor(
             $simpanan, $amount, $this->onlineKasId(), now(), 'online',
             'Pembayaran online: '.substr($paymentId, 0, 60)
         );
@@ -147,8 +165,9 @@ class PaymentWebhookController extends Controller
     /** Kas transit online: rekening bank aktif pertama, fallback kas aktif pertama. */
     protected function onlineKasId(): int
     {
-        $kas = \App\Models\Kas::where('aktif', true)->where('tipe', 'bank')->first()
-            ?? \App\Models\Kas::where('aktif', true)->firstOrFail();
+        $kas = Kas::where('aktif', true)->where('tipe', 'bank')->first()
+            ?? Kas::where('aktif', true)->firstOrFail();
+
         return $kas->id;
     }
 }

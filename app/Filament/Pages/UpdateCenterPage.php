@@ -14,11 +14,17 @@ class UpdateCenterPage extends Page
     use HasTranslatedNav;
 
     protected static ?string $permissionModule = 'setting';
+
     protected static ?string $navKey = 'Update Center';
+
     protected static ?string $navigationIcon = 'heroicon-o-arrow-up-circle';
+
     protected static ?string $navigationGroup = 'SYSTEM';
+
     protected static ?string $navigationLabel = 'Update Center';
+
     protected static ?string $title = 'Update Center';
+
     protected static ?int $navigationSort = 98;
 
     protected static string $view = 'filament.pages.update-center';

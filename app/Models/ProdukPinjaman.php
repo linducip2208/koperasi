@@ -25,24 +25,24 @@ class ProdukPinjaman extends Model
     ];
 
     protected $casts = [
-        'plafon_minimum'        => 'integer',
-        'plafon_maksimum'       => 'integer',
-        'bunga_persen'          => 'decimal:4',
-        'margin_persen'         => 'decimal:4',
-        'nisbah_anggota'        => 'decimal:2',
-        'nisbah_koperasi'       => 'decimal:2',
-        'biaya_admin_persen'    => 'decimal:2',
-        'biaya_admin_flat'      => 'integer',
-        'biaya_provisi_persen'  => 'decimal:2',
+        'plafon_minimum' => 'integer',
+        'plafon_maksimum' => 'integer',
+        'bunga_persen' => 'decimal:4',
+        'margin_persen' => 'decimal:4',
+        'nisbah_anggota' => 'decimal:2',
+        'nisbah_koperasi' => 'decimal:2',
+        'biaya_admin_persen' => 'decimal:2',
+        'biaya_admin_flat' => 'integer',
+        'biaya_provisi_persen' => 'decimal:2',
         'biaya_asuransi_persen' => 'decimal:2',
-        'biaya_materai'         => 'integer',
+        'biaya_materai' => 'integer',
         'denda_persen_per_hari' => 'decimal:4',
-        'denda_flat_per_hari'   => 'integer',
-        'butuh_jaminan'         => 'boolean',
+        'denda_flat_per_hari' => 'integer',
+        'butuh_jaminan' => 'boolean',
         'butuh_simpanan_blokir' => 'boolean',
         'rasio_simpanan_blokir' => 'decimal:2',
-        'aktif'                 => 'boolean',
-        'meta'                  => 'array',
+        'aktif' => 'boolean',
+        'meta' => 'array',
     ];
 
     public function isSyariah(): bool
@@ -50,6 +50,7 @@ class ProdukPinjaman extends Model
         return in_array($this->akad_type, [
             'murabahah', 'mudharabah', 'musyarakah', 'ijarah', 'ijarah_mb',
             'qardh', 'rahn', 'salam', 'istishna',
+            'wakalah', 'kafalah', 'hawalah',
         ]);
     }
 

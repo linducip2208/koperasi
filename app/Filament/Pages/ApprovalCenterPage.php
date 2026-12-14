@@ -2,17 +2,20 @@
 
 namespace App\Filament\Pages;
 
+use App\Domain\Pinjaman\PinjamanService;
 use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Concerns\HasTranslatedNav;
+use App\Filament\Resources\ProcurementResource;
 use App\Models\Anggota;
 use App\Models\Pinjaman;
 use App\Models\PinjamanPembayaran;
 use App\Models\Procurement;
+use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Tables;
-use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 
 class ApprovalCenterPage extends Page implements HasTable
@@ -22,11 +25,17 @@ class ApprovalCenterPage extends Page implements HasTable
     use InteractsWithTable;
 
     protected static ?string $permissionModule = 'pinjaman';
+
     protected static ?string $navKey = 'Approval Center';
+
     protected static ?string $navigationIcon = 'heroicon-o-check-badge';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Approval Center';
+
     protected static ?string $title = 'Approval Center';
+
     protected static ?int $navigationSort = 31;
 
     protected static string $view = 'filament.pages.approval-center';
@@ -54,10 +63,10 @@ class ApprovalCenterPage extends Page implements HasTable
             ])
             ->actions([
                 Tables\Actions\Action::make('setuju')->label('Setujui Level')->color('success')->requiresConfirmation()
-                    ->action(fn ($r) => $this->wrap(fn () => \App\Domain\Pinjaman\PinjamanService::approve($r, auth()->id()))),
+                    ->action(fn ($r) => $this->wrap(fn () => PinjamanService::approve($r, auth()->id()))),
                 Tables\Actions\Action::make('tolak')->label('Tolak')->color('danger')
-                    ->form([\Filament\Forms\Components\Textarea::make('alasan')->label('Alasan')->required()])
-                    ->action(fn ($r, $d) => $this->wrap(fn () => \App\Domain\Pinjaman\PinjamanService::tolak($r, auth()->id(), $d['alasan']))),
+                    ->form([Textarea::make('alasan')->label('Alasan')->required()])
+                    ->action(fn ($r, $d) => $this->wrap(fn () => PinjamanService::tolak($r, auth()->id(), $d['alasan']))),
             ])->paginated(15);
     }
 
@@ -72,9 +81,9 @@ class ApprovalCenterPage extends Page implements HasTable
             ])
             ->actions([
                 Tables\Actions\Action::make('verifikasi')->label('Verifikasi')->color('success')->requiresConfirmation()
-                    ->action(fn ($r) => $this->wrap(fn () => \App\Domain\Pinjaman\PinjamanService::verifikasiPembayaran($r, true, 'Via Approval Center'))),
+                    ->action(fn ($r) => $this->wrap(fn () => PinjamanService::verifikasiPembayaran($r, true, 'Via Approval Center'))),
                 Tables\Actions\Action::make('tolak')->label('Tolak')->color('danger')->requiresConfirmation()
-                    ->action(fn ($r) => $this->wrap(fn () => \App\Domain\Pinjaman\PinjamanService::verifikasiPembayaran($r, false, 'Ditolak via Approval Center'))),
+                    ->action(fn ($r) => $this->wrap(fn () => PinjamanService::verifikasiPembayaran($r, false, 'Ditolak via Approval Center'))),
             ])->paginated(15);
     }
 
@@ -89,7 +98,7 @@ class ApprovalCenterPage extends Page implements HasTable
             ])
             ->actions([
                 Tables\Actions\Action::make('proses')->label('Review/Approve')->icon('heroicon-o-arrow-path')
-                    ->url(fn ($r) => \App\Filament\Resources\ProcurementResource::getUrl('index')),
+                    ->url(fn ($r) => ProcurementResource::getUrl('index')),
             ])->paginated(15);
     }
 

@@ -17,14 +17,17 @@ class RatVoting extends Model
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs()
             ->useLogName('rat_voting');
-    }    protected $table = 'rat_voting';
+    }
+
+    protected $table = 'rat_voting';
+
     protected $guarded = ['id'];
 
     protected $casts = [
-        'opsi'       => 'array',
-        'mulai'      => 'datetime',
-        'selesai'    => 'datetime',
-        'is_aktif'   => 'boolean',
+        'opsi' => 'array',
+        'mulai' => 'datetime',
+        'selesai' => 'datetime',
+        'is_aktif' => 'boolean',
     ];
 
     public function rat()

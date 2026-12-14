@@ -9,6 +9,7 @@ use Illuminate\Console\Command;
 class RatSyncQuorum extends Command
 {
     protected $signature = 'koperasi:rat-sync-quorum';
+
     protected $description = 'Sinkronisasi quorum RAT: isi terdaftar yg kosong + hitung ulang flag quorum';
 
     public function handle(): int
@@ -25,6 +26,7 @@ class RatSyncQuorum extends Command
         }
 
         $this->info("Quorum disinkron untuk {$n} RAT (anggota aktif: {$aktif}).");
+
         return self::SUCCESS;
     }
 }

@@ -2,27 +2,34 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\BlogPostResource\Pages;
 use App\Models\BlogPost;
-use App\Services\Seo\IndexNowService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
-use App\Filament\Concerns\HasRoleAccess;
 
 class BlogPostResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'laporan';
+
     protected static ?string $model = BlogPost::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-document-text';
+
     protected static ?string $navigationGroup = 'SYSTEM';
+
     protected static ?string $navigationLabel = 'Artikel Blog';
+
     protected static ?string $modelLabel = 'Artikel';
+
     protected static ?string $pluralModelLabel = 'Artikel';
+
     protected static ?int $navigationSort = 81;
 
     public static function form(Form $form): Form
@@ -172,9 +179,9 @@ class BlogPostResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListBlogPosts::route('/'),
+            'index' => Pages\ListBlogPosts::route('/'),
             'create' => Pages\CreateBlogPost::route('/create'),
-            'edit'   => Pages\EditBlogPost::route('/{record}/edit'),
+            'edit' => Pages\EditBlogPost::route('/{record}/edit'),
         ];
     }
 }

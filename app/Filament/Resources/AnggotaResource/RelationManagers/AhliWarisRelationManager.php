@@ -11,7 +11,9 @@ use Filament\Tables\Table;
 class AhliWarisRelationManager extends RelationManager
 {
     protected static string $relationship = 'ahliWaris';
+
     protected static ?string $title = 'Ahli Waris';
+
     protected static ?string $modelLabel = 'Ahli Waris';
 
     public function form(Form $form): Form

@@ -6,11 +6,14 @@ use App\Domain\Akuntansi\LaporanKeuanganService;
 use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Concerns\HasTranslatedNav;
 use App\Models\Anggota;
+use App\Models\AuditFinding;
+use App\Models\MemberDocument;
 use App\Models\Pinjaman;
 use App\Models\PinjamanJadwal;
 use App\Models\PinjamanPembayaran;
 use App\Models\Simpanan;
 use App\Models\SimpananTransaksi;
+use App\Services\LicenseClient;
 use Filament\Pages\Page;
 
 class ExecutiveDashboardPage extends Page
@@ -19,11 +22,17 @@ class ExecutiveDashboardPage extends Page
     use HasTranslatedNav;
 
     protected static ?string $permissionModule = 'laporan';
+
     protected static ?string $navKey = 'Executive Dashboard';
+
     protected static ?string $navigationIcon = 'heroicon-o-presentation-chart-line';
+
     protected static ?string $navigationGroup = 'REPORTS';
+
     protected static ?string $navigationLabel = 'Executive Dashboard';
+
     protected static ?string $title = 'Executive Dashboard';
+
     protected static ?int $navigationSort = 49;
 
     protected static string $view = 'filament.pages.executive-dashboard';
@@ -67,20 +76,34 @@ class ExecutiveDashboardPage extends Page
         // Today's actions — semua dari database nyata.
         $actions = [];
         $pinjamanPending = Pinjaman::where('status', 'pengajuan')->count();
-        if ($pinjamanPending > 0) $actions[] = ['label' => "{$pinjamanPending} pinjaman menunggu approval", 'url' => route('filament.admin.pages.approval-center', ['tab' => 'pinjaman']), 'level' => 'warning'];
-        $bayarPending = \App\Models\PinjamanPembayaran::where('status', 'pending')->count();
-        if ($bayarPending > 0) $actions[] = ['label' => "{$bayarPending} pembayaran menunggu verifikasi", 'url' => route('filament.admin.pages.approval-center', ['tab' => 'pembayaran']), 'level' => 'warning'];
+        if ($pinjamanPending > 0) {
+            $actions[] = ['label' => "{$pinjamanPending} pinjaman menunggu approval", 'url' => route('filament.admin.pages.approval-center', ['tab' => 'pinjaman']), 'level' => 'warning'];
+        }
+        $bayarPending = PinjamanPembayaran::where('status', 'pending')->count();
+        if ($bayarPending > 0) {
+            $actions[] = ['label' => "{$bayarPending} pembayaran menunggu verifikasi", 'url' => route('filament.admin.pages.approval-center', ['tab' => 'pembayaran']), 'level' => 'warning'];
+        }
         $calonAnggota = Anggota::where('status', 'calon')->count();
-        if ($calonAnggota > 0) $actions[] = ['label' => "{$calonAnggota} calon anggota menunggu aktivasi", 'url' => route('filament.admin.pages.approval-center', ['tab' => 'anggota']), 'level' => 'info'];
-        $overdueToday = \App\Models\PinjamanJadwal::whereDate('tanggal_jatuh_tempo', now()->toDateString())->whereIn('status', ['belum_jatuh_tempo', 'jatuh_tempo'])->count();
-        if ($overdueToday > 0) $actions[] = ['label' => "{$overdueToday} angsuran jatuh tempo hari ini", 'url' => route('filament.admin.pages.collection-center'), 'level' => 'danger'];
-        $dokExpiring = \App\Models\MemberDocument::where('status', 'aktif')->whereDate('tanggal_kedaluwarsa', '<=', now()->addDays(30)->toDateString())->count();
-        if ($dokExpiring > 0) $actions[] = ['label' => "{$dokExpiring} dokumen kedaluwarsa ≤ 30 hari", 'url' => '/admin/member-documents', 'level' => 'warning'];
-        $kritikal = \App\Models\AuditFinding::where('severity', 'critical')->whereIn('status', ['open', 'progress'])->count();
-        if ($kritikal > 0) $actions[] = ['label' => "{$kritikal} temuan audit critical terbuka", 'url' => '/admin/audit-findings', 'level' => 'danger'];
+        if ($calonAnggota > 0) {
+            $actions[] = ['label' => "{$calonAnggota} calon anggota menunggu aktivasi", 'url' => route('filament.admin.pages.approval-center', ['tab' => 'anggota']), 'level' => 'info'];
+        }
+        $overdueToday = PinjamanJadwal::whereDate('tanggal_jatuh_tempo', now()->toDateString())->whereIn('status', ['belum_jatuh_tempo', 'jatuh_tempo'])->count();
+        if ($overdueToday > 0) {
+            $actions[] = ['label' => "{$overdueToday} angsuran jatuh tempo hari ini", 'url' => route('filament.admin.pages.collection-center'), 'level' => 'danger'];
+        }
+        $dokExpiring = MemberDocument::where('status', 'aktif')->whereDate('tanggal_kedaluwarsa', '<=', now()->addDays(30)->toDateString())->count();
+        if ($dokExpiring > 0) {
+            $actions[] = ['label' => "{$dokExpiring} dokumen kedaluwarsa ≤ 30 hari", 'url' => '/admin/member-documents', 'level' => 'warning'];
+        }
+        $kritikal = AuditFinding::where('severity', 'critical')->whereIn('status', ['open', 'progress'])->count();
+        if ($kritikal > 0) {
+            $actions[] = ['label' => "{$kritikal} temuan audit critical terbuka", 'url' => '/admin/audit-findings', 'level' => 'danger'];
+        }
         try {
-            $st = app(\App\Services\LicenseClient::class)->status(strtolower(request()->getHost()));
-            if (! in_array($st['status'], ['ACTIVE'], true)) $actions[] = ['label' => 'Lisensi: '.$st['status'], 'url' => '/admin/license-page', 'level' => 'danger'];
+            $st = app(LicenseClient::class)->status(strtolower(request()->getHost()));
+            if (! in_array($st['status'], ['ACTIVE'], true)) {
+                $actions[] = ['label' => 'Lisensi: '.$st['status'], 'url' => '/admin/license-page', 'level' => 'danger'];
+            }
         } catch (\Throwable) {
         }
 

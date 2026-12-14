@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\KaryawanResource\Pages;
 use App\Models\Karyawan;
 use Filament\Forms;
@@ -9,18 +10,21 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class KaryawanResource extends Resource
 {
     use HasRoleAccess;
 
     protected static ?string $permissionModule = 'karyawan';
+
     protected static ?string $model = Karyawan::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-identification';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Karyawan';
+
     protected static ?int $navigationSort = 51;
 
     public static function form(Form $form): Form
@@ -67,9 +71,9 @@ class KaryawanResource extends Resource
                             Forms\Components\Select::make('status')
                                 ->label('Status Kepegawaian')
                                 ->options([
-                                    'aktif'   => 'Aktif',
-                                    'cuti'    => 'Cuti',
-                                    'resign'  => 'Resign',
+                                    'aktif' => 'Aktif',
+                                    'cuti' => 'Cuti',
+                                    'resign' => 'Resign',
                                     'pensiun' => 'Pensiun',
                                 ])
                                 ->default('aktif')
@@ -141,9 +145,9 @@ class KaryawanResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListKaryawans::route('/'),
+            'index' => Pages\ListKaryawans::route('/'),
             'create' => Pages\CreateKaryawan::route('/create'),
-            'edit'   => Pages\EditKaryawan::route('/{record}/edit'),
+            'edit' => Pages\EditKaryawan::route('/{record}/edit'),
         ];
     }
 }

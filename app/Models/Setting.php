@@ -16,8 +16,10 @@ class Setting extends Model
     public static function get(string $key, mixed $default = null, string $group = 'general'): mixed
     {
         $tenantId = CurrentTenant::id();
+
         return Cache::remember("setting:{$tenantId}:{$group}:{$key}", 3600, function () use ($key, $group, $default) {
             $row = static::where('group', $group)->where('key', $key)->first();
+
             return $row ? static::cast($row->value, $row->type) : $default;
         });
     }
@@ -38,11 +40,11 @@ class Setting extends Model
     private static function cast(?string $value, string $type): mixed
     {
         return match ($type) {
-            'int'     => (int) $value,
-            'bool'    => filter_var($value, FILTER_VALIDATE_BOOL),
-            'json'    => json_decode($value ?? 'null', true),
+            'int' => (int) $value,
+            'bool' => filter_var($value, FILTER_VALIDATE_BOOL),
+            'json' => json_decode($value ?? 'null', true),
             'decimal' => (float) $value,
-            default   => $value,
+            default => $value,
         };
     }
 }

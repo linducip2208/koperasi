@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\CoaResource\Pages;
 use App\Models\Coa;
 use Filament\Forms;
@@ -9,20 +10,25 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class CoaResource extends Resource
 {
     use HasRoleAccess;
 
     protected static ?string $permissionModule = 'coa';
+
     protected static ?string $model = Coa::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-list-bullet';
+
     protected static ?string $navigationGroup = 'ACCOUNTING';
+
     protected static ?string $navigationLabel = 'Chart of Accounts';
+
     protected static ?string $modelLabel = 'COA';
+
     protected static ?string $pluralModelLabel = 'Chart of Accounts';
+
     protected static ?int $navigationSort = 38;
 
     public static function form(Form $form): Form
@@ -32,15 +38,15 @@ class CoaResource extends Resource
                 Forms\Components\TextInput::make('kode')->label('Kode Akun')->required()->unique(ignoreRecord: true),
                 Forms\Components\TextInput::make('nama')->label('Nama Akun')->required(),
                 Forms\Components\Select::make('tipe')->label('Tipe')->options([
-                    'aset'       => 'Aset',
-                    'kewajiban'  => 'Kewajiban',
-                    'ekuitas'    => 'Ekuitas',
+                    'aset' => 'Aset',
+                    'kewajiban' => 'Kewajiban',
+                    'ekuitas' => 'Ekuitas',
                     'pendapatan' => 'Pendapatan',
-                    'beban'      => 'Beban',
-                    'kontra'     => 'Kontra',
+                    'beban' => 'Beban',
+                    'kontra' => 'Kontra',
                 ])->required()->live(),
                 Forms\Components\Select::make('saldo_normal')->label('Saldo Normal')->options([
-                    'debit'  => 'Debit',
+                    'debit' => 'Debit',
                     'kredit' => 'Kredit',
                 ])->required(),
                 Forms\Components\TextInput::make('kelompok')->label('Kelompok')
@@ -63,12 +69,12 @@ class CoaResource extends Resource
                 Tables\Columns\TextColumn::make('kode')->searchable()->sortable()->copyable()->weight('bold'),
                 Tables\Columns\TextColumn::make('nama')->searchable(),
                 Tables\Columns\TextColumn::make('tipe')->badge()->color(fn ($state) => match ($state) {
-                    'aset'       => 'success',
-                    'kewajiban'  => 'danger',
-                    'ekuitas'    => 'info',
+                    'aset' => 'success',
+                    'kewajiban' => 'danger',
+                    'ekuitas' => 'info',
                     'pendapatan' => 'primary',
-                    'beban'      => 'warning',
-                    default      => 'gray',
+                    'beban' => 'warning',
+                    default => 'gray',
                 }),
                 Tables\Columns\TextColumn::make('saldo_normal')->label('Saldo Normal')->badge(),
                 Tables\Columns\TextColumn::make('parent.nama')->label('Parent')->toggleable(),
@@ -88,9 +94,9 @@ class CoaResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListCoas::route('/'),
+            'index' => Pages\ListCoas::route('/'),
             'create' => Pages\CreateCoa::route('/create'),
-            'edit'   => Pages\EditCoa::route('/{record}/edit'),
+            'edit' => Pages\EditCoa::route('/{record}/edit'),
         ];
     }
 }

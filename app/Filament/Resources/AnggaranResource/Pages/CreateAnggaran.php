@@ -1,5 +1,11 @@
 <?php
+
 namespace App\Filament\Resources\AnggaranResource\Pages;
+
 use App\Filament\Resources\AnggaranResource;
 use Filament\Resources\Pages\CreateRecord;
-class CreateAnggaran extends CreateRecord { protected static string $resource = AnggaranResource::class; }
+
+class CreateAnggaran extends CreateRecord
+{
+    protected static string $resource = AnggaranResource::class;
+}

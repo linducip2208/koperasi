@@ -2,24 +2,31 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\ActivityLogResource\Pages;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Spatie\Activitylog\Models\Activity;
-use App\Filament\Concerns\HasRoleAccess;
 
 class ActivityLogResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'setting';
+
     protected static ?string $model = Activity::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-list';
+
     protected static ?string $navigationGroup = 'SYSTEM';
+
     protected static ?string $navigationLabel = 'Audit Trail';
+
     protected static ?string $modelLabel = 'Activity Log';
+
     protected static ?string $pluralModelLabel = 'Activity Logs';
+
     protected static ?int $navigationSort = 96;
 
     public static function table(Table $table): Table
@@ -65,5 +72,8 @@ class ActivityLogResource extends Resource
         ];
     }
 
-    public static function canCreate(): bool { return false; }
+    public static function canCreate(): bool
+    {
+        return false;
+    }
 }

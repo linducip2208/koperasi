@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\PengumumanResource\Pages;
 use App\Models\Pengumuman;
 use Filament\Forms;
@@ -9,18 +10,25 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class PengumumanResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'laporan';
+
     protected static ?string $model = Pengumuman::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-megaphone';
+
     protected static ?string $navigationGroup = 'SYSTEM';
+
     protected static ?string $navigationLabel = 'Pengumuman';
+
     protected static ?string $modelLabel = 'Pengumuman';
+
     protected static ?string $pluralModelLabel = 'Pengumuman';
+
     protected static ?int $navigationSort = 83;
 
     public static function form(Form $form): Form
@@ -77,9 +85,9 @@ class PengumumanResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListPengumuman::route('/'),
+            'index' => Pages\ListPengumuman::route('/'),
             'create' => Pages\CreatePengumuman::route('/create'),
-            'edit'   => Pages\EditPengumuman::route('/{record}/edit'),
+            'edit' => Pages\EditPengumuman::route('/{record}/edit'),
         ];
     }
 }

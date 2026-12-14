@@ -20,16 +20,23 @@ class LoanSimulatorPage extends Page implements HasForms
     use InteractsWithForms;
 
     protected static ?string $permissionModule = 'pinjaman';
+
     protected static ?string $navKey = 'Simulasi Pinjaman';
+
     protected static ?string $navigationIcon = 'heroicon-o-calculator';
+
     protected static ?string $navigationGroup = 'OPERASIONAL';
+
     protected static ?string $navigationLabel = 'Simulasi Pinjaman';
+
     protected static ?string $title = 'Simulasi Pinjaman';
+
     protected static ?int $navigationSort = 20;
 
     protected static string $view = 'filament.pages.loan-simulator';
 
     public ?array $data = [];
+
     public array $hasil = [];
 
     public function mount(): void
@@ -59,7 +66,10 @@ class LoanSimulatorPage extends Page implements HasForms
 
     public function getViewData(): array
     {
-        if (empty($this->hasil)) $this->hitung();
+        if (empty($this->hasil)) {
+            $this->hitung();
+        }
+
         return [];
     }
 }

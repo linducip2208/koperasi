@@ -16,11 +16,17 @@ class DataQualityPage extends Page
     use HasTranslatedNav;
 
     protected static ?string $permissionModule = 'laporan';
+
     protected static ?string $navKey = 'Data Quality Center';
+
     protected static ?string $navigationIcon = 'heroicon-o-magnifying-glass-circle';
+
     protected static ?string $navigationGroup = 'REPORTS';
+
     protected static ?string $navigationLabel = 'Data Quality';
+
     protected static ?string $title = 'Data Quality Center';
+
     protected static ?int $navigationSort = 59;
 
     protected static string $view = 'filament.pages.data-quality';

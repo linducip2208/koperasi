@@ -14,9 +14,9 @@ class MurabahahCalculator implements InterestCalculator
     public function generate(int $pokok, float $rate, int $tenor, array $opts = []): array
     {
         // rate = margin per tahun (e.g. 12% per tahun)
-        $tahun        = max(1, $tenor / 12);
-        $marginTotal  = (int) round($pokok * ($rate / 100) * $tahun);
-        $totalJual    = $pokok + $marginTotal;
+        $tahun = max(1, $tenor / 12);
+        $marginTotal = (int) round($pokok * ($rate / 100) * $tahun);
+        $totalJual = $pokok + $marginTotal;
         $angsuranTetap = (int) round($totalJual / $tenor);
         $pokokPerBulan = (int) round($pokok / $tenor);
         $marginPerBulan = (int) round($marginTotal / $tenor);
@@ -34,20 +34,20 @@ class MurabahahCalculator implements InterestCalculator
 
             $schedule[] = [
                 'angsuran_ke' => $i,
-                'pokok'       => $thisPokok,
-                'margin'      => $thisMargin,
-                'total'       => $thisPokok + $thisMargin,
+                'pokok' => $thisPokok,
+                'margin' => $thisMargin,
+                'total' => $thisPokok + $thisMargin,
                 'saldo_pokok' => max(0, $sisaPokok),
             ];
-            $totalPokok  += $thisPokok;
+            $totalPokok += $thisPokok;
             $totalMargin += $thisMargin;
         }
 
         return [
-            'total_pokok'  => $totalPokok,
+            'total_pokok' => $totalPokok,
             'total_margin' => $totalMargin,
-            'total_bayar'  => $totalPokok + $totalMargin,
-            'schedule'     => $schedule,
+            'total_bayar' => $totalPokok + $totalMargin,
+            'schedule' => $schedule,
         ];
     }
 

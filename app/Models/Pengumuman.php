@@ -9,12 +9,12 @@ class Pengumuman extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'is_published'    => 'boolean',
-        'is_highlighted'  => 'boolean',
-        'broadcast_wa'    => 'boolean',
+        'is_published' => 'boolean',
+        'is_highlighted' => 'boolean',
+        'broadcast_wa' => 'boolean',
         'broadcast_email' => 'boolean',
-        'published_at'    => 'datetime',
-        'expires_at'      => 'datetime',
+        'published_at' => 'datetime',
+        'expires_at' => 'datetime',
     ];
 
     public function author()

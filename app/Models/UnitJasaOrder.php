@@ -18,10 +18,10 @@ class UnitJasaOrder extends Model
     ];
 
     protected $casts = [
-        'tanggal'        => 'date',
-        'total'          => 'integer',
+        'tanggal' => 'date',
+        'total' => 'integer',
         'komisi_anggota' => 'integer',
-        'bayar'          => 'integer',
+        'bayar' => 'integer',
     ];
 
     public function layanan()

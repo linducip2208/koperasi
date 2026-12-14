@@ -18,7 +18,8 @@ return [
     | File terpisah karena ukuran data besar; include di sini agar tetap 1 config.
     */
     'kota' => (function () {
-        $file = __DIR__ . '/pseo-kota.php';
+        $file = __DIR__.'/pseo-kota.php';
+
         return file_exists($file) ? (include $file)['kota'] ?? [] : [];
     })(),
 
@@ -201,7 +202,7 @@ return [
     'competitors' => [
         ['slug' => 'siska',          'nama' => 'SISKA',            'tagline' => 'Sistem Informasi Simpan Pinjam'],
         ['slug' => 'usaid',          'nama' => 'USAID Koperasi',   'tagline' => 'Manajemen koperasi USAID'],
-        ['slug' => 'koperasi-pintar','nama' => 'Koperasi Pintar',  'tagline' => 'Aplikasi koperasi cloud'],
+        ['slug' => 'koperasi-pintar', 'nama' => 'Koperasi Pintar',  'tagline' => 'Aplikasi koperasi cloud'],
         ['slug' => 'sicantik',       'nama' => 'SICANTIK',         'tagline' => 'Sistem Informasi Koperasi'],
         ['slug' => 'simk',           'nama' => 'SIMK',             'tagline' => 'Sistem Informasi Manajemen Koperasi'],
         ['slug' => 'koperasi-app',   'nama' => 'KoperasiApp',      'tagline' => 'SaaS koperasi multi-tenant'],

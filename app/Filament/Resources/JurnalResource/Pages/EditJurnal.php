@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\JurnalResource\Pages;
 
+use App\Domain\Akuntansi\JurnalService;
 use App\Filament\Resources\JurnalResource;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
@@ -24,7 +25,7 @@ class EditJurnal extends EditRecord
             throw new \RuntimeException('Jurnal posted tidak boleh diedit. Gunakan reversal.');
         }
 
-        if (\App\Domain\Akuntansi\JurnalService::isPeriodClosed($data['tanggal'] ?? $this->record->tanggal)) {
+        if (JurnalService::isPeriodClosed($data['tanggal'] ?? $this->record->tanggal)) {
             throw new \RuntimeException('Periode akuntansi sudah di-close (locked).');
         }
 

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\Tenant\BelongsToTenant;
+use App\Workflow\WorkflowService;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -27,10 +28,13 @@ class Procurement extends Model
             ->useLogName('procurement');
     }
 
-    public function supplier() { return $this->belongsTo(TokoSupplier::class, 'supplier_id'); }
+    public function supplier()
+    {
+        return $this->belongsTo(TokoSupplier::class, 'supplier_id');
+    }
 
     public function allowedTransitions(): array
     {
-        return \App\Workflow\WorkflowService::allowed($this->status);
+        return WorkflowService::allowed($this->status);
     }
 }

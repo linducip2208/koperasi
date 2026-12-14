@@ -18,8 +18,8 @@ class NumberingSetting extends Model
 
     protected $casts = [
         'last_reset_at' => 'date',
-        'panjang_seq'   => 'integer',
-        'reset_period'  => 'integer',
-        'next_number'   => 'integer',
+        'panjang_seq' => 'integer',
+        'reset_period' => 'integer',
+        'next_number' => 'integer',
     ];
 }

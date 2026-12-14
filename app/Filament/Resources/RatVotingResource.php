@@ -17,11 +17,15 @@ class RatVotingResource extends Resource
     use HasRoleAccess;
 
     protected static ?string $permissionModule = 'rat';
+
     protected static ?string $model = RatVoting::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-check-circle';
+
     protected static ?string $navigationGroup = 'GOVERNANCE';
+
     protected static ?string $navigationLabel = 'E-Voting RAT';
+
     protected static ?int $navigationSort = 72;
 
     public static function form(Form $form): Form

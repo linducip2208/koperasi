@@ -18,7 +18,7 @@ class AhliWaris extends Model
 
     protected $casts = [
         'tanggal_lahir' => 'date',
-        'persentase'    => 'decimal:2',
+        'persentase' => 'decimal:2',
     ];
 
     public function anggota()

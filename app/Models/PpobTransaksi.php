@@ -4,11 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\LogOptions;
-use Spatie\Activitylog\Traits\LogsActivity;
 
 class PpobTransaksi extends Model
 {
     protected $table = 'ppob_transaksi';
+
     protected $guarded = ['id'];
 
     public function getActivitylogOptions(): LogOptions
@@ -21,9 +21,9 @@ class PpobTransaksi extends Model
     }
 
     protected $casts = [
-        'harga'      => 'integer',
+        'harga' => 'integer',
         'harga_beli' => 'integer',
-        'laba'       => 'integer',
+        'laba' => 'integer',
     ];
 
     public function anggota()

@@ -12,7 +12,7 @@ use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class LaporanExport implements FromArray, WithHeadings, WithTitle, WithStyles, ShouldAutoSize, WithEvents
+class LaporanExport implements FromArray, ShouldAutoSize, WithEvents, WithHeadings, WithStyles, WithTitle
 {
     public function __construct(
         public string $jenis,
@@ -25,14 +25,14 @@ class LaporanExport implements FromArray, WithHeadings, WithTitle, WithStyles, S
     public function array(): array
     {
         return match ($this->jenis) {
-            'neraca'    => $this->rowsNeraca(),
+            'neraca' => $this->rowsNeraca(),
             'laba-rugi' => $this->rowsLabaRugi(),
-            'arus-kas'  => $this->rowsArusKas(),
+            'arus-kas' => $this->rowsArusKas(),
             'perubahan-ekuitas' => $this->rowsEkuitas(),
             'calk' => $this->rowsCalk(),
             'trial-balance' => $this->rowsTrialBalance(),
             'aging' => $this->rowsAging(),
-            default     => [],
+            default => [],
         };
     }
 
@@ -80,6 +80,7 @@ class LaporanExport implements FromArray, WithHeadings, WithTitle, WithStyles, S
             $rows[] = ['', "TOTAL {$label}", collect($d[$key])->sum('saldo')];
             $rows[] = ['', '', ''];
         }
+
         return $rows;
     }
 
@@ -87,20 +88,26 @@ class LaporanExport implements FromArray, WithHeadings, WithTitle, WithStyles, S
     {
         $d = LaporanKeuanganService::labaRugi($this->dari, $this->sampai, $this->cabangId);
         $rows = [['── PENDAPATAN ──', '', '']];
-        foreach ($d['pendapatan'] as $r) $rows[] = [$r['kode'], $r['nama'], $r['saldo']];
+        foreach ($d['pendapatan'] as $r) {
+            $rows[] = [$r['kode'], $r['nama'], $r['saldo']];
+        }
         $rows[] = ['', 'TOTAL PENDAPATAN', $d['total_pendapatan']];
         $rows[] = ['', '', ''];
         $rows[] = ['── BEBAN ──', '', ''];
-        foreach ($d['beban'] as $r) $rows[] = [$r['kode'], $r['nama'], $r['saldo']];
+        foreach ($d['beban'] as $r) {
+            $rows[] = [$r['kode'], $r['nama'], $r['saldo']];
+        }
         $rows[] = ['', 'TOTAL BEBAN', $d['total_beban']];
         $rows[] = ['', '', ''];
         $rows[] = ['', 'SISA HASIL USAHA (SHU)', $d['shu']];
+
         return $rows;
     }
 
     private function rowsArusKas(): array
     {
         $d = LaporanKeuanganService::arusKas($this->dari, $this->sampai, $this->cabangId);
+
         return [
             ['', 'Total Penerimaan Kas', $d['masuk']],
             ['', 'Total Pengeluaran Kas', -$d['keluar']],
@@ -120,6 +127,7 @@ class LaporanExport implements FromArray, WithHeadings, WithTitle, WithStyles, S
         $rows[] = ['', 'TOTAL MUTASI', '', $d['total_mutasi'], ''];
         $rows[] = ['', 'TOTAL AKHIR', '', '', $d['total_akhir']];
         $rows[] = ['', 'SHU BERJALAN (pembanding L/R)', $d['shu_berjalan'], '', ''];
+
         return $rows;
     }
 
@@ -135,6 +143,7 @@ class LaporanExport implements FromArray, WithHeadings, WithTitle, WithStyles, S
         foreach ($d['segmen_usaha'] as $k => $v) {
             $rows[] = ['', strtoupper(str_replace('_', ' ', $k)), $v];
         }
+
         return $rows;
     }
 
@@ -146,6 +155,7 @@ class LaporanExport implements FromArray, WithHeadings, WithTitle, WithStyles, S
             $rows[] = [$r['kode'], $r['nama'], $r['debit'], $r['kredit']];
         }
         $rows[] = ['', 'TOTAL', $d['total_debit'], $d['total_kredit']];
+
         return $rows;
     }
 
@@ -157,6 +167,7 @@ class LaporanExport implements FromArray, WithHeadings, WithTitle, WithStyles, S
             $rows[] = [$r['nomor_akad'], "{$r['anggota']} ({$r['produk']})", $r['outstanding'], $r['hari_telat'].' hr / '.$r['bucket']];
         }
         $rows[] = ['', 'TOTAL OUTSTANDING', $d['total_outstanding'], ''];
+
         return $rows;
     }
 }

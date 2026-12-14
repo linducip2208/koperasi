@@ -14,21 +14,29 @@ class ReportApiController extends Controller
         $user = $request->user();
         $list = [];
         foreach (ReportRegistry::all() as $def) {
-            if (! $user->can($def->permission())) continue;
+            if (! $user->can($def->permission())) {
+                continue;
+            }
             $list[] = [
                 'key' => $def->key(), 'name' => $def->name(),
                 'description' => $def->description(), 'category' => $def->category(),
                 'filters' => $def->filters(), 'exports' => $def->exports(),
             ];
         }
+
         return response()->json(['data' => $list]);
     }
 
     public function show(Request $request, string $key)
     {
         $def = ReportRegistry::find($key);
-        if (! $def) return response()->json(['message' => 'Report tidak dikenal.'], 404);
-        if (! $request->user()->can($def->permission())) return response()->json(['message' => 'Forbidden.'], 403);
+        if (! $def) {
+            return response()->json(['message' => 'Report tidak dikenal.'], 404);
+        }
+        if (! $request->user()->can($def->permission())) {
+            return response()->json(['message' => 'Forbidden.'], 403);
+        }
+
         return response()->json(['data' => [
             'key' => $def->key(), 'name' => $def->name(), 'description' => $def->description(),
             'category' => $def->category(), 'filters' => $def->filters(), 'exports' => $def->exports(),
@@ -42,6 +50,7 @@ class ReportApiController extends Controller
         } catch (\InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 404);
         }
+
         return response()->json(['data' => $result->toArray()]);
     }
 

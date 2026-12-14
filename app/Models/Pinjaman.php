@@ -11,7 +11,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Pinjaman extends Model
 {
-    use BelongsToTenant, SoftDeletes, LogsActivity;
+    use BelongsToTenant, LogsActivity, SoftDeletes;
 
     public function getActivitylogOptions(): LogOptions
     {
@@ -36,6 +36,7 @@ class Pinjaman extends Model
         'saldo_pokok', 'saldo_margin',
         'tujuan', 'analisa_kredit', 'survey_data',
         'status', 'kolektabilitas',
+        'dps_status', 'dps_user_id', 'dps_at', 'dps_catatan',
         'tunggakan_hari', 'tunggakan_pokok', 'tunggakan_margin', 'tunggakan_denda',
         'ao_id', 'kolektor_id', 'approved_by', 'approved_at',
         'rejected_by', 'rejected_at', 'alasan_tolak',
@@ -43,35 +44,36 @@ class Pinjaman extends Model
     ];
 
     protected $casts = [
-        'tanggal_pengajuan'   => 'date',
-        'tanggal_akad'        => 'date',
-        'tanggal_pencairan'   => 'date',
+        'tanggal_pengajuan' => 'date',
+        'tanggal_akad' => 'date',
+        'tanggal_pencairan' => 'date',
         'tanggal_jatuh_tempo' => 'date',
-        'approved_at'         => 'datetime',
-        'rejected_at'         => 'datetime',
-        'plafon'              => 'integer',
-        'pokok'               => 'integer',
-        'margin_total'        => 'integer',
-        'total_bayar'         => 'integer',
-        'tenor'               => 'integer',
-        'bunga_persen'        => 'decimal:4',
-        'margin_persen'       => 'decimal:4',
-        'nisbah_anggota'      => 'decimal:2',
-        'nisbah_koperasi'     => 'decimal:2',
-        'biaya_admin'         => 'integer',
-        'biaya_provisi'       => 'integer',
-        'biaya_asuransi'      => 'integer',
-        'biaya_materai'       => 'integer',
-        'total_biaya'         => 'integer',
-        'pencairan_bersih'    => 'integer',
-        'saldo_pokok'         => 'integer',
-        'saldo_margin'        => 'integer',
-        'tunggakan_hari'      => 'integer',
-        'tunggakan_pokok'     => 'integer',
-        'tunggakan_margin'    => 'integer',
-        'tunggakan_denda'     => 'integer',
-        'survey_data'         => 'array',
-        'meta'                => 'array',
+        'approved_at' => 'datetime',
+        'rejected_at' => 'datetime',
+        'dps_at' => 'datetime',
+        'plafon' => 'integer',
+        'pokok' => 'integer',
+        'margin_total' => 'integer',
+        'total_bayar' => 'integer',
+        'tenor' => 'integer',
+        'bunga_persen' => 'decimal:4',
+        'margin_persen' => 'decimal:4',
+        'nisbah_anggota' => 'decimal:2',
+        'nisbah_koperasi' => 'decimal:2',
+        'biaya_admin' => 'integer',
+        'biaya_provisi' => 'integer',
+        'biaya_asuransi' => 'integer',
+        'biaya_materai' => 'integer',
+        'total_biaya' => 'integer',
+        'pencairan_bersih' => 'integer',
+        'saldo_pokok' => 'integer',
+        'saldo_margin' => 'integer',
+        'tunggakan_hari' => 'integer',
+        'tunggakan_pokok' => 'integer',
+        'tunggakan_margin' => 'integer',
+        'tunggakan_denda' => 'integer',
+        'survey_data' => 'array',
+        'meta' => 'array',
     ];
 
     public function anggota()
@@ -97,6 +99,16 @@ class Pinjaman extends Model
     public function jaminan(): HasMany
     {
         return $this->hasMany(PinjamanJaminan::class);
+    }
+
+    public function akadDokumen(): HasMany
+    {
+        return $this->hasMany(PinjamanAkadDokumen::class)->orderByDesc('versi');
+    }
+
+    public function istishnaProgres(): HasMany
+    {
+        return $this->hasMany(IstishnaProgres::class)->orderByDesc('tanggal');
     }
 
     public function approval(): HasMany
@@ -132,5 +144,10 @@ class Pinjaman extends Model
     public function rejectedByUser()
     {
         return $this->belongsTo(User::class, 'rejected_by');
+    }
+
+    public function dpsUser()
+    {
+        return $this->belongsTo(User::class, 'dps_user_id');
     }
 }

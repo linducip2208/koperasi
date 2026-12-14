@@ -19,9 +19,9 @@ class TokoPenjualan extends Model
     ];
 
     protected $casts = [
-        'tanggal'  => 'date',
+        'tanggal' => 'date',
         'subtotal' => 'integer', 'diskon' => 'integer', 'pajak' => 'integer',
-        'total'    => 'integer', 'bayar' => 'integer', 'kembali' => 'integer',
+        'total' => 'integer', 'bayar' => 'integer', 'kembali' => 'integer',
     ];
 
     public function anggota()

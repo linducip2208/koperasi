@@ -8,14 +8,15 @@ use App\Domain\Ppob\PpobService;
 use App\Domain\Simpanan\SimpananService;
 use App\Models\Anggota;
 use App\Models\Coa;
-use App\Models\Jurnal;
 use App\Models\Kas;
+use App\Models\PaymentProvider;
 use App\Models\PeriodeAkuntansi;
 use App\Models\Pinjaman;
 use App\Models\PpobProduk;
 use App\Models\ProdukPinjaman;
 use App\Models\ProdukSimpanan;
 use App\Models\Simpanan;
+use App\Models\SimpananTransaksi;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\LicenseClient;
@@ -29,8 +30,11 @@ class CommercialHardeningTest extends TestCase
     use RefreshDatabase;
 
     private Tenant $tenant;
+
     private Kas $kas;
+
     private Coa $coaKas;
+
     private Coa $coaSimpanan;
 
     protected function setUp(): void
@@ -190,7 +194,7 @@ class CommercialHardeningTest extends TestCase
     public function test_webhook_duplikat_tidak_dobel_entry(): void
     {
         $this->withoutExceptionHandling();
-        $provider = \App\Models\PaymentProvider::create([
+        $provider = PaymentProvider::create([
             'nama' => 'Test Gateway', 'kode' => 'test-gw', 'api_format' => 'redirect',
             'base_url' => 'https://example.test', 'api_key' => 'secret-123',
             'extra_headers' => ['webhook_secret' => 'secret-123'],
@@ -207,15 +211,15 @@ class CommercialHardeningTest extends TestCase
         ];
         $payload['signature'] = hash_hmac('sha512', $payload['order_id'].'settlement'.'150000', 'secret-123');
 
-        $this->postJson("/webhooks/payment/test-gw", $payload)->assertOk();
-        $this->postJson("/webhooks/payment/test-gw", $payload)->assertOk()->assertJson(['duplicate' => true]);
+        $this->postJson('/webhooks/payment/test-gw', $payload)->assertOk();
+        $this->postJson('/webhooks/payment/test-gw', $payload)->assertOk()->assertJson(['duplicate' => true]);
 
-        $this->assertEquals(1, \App\Models\SimpananTransaksi::where('simpanan_id', $simpanan->id)->count());
+        $this->assertEquals(1, SimpananTransaksi::where('simpanan_id', $simpanan->id)->count());
     }
 
     public function test_webhook_tanpa_signature_ditolak(): void
     {
-        \App\Models\PaymentProvider::create([
+        PaymentProvider::create([
             'nama' => 'Prod Gateway', 'kode' => 'prod-gw', 'api_format' => 'redirect',
             'base_url' => 'https://example.test', 'api_key' => 'secret-xyz',
             'extra_headers' => ['webhook_secret' => 'secret-xyz'],

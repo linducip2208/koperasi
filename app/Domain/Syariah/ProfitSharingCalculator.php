@@ -15,13 +15,15 @@ use InvalidArgumentException;
 class ProfitSharingCalculator
 {
     /**
-     * @param int $pool Pendapatan pool yang dibagihasilkan (rupiah)
-     * @param array $peserta [['id' => mixed, 'saldo' => int, 'nisbah_bp' => int, 'days' => int, 'period_days' => int]]
+     * @param  int  $pool  Pendapatan pool yang dibagihasilkan (rupiah)
+     * @param  array  $peserta  [['id' => mixed, 'saldo' => int, 'nisbah_bp' => int, 'days' => int, 'period_days' => int]]
      * @return array{total_anggota:int, total_koperasi:int, sisa_pembulatan:int, baris:array, snapshot:array}
      */
     public static function distribute(int $pool, array $peserta): array
     {
-        if ($pool < 0) throw new InvalidArgumentException('Pool tidak boleh negatif.');
+        if ($pool < 0) {
+            throw new InvalidArgumentException('Pool tidak boleh negatif.');
+        }
         if (empty($peserta)) {
             return ['total_anggota' => 0, 'total_koperasi' => $pool, 'sisa_pembulatan' => 0, 'baris' => [],
                 'snapshot' => ['pool' => $pool, 'peserta' => [], 'at' => now()->toDateTimeString()]];
@@ -44,6 +46,7 @@ class ProfitSharingCalculator
             foreach ($peserta as $i => $p) {
                 $baris[] = ['id' => $p['id'] ?? $i, 'saldo' => (int) ($p['saldo'] ?? 0), 'nisbah_bp' => (int) ($p['nisbah_bp'] ?? 0), 'bagi_hasil' => 0];
             }
+
             return ['total_anggota' => 0, 'total_koperasi' => $pool, 'sisa_pembulatan' => 0, 'baris' => $baris,
                 'snapshot' => ['pool' => $pool, 'peserta' => $peserta, 'at' => now()->toDateTimeString()]];
         }
@@ -65,7 +68,9 @@ class ProfitSharingCalculator
         usort($kotor, fn ($a, $b) => $b['frac'] <=> $a['frac'] ?: $a['idx'] <=> $b['idx']);
         $dibagi = 0;
         foreach ($kotor as $k) {
-            if ($sisa <= 0) break;
+            if ($sisa <= 0) {
+                break;
+            }
             $baris[$k['idx']]['bagi_hasil']++;
             $totalAnggota++;
             $sisa--;
@@ -87,6 +92,7 @@ class ProfitSharingCalculator
             $share = intdiv($pool * $bobot[$i], $totalBobot);
             $s += $share - intdiv($share * $nisbah, 10000);
         }
+
         return $s;
     }
 }

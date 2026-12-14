@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\UnitProdusenKomoditiResource\Pages;
 use App\Filament\Concerns\HasRoleAccess;
+use App\Filament\Resources\UnitProdusenKomoditiResource\Pages;
 use App\Models\UnitProdusenKomoditi;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -14,15 +14,21 @@ use Filament\Tables\Table;
 class UnitProdusenKomoditiResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'produsen';
 
     protected static ?string $model = UnitProdusenKomoditi::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-sparkles';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Master Komoditi';
+
     protected static ?string $modelLabel = 'Komoditi';
+
     protected static ?string $pluralModelLabel = 'Komoditi';
+
     protected static ?int $navigationSort = 31;
 
     public static function form(Form $form): Form
@@ -48,24 +54,24 @@ class UnitProdusenKomoditiResource extends Resource
                         Forms\Components\Select::make('jenis')
                             ->label('Jenis Komoditi')
                             ->options([
-                                'pertanian'  => 'Pertanian',
+                                'pertanian' => 'Pertanian',
                                 'peternakan' => 'Peternakan',
-                                'perikanan'  => 'Perikanan',
+                                'perikanan' => 'Perikanan',
                                 'perkebunan' => 'Perkebunan',
-                                'kerajinan'  => 'Kerajinan / UKM',
-                                'lainnya'    => 'Lainnya',
+                                'kerajinan' => 'Kerajinan / UKM',
+                                'lainnya' => 'Lainnya',
                             ])
                             ->helperText('Kategori jenis komoditi'),
                         Forms\Components\Select::make('satuan')
                             ->label('Satuan')
                             ->required()
                             ->options([
-                                'kg'     => 'Kilogram (Kg)',
-                                'liter'  => 'Liter',
-                                'unit'   => 'Unit',
-                                'ekor'   => 'Ekor',
-                                'pack'   => 'Pack',
-                                'meter'  => 'Meter',
+                                'kg' => 'Kilogram (Kg)',
+                                'liter' => 'Liter',
+                                'unit' => 'Unit',
+                                'ekor' => 'Ekor',
+                                'pack' => 'Pack',
+                                'meter' => 'Meter',
                             ])
                             ->default('kg')
                             ->helperText('Satuan ukur standar komoditi'),
@@ -122,9 +128,9 @@ class UnitProdusenKomoditiResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListUnitProdusenKomoditis::route('/'),
+            'index' => Pages\ListUnitProdusenKomoditis::route('/'),
             'create' => Pages\CreateUnitProdusenKomoditi::route('/create'),
-            'edit'   => Pages\EditUnitProdusenKomoditi::route('/{record}/edit'),
+            'edit' => Pages\EditUnitProdusenKomoditi::route('/{record}/edit'),
         ];
     }
 }

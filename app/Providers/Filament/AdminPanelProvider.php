@@ -2,6 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
+use App\Filament\Pages\KustomDashboard;
+use App\Models\Tenant;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -27,7 +30,7 @@ class AdminPanelProvider extends PanelProvider
     {
         // Aman saat DB belum migrate (installer): fallback ke config produk.
         try {
-            $tenant = \App\Models\Tenant::current();
+            $tenant = Tenant::current();
         } catch (\Throwable) {
             $tenant = null;
         }
@@ -40,7 +43,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login(\App\Filament\Pages\Auth\Login::class)
+            ->login(Login::class)
             ->brandName($brand)
             ->brandLogo(fn () => new HtmlString('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" class="h-9 w-9"><rect width="40" height="40" rx="12" fill="url(#kg)"/><path d="M12 28V16l8 6 8-6v12" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="kg" x1="0" y1="0" x2="40" y2="40"><stop stop-color="#059669"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs></svg>'))
             ->favicon(asset('favicon.ico'))
@@ -52,11 +55,11 @@ class AdminPanelProvider extends PanelProvider
             ->topbar(true)
             ->colors([
                 'primary' => Color::Emerald,
-                'gray'    => Color::Slate,
+                'gray' => Color::Slate,
                 'success' => Color::Emerald,
                 'warning' => Color::Amber,
-                'danger'  => Color::Rose,
-                'info'    => Color::Sky,
+                'danger' => Color::Rose,
+                'info' => Color::Sky,
             ])
             ->font('Plus Jakarta Sans')
             ->maxContentWidth(MaxWidth::Full)
@@ -72,7 +75,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->pages([
-                \App\Filament\Pages\KustomDashboard::class,  // Custom premium dashboard (replaces default Filament dashboard)
+                KustomDashboard::class,  // Custom premium dashboard (replaces default Filament dashboard)
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->renderHook(
@@ -81,7 +84,7 @@ class AdminPanelProvider extends PanelProvider
             )
             ->renderHook(
                 PanelsRenderHook::FOOTER,
-                fn () => Blade::render('<div class="text-center text-xs text-gray-500 py-4">© ' . date('Y') . ' ' . e($brand) . ' · v' . e($version) . ' · Bantuan: <a href="https://wa.me/' . e($wa) . '" class="text-emerald-600 hover:underline font-semibold">WhatsApp ' . e($waDisplay) . '</a></div>')
+                fn () => Blade::render('<div class="text-center text-xs text-gray-500 py-4">© '.date('Y').' '.e($brand).' · v'.e($version).' · Bantuan: <a href="https://wa.me/'.e($wa).'" class="text-emerald-600 hover:underline font-semibold">WhatsApp '.e($waDisplay).'</a></div>')
             )
             ->middleware([
                 EncryptCookies::class,

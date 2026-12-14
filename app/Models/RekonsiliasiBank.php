@@ -17,15 +17,18 @@ class RekonsiliasiBank extends Model
     ];
 
     protected $casts = [
-        'tanggal'       => 'date',
+        'tanggal' => 'date',
         'periode_akhir' => 'date',
-        'saldo_buku'    => 'integer',
-        'saldo_bank'    => 'integer',
-        'selisih'       => 'integer',
-        'rincian'       => 'array',
+        'saldo_buku' => 'integer',
+        'saldo_bank' => 'integer',
+        'selisih' => 'integer',
+        'rincian' => 'array',
     ];
 
-    public function kas() { return $this->belongsTo(Kas::class); }
+    public function kas()
+    {
+        return $this->belongsTo(Kas::class);
+    }
 
     public function user()
     {

@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Concerns\HasTranslatedNav;
 use App\Models\Setting;
+use App\Support\CooperativeContext;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -27,11 +28,17 @@ class CompliancePage extends Page implements HasForms
     use InteractsWithForms;
 
     protected static ?string $permissionModule = 'laporan';
+
     protected static ?string $navKey = 'Compliance Center';
+
     protected static ?string $navigationIcon = 'heroicon-o-shield-check';
+
     protected static ?string $navigationGroup = 'GOVERNANCE';
+
     protected static ?string $navigationLabel = 'Compliance';
+
     protected static ?string $title = 'Compliance Center';
+
     protected static ?int $navigationSort = 61;
 
     protected static string $view = 'filament.pages.compliance';
@@ -40,7 +47,7 @@ class CompliancePage extends Page implements HasForms
 
     public static function defaultItems(): array
     {
-        return [
+        $items = [
             ['area' => 'Administratif', 'item' => 'Badan hukum & NIK koperasi valid dan terdokumentasi', 'wajib' => true, 'status' => 'belum'],
             ['area' => 'Administratif', 'item' => 'AD/ART terbaru diarsipkan', 'wajib' => true, 'status' => 'belum'],
             ['area' => 'Keuangan', 'item' => 'Laporan SAK EP periode berjalan selesai', 'wajib' => true, 'status' => 'belum'],
@@ -51,12 +58,39 @@ class CompliancePage extends Page implements HasForms
             ['area' => 'Audit', 'item' => 'Temuan audit critical = 0 open', 'wajib' => true, 'status' => 'belum'],
             ['area' => 'Dokumen', 'item' => 'Dokumen kedaluwarsa ditindaklanjuti', 'wajib' => false, 'status' => 'belum'],
         ];
+
+        if (CooperativeContext::isSyariah()) {
+            $items = array_merge($items, [
+                ['area' => 'Syariah', 'item' => 'DPS aktif dan berwenang (SK pengangkatan terdokumentasi)', 'wajib' => true, 'status' => 'belum'],
+                ['area' => 'Syariah', 'item' => 'Semua akad pembiayaan syariah disetujui DPS sebelum pencairan', 'wajib' => true, 'status' => 'belum'],
+                ['area' => 'Syariah', 'item' => 'Akad bertanda tangan terarsip + hash terverifikasi', 'wajib' => true, 'status' => 'belum'],
+                ['area' => 'Syariah', 'item' => 'Tidak ada bunga pada produk/transaksi syariah', 'wajib' => true, 'status' => 'belum'],
+                ['area' => 'Syariah', 'item' => "Ta'zir disalurkan ke dana sosial, bukan pendapatan", 'wajib' => true, 'status' => 'belum'],
+                ['area' => 'Syariah', 'item' => 'Dana zakat/infaq terpisah dari kas operasional', 'wajib' => true, 'status' => 'belum'],
+                ['area' => 'Syariah', 'item' => 'Nisbah bagi hasil disepakati & didokumentasikan', 'wajib' => true, 'status' => 'belum'],
+                ['area' => 'Syariah', 'item' => 'Laporan keuangan syariah periode berjalan disusun', 'wajib' => true, 'status' => 'belum'],
+            ]);
+        }
+
+        return $items;
     }
 
     public function mount(): void
     {
         $saved = Setting::get('compliance_checklist', null, 'kepatuhan');
-        $this->form->fill(['items' => $saved ?: self::defaultItems()]);
+        $items = $saved ?: self::defaultItems();
+
+        if ($saved) {
+            // Tambahkan item bawaan baru (mis. checklist syariah) tanpa menimpa status lama.
+            $ada = collect($items)->keyBy('item');
+            foreach (self::defaultItems() as $default) {
+                if (! $ada->has($default['item'])) {
+                    $items[] = $default;
+                }
+            }
+        }
+
+        $this->form->fill(['items' => $items]);
     }
 
     public function form(Form $form): Form
@@ -66,6 +100,7 @@ class CompliancePage extends Page implements HasForms
                 Select::make('area')->label('Area')->options([
                     'Administratif' => 'Administratif', 'Keuangan' => 'Keuangan', 'Keanggotaan' => 'Keanggotaan',
                     'RAT' => 'RAT', 'Akuntansi' => 'Akuntansi', 'Audit' => 'Audit', 'Dokumen' => 'Dokumen', 'Kebijakan' => 'Kebijakan',
+                    'Syariah' => 'Syariah / DPS',
                 ]),
                 TextInput::make('item')->label('Item')->required()->columnSpanFull(),
                 Toggle::make('wajib')->label('Wajib'),
@@ -86,6 +121,7 @@ class CompliancePage extends Page implements HasForms
         $items = $this->data['items'] ?? [];
         $wajib = array_filter($items, fn ($i) => ! empty($i['wajib']));
         $ok = array_filter($wajib, fn ($i) => ($i['status'] ?? '') === 'ok');
+
         return ['total' => count($items), 'wajibOk' => count($ok), 'wajibTotal' => count($wajib)];
     }
 }

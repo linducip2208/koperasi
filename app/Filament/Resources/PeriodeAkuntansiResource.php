@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\PeriodeAkuntansiResource\Pages;
 use App\Filament\Concerns\HasRoleAccess;
+use App\Filament\Resources\PeriodeAkuntansiResource\Pages;
 use App\Models\PeriodeAkuntansi;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -14,14 +14,21 @@ use Filament\Tables\Table;
 class PeriodeAkuntansiResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'jurnal';
 
     protected static ?string $model = PeriodeAkuntansi::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-lock-open';
+
     protected static ?string $navigationGroup = 'ACCOUNTING';
+
     protected static ?string $navigationLabel = 'Periode Akuntansi';
+
     protected static ?string $modelLabel = 'Periode';
+
     protected static ?string $pluralModelLabel = 'Periode Akuntansi';
+
     protected static ?int $navigationSort = 36;
 
     public static function form(Form $form): Form
@@ -58,9 +65,9 @@ class PeriodeAkuntansiResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListPeriodeAkuntansis::route('/'),
+            'index' => Pages\ListPeriodeAkuntansis::route('/'),
             'create' => Pages\CreatePeriodeAkuntansi::route('/create'),
-            'edit'   => Pages\EditPeriodeAkuntansi::route('/{record}/edit'),
+            'edit' => Pages\EditPeriodeAkuntansi::route('/{record}/edit'),
         ];
     }
 }

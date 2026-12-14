@@ -10,7 +10,9 @@ class AOPengajuanWidget extends Widget
     use DashboardWidgetFilter;
 
     protected static ?int $sort = 7;
+
     protected int|string|array $columnSpan = 'full';
+
     protected static string $view = 'filament.widgets.ao-pengajuan';
 
     protected static function isVisibleToRole($user): bool

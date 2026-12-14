@@ -15,6 +15,7 @@ use Illuminate\Support\HtmlString;
 class PembayaranRelationManager extends RelationManager
 {
     protected static string $relationship = 'pembayaran';
+
     protected static ?string $title = 'Riwayat Pembayaran';
 
     public function form(Form $form): Form
@@ -30,10 +31,10 @@ class PembayaranRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('tanggal')->date('d M Y'),
                 Tables\Columns\TextColumn::make('jenis')->badge(),
                 Tables\Columns\TextColumn::make('status')->badge()->color(fn (string $state) => match ($state) {
-                    'pending'    => 'warning',
-                    'disetujui'  => 'success',
-                    'ditolak'    => 'danger',
-                    default      => 'gray',
+                    'pending' => 'warning',
+                    'disetujui' => 'success',
+                    'ditolak' => 'danger',
+                    default => 'gray',
                 }),
                 Tables\Columns\TextColumn::make('total_bayar')->money('IDR')->weight('bold'),
                 Tables\Columns\TextColumn::make('alokasi_pokok')->label('Pokok')->money('IDR')->color('success'),

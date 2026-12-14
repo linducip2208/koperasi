@@ -18,9 +18,13 @@ use InvalidArgumentException;
 class PosService
 {
     public const COA_PENDAPATAN_TOKO = '4.1.2';
-    public const COA_HPP_TOKO        = '5.1.11';
-    public const COA_PERSEDIAAN      = '1.1.4';
-    public const COA_PIUTANG_DAGANG  = '1.1.3.06';
+
+    public const COA_HPP_TOKO = '5.1.11';
+
+    public const COA_PERSEDIAAN = '1.1.4';
+
+    public const COA_PIUTANG_DAGANG = '1.1.3.06';
+
     public const COA_SIMPANAN_DEFAULT = '2.2.1.02';
 
     /**
@@ -41,7 +45,7 @@ class PosService
 
         return DB::transaction(function () use ($penjualan) {
             $tanggal = Carbon::parse($penjualan->tanggal);
-            $total   = (int) $penjualan->total;
+            $total = (int) $penjualan->total;
 
             $totalHpp = (int) $penjualan->detail->sum(
                 fn ($d) => (int) ($d->hpp ?? 0) * (int) $d->jumlah
@@ -66,9 +70,9 @@ class PosService
                 $details,
                 [
                     'referensi_type' => TokoPenjualan::class,
-                    'referensi_id'   => $penjualan->id,
-                    'tanggal'        => $tanggal->toDateString(),
-                    'cabang_id'      => $penjualan->cabang_id,
+                    'referensi_id' => $penjualan->id,
+                    'tanggal' => $tanggal->toDateString(),
+                    'cabang_id' => $penjualan->cabang_id,
                 ]
             );
 
@@ -94,8 +98,8 @@ class PosService
     {
         return match ($penjualan->metode_bayar) {
             'simpanan' => self::potongSimpanan($penjualan),
-            'utang'    => self::coa(self::COA_PIUTANG_DAGANG),
-            default    => self::coaKas($penjualan),
+            'utang' => self::coa(self::COA_PIUTANG_DAGANG),
+            default => self::coaKas($penjualan),
         };
     }
 
@@ -121,11 +125,11 @@ class PosService
         }
 
         $simpanan = Simpanan::with('produk')->findOrFail($penjualan->simpanan_id);
-        $total    = (int) $penjualan->total;
+        $total = (int) $penjualan->total;
 
         if ($simpanan->saldoTersedia() < $total) {
             throw new InvalidArgumentException(
-                'Saldo simpanan tidak cukup. Tersedia: Rp ' . number_format($simpanan->saldoTersedia(), 0, ',', '.')
+                'Saldo simpanan tidak cukup. Tersedia: Rp '.number_format($simpanan->saldoTersedia(), 0, ',', '.')
             );
         }
 
@@ -133,18 +137,18 @@ class PosService
         $saldoSesudah = $saldoSebelum - $total;
 
         SimpananTransaksi::create([
-            'tenant_id'     => $simpanan->tenant_id ?? CurrentTenant::id(),
-            'simpanan_id'   => $simpanan->id,
-            'nomor'         => NumberingService::next('simpanan_trx', 'STR-', '{prefix}{ymd}-{seq:5}'),
-            'tanggal'       => $penjualan->tanggal,
-            'jenis'         => 'tarik',
-            'jumlah'        => $total,
+            'tenant_id' => $simpanan->tenant_id ?? CurrentTenant::id(),
+            'simpanan_id' => $simpanan->id,
+            'nomor' => NumberingService::next('simpanan_trx', 'STR-', '{prefix}{ymd}-{seq:5}'),
+            'tanggal' => $penjualan->tanggal,
+            'jenis' => 'tarik',
+            'jumlah' => $total,
             'saldo_sebelum' => $saldoSebelum,
             'saldo_sesudah' => $saldoSesudah,
-            'kas_id'        => $penjualan->kas_id,
-            'metode_bayar'  => 'potong_belanja',
-            'keterangan'    => "Potong simpanan untuk penjualan toko {$penjualan->nomor}",
-            'user_id'       => auth()->id(),
+            'kas_id' => $penjualan->kas_id,
+            'metode_bayar' => 'potong_belanja',
+            'keterangan' => "Potong simpanan untuk penjualan toko {$penjualan->nomor}",
+            'user_id' => auth()->id(),
         ]);
 
         $simpanan->update(['saldo' => $saldoSesudah]);
@@ -162,6 +166,7 @@ class PosService
         if (! $coa) {
             throw new InvalidArgumentException("COA dengan kode {$kode} tidak ditemukan. Jalankan ChartOfAccountsSeeder.");
         }
+
         return $coa;
     }
 }

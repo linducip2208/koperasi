@@ -17,11 +17,14 @@ class SimpananBlokir extends Model
     ];
 
     protected $casts = [
-        'jumlah'         => 'integer',
+        'jumlah' => 'integer',
         'tanggal_blokir' => 'date',
-        'tanggal_lepas'  => 'date',
-        'aktif'          => 'boolean',
+        'tanggal_lepas' => 'date',
+        'aktif' => 'boolean',
     ];
 
-    public function simpanan() { return $this->belongsTo(Simpanan::class); }
+    public function simpanan()
+    {
+        return $this->belongsTo(Simpanan::class);
+    }
 }

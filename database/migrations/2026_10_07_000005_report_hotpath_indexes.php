@@ -35,14 +35,16 @@ return new class extends Migration
         ] as [$table, $index]) {
             try {
                 Schema::table($table, fn (Blueprint $t) => $t->dropIndex($index));
-            } catch (\Throwable) {
+            } catch (Throwable) {
             }
         }
     }
 
     private function addIndex(string $table, string $index, array $columns): void
     {
-        if (! Schema::hasTable($table)) return;
+        if (! Schema::hasTable($table)) {
+            return;
+        }
         $exists = collect(Schema::getIndexes($table))->contains(fn ($i) => ($i['name'] ?? '') === $index);
         if (! $exists) {
             Schema::table($table, fn (Blueprint $t) => $t->index($columns, $index));

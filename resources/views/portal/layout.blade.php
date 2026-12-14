@@ -215,6 +215,10 @@
                     <span class="nav-icon">💳</span>
                     <span class="sidebar-label">Pinjaman</span>
                 </a>
+                <a href="{{ route('portal.syariah') }}" class="nav-item flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 {{ request()->routeIs('portal.syariah') ? 'active' : 'hover:bg-white/60' }}">
+                    <span class="nav-icon">🕌</span>
+                    <span class="sidebar-label">Syariah</span>
+                </a>
                 <a href="{{ route('portal.transaksi') }}" class="nav-item flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 {{ request()->routeIs('portal.transaksi') ? 'active' : 'hover:bg-white/60' }}">
                     <span class="nav-icon">📊</span>
                     <span class="sidebar-label">Riwayat</span>

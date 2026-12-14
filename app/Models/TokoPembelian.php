@@ -18,18 +18,25 @@ class TokoPembelian extends Model
     ];
 
     protected $casts = [
-        'tanggal'             => 'date',
+        'tanggal' => 'date',
         'tanggal_jatuh_tempo' => 'date',
-        'subtotal'            => 'integer',
-        'diskon'              => 'integer',
-        'pajak'               => 'integer',
-        'biaya_lain'          => 'integer',
-        'total'               => 'integer',
-        'terbayar'            => 'integer',
+        'subtotal' => 'integer',
+        'diskon' => 'integer',
+        'pajak' => 'integer',
+        'biaya_lain' => 'integer',
+        'total' => 'integer',
+        'terbayar' => 'integer',
     ];
 
-    public function supplier() { return $this->belongsTo(TokoSupplier::class, 'supplier_id'); }
-    public function cabang()   { return $this->belongsTo(Cabang::class); }
+    public function supplier()
+    {
+        return $this->belongsTo(TokoSupplier::class, 'supplier_id');
+    }
+
+    public function cabang()
+    {
+        return $this->belongsTo(Cabang::class);
+    }
 
     public function jurnal()
     {

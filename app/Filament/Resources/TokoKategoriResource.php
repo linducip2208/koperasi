@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\TokoKategoriResource\Pages;
 use App\Filament\Concerns\HasRoleAccess;
+use App\Filament\Resources\TokoKategoriResource\Pages;
 use App\Models\TokoKategori;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -14,14 +14,21 @@ use Filament\Tables\Table;
 class TokoKategoriResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'pos';
 
     protected static ?string $model = TokoKategori::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-folder';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Master Kategori Barang';
+
     protected static ?string $modelLabel = 'Kategori';
+
     protected static ?string $pluralModelLabel = 'Kategori Barang';
+
     protected static ?int $navigationSort = 21;
 
     public static function form(Form $form): Form
@@ -52,9 +59,9 @@ class TokoKategoriResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListTokoKategoris::route('/'),
+            'index' => Pages\ListTokoKategoris::route('/'),
             'create' => Pages\CreateTokoKategori::route('/create'),
-            'edit'   => Pages\EditTokoKategori::route('/{record}/edit'),
+            'edit' => Pages\EditTokoKategori::route('/{record}/edit'),
         ];
     }
 }

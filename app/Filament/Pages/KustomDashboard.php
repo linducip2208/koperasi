@@ -7,14 +7,21 @@ use App\Models\Pinjaman;
 use App\Models\PinjamanJadwal;
 use App\Models\Simpanan;
 use App\Models\SimpananTransaksi;
+use App\Support\CooperativeContext;
+use Carbon\Carbon;
 use Filament\Pages\Dashboard as BaseDashboard;
+use Illuminate\Support\Facades\DB;
 
 class KustomDashboard extends BaseDashboard
 {
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+
     protected static ?string $navigationLabel = 'Dasbor';
+
     protected static ?int $navigationSort = -100;
+
     protected static string $view = 'filament.pages.kustom-dashboard';
+
     protected static ?string $title = 'Dashboard';
 
     public function getColumns(): int|string|array
@@ -71,11 +78,11 @@ class KustomDashboard extends BaseDashboard
             ->pluck('count', 'kolektabilitas')
             ->toArray();
         $kolMap = [
-            'lancar'        => $kolektabilitas['lancar'] ?? 0,
-            'dpk'           => $kolektabilitas['dpk'] ?? 0,
+            'lancar' => $kolektabilitas['lancar'] ?? 0,
+            'dpk' => $kolektabilitas['dpk'] ?? 0,
             'kurang_lancar' => $kolektabilitas['kurang_lancar'] ?? 0,
-            'diragukan'     => $kolektabilitas['diragukan'] ?? 0,
-            'macet'         => $kolektabilitas['macet'] ?? 0,
+            'diragukan' => $kolektabilitas['diragukan'] ?? 0,
+            'macet' => $kolektabilitas['macet'] ?? 0,
         ];
         $totalKol = array_sum($kolMap) ?: 1;
 
@@ -94,10 +101,10 @@ class KustomDashboard extends BaseDashboard
             ->limit(8)
             ->get()
             ->map(fn ($t) => [
-                'tanggal'   => \Carbon\Carbon::parse($t->tanggal)->translatedFormat('d M'),
-                'nama'      => $t->simpanan?->anggota?->nama ?? 'Anggota',
-                'jenis'     => $t->jenis,
-                'jumlah'    => $t->jumlah,
+                'tanggal' => Carbon::parse($t->tanggal)->translatedFormat('d M'),
+                'nama' => $t->simpanan?->anggota?->nama ?? 'Anggota',
+                'jenis' => $t->jenis,
+                'jumlah' => $t->jumlah,
             ]);
 
         // Pengajuan tertunda detail
@@ -141,8 +148,8 @@ class KustomDashboard extends BaseDashboard
     private function buildSystemHealth(): array
     {
         $waDriver = (string) config('services.whatsapp.driver', 'log');
-        $waToken  = (string) config('services.whatsapp.token', '');
-        $waOk     = $waDriver !== 'log' && !empty($waToken);
+        $waToken = (string) config('services.whatsapp.token', '');
+        $waOk = $waDriver !== 'log' && ! empty($waToken);
 
         $backupDir = storage_path('app/koperasi-backups');
         $lastBackup = null;
@@ -150,17 +157,17 @@ class KustomDashboard extends BaseDashboard
         if (is_dir($backupDir)) {
             $files = collect(scandir($backupDir))
                 ->filter(fn ($f) => str_ends_with($f, '.zip'))
-                ->map(fn ($f) => ['name' => $f, 'mtime' => filemtime($backupDir . DIRECTORY_SEPARATOR . $f)])
+                ->map(fn ($f) => ['name' => $f, 'mtime' => filemtime($backupDir.DIRECTORY_SEPARATOR.$f)])
                 ->sortByDesc('mtime')
                 ->values();
             if ($files->isNotEmpty()) {
-                $lastBackup = \Carbon\Carbon::createFromTimestamp($files->first()['mtime']);
-                $backupOk   = $lastBackup->diffInDays(now()) < 2;
+                $lastBackup = Carbon::createFromTimestamp($files->first()['mtime']);
+                $backupOk = $lastBackup->diffInDays(now()) < 2;
             }
         }
 
         try {
-            \Illuminate\Support\Facades\DB::connection()->getPdo();
+            DB::connection()->getPdo();
             $dbOk = true;
         } catch (\Throwable $e) {
             $dbOk = false;
@@ -168,20 +175,20 @@ class KustomDashboard extends BaseDashboard
 
         $sessionDriver = (string) config('session.driver');
         $sessionsActive = $sessionDriver === 'database'
-            ? (int) \Illuminate\Support\Facades\DB::table('sessions')
+            ? (int) DB::table('sessions')
                 ->where('last_activity', '>=', now()->subMinutes(30)->timestamp)
                 ->count()
             : 0;
 
-        $tenant = \App\Support\CooperativeContext::current();
+        $tenant = CooperativeContext::current();
         $licenseStatus = $tenant?->status ?? 'tidak_aktif';
 
         return [
-            ['label' => 'Database',       'icon' => '🗄️', 'ok' => $dbOk,      'detail' => $dbOk ? 'Connected (' . config('database.default') . ')' : 'Connection FAILED'],
-            ['label' => 'WhatsApp',       'icon' => '📱', 'ok' => $waOk,      'detail' => $waOk ? 'Driver: ' . $waDriver : 'Mode dev (log only)'],
-            ['label' => 'Backup',         'icon' => '💾', 'ok' => $backupOk,  'detail' => $lastBackup ? 'Terakhir: ' . $lastBackup->diffForHumans() : 'Belum ada backup'],
-            ['label' => 'License',        'icon' => '🔐', 'ok' => $licenseStatus === 'aktif', 'detail' => 'Status: ' . ucfirst(str_replace('_', ' ', $licenseStatus))],
-            ['label' => 'Sesi Aktif',     'icon' => '👥', 'ok' => true,       'detail' => $sessionsActive . ' user (30 menit terakhir)'],
+            ['label' => 'Database',       'icon' => '🗄️', 'ok' => $dbOk,      'detail' => $dbOk ? 'Connected ('.config('database.default').')' : 'Connection FAILED'],
+            ['label' => 'WhatsApp',       'icon' => '📱', 'ok' => $waOk,      'detail' => $waOk ? 'Driver: '.$waDriver : 'Mode dev (log only)'],
+            ['label' => 'Backup',         'icon' => '💾', 'ok' => $backupOk,  'detail' => $lastBackup ? 'Terakhir: '.$lastBackup->diffForHumans() : 'Belum ada backup'],
+            ['label' => 'License',        'icon' => '🔐', 'ok' => $licenseStatus === 'aktif', 'detail' => 'Status: '.ucfirst(str_replace('_', ' ', $licenseStatus))],
+            ['label' => 'Sesi Aktif',     'icon' => '👥', 'ok' => true,       'detail' => $sessionsActive.' user (30 menit terakhir)'],
             ['label' => 'Mode Operasi',   'icon' => '⚙️', 'ok' => true,       'detail' => ucfirst($tenant?->operation_mode ?? 'konvensional')],
         ];
     }

@@ -20,13 +20,16 @@ class Anggaran extends Model
 
     protected $casts = [
         'tahun' => 'integer',
-        'jan'   => 'integer', 'feb' => 'integer', 'mar' => 'integer',
-        'apr'   => 'integer', 'mei' => 'integer', 'jun' => 'integer',
-        'jul'   => 'integer', 'agu' => 'integer', 'sep' => 'integer',
-        'okt'   => 'integer', 'nov' => 'integer', 'des' => 'integer',
+        'jan' => 'integer', 'feb' => 'integer', 'mar' => 'integer',
+        'apr' => 'integer', 'mei' => 'integer', 'jun' => 'integer',
+        'jul' => 'integer', 'agu' => 'integer', 'sep' => 'integer',
+        'okt' => 'integer', 'nov' => 'integer', 'des' => 'integer',
     ];
 
-    public function coa() { return $this->belongsTo(Coa::class); }
+    public function coa()
+    {
+        return $this->belongsTo(Coa::class);
+    }
 
     public function getTotalAttribute(): int
     {

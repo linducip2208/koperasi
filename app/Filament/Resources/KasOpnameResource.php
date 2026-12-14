@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\KasOpnameResource\Pages;
 use App\Models\Kas;
 use App\Models\KasOpname;
@@ -12,19 +13,25 @@ use Filament\Forms\Set;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class KasOpnameResource extends Resource
 {
     use HasRoleAccess;
 
     protected static ?string $permissionModule = 'kas';
+
     protected static ?string $model = KasOpname::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-calculator';
+
     protected static ?string $navigationGroup = 'ACCOUNTING';
+
     protected static ?string $navigationLabel = 'Kas Opname';
+
     protected static ?string $modelLabel = 'Kas Opname';
+
     protected static ?string $pluralModelLabel = 'Kas Opname';
+
     protected static ?int $navigationSort = 35;
 
     public static function form(Form $form): Form
@@ -73,9 +80,9 @@ class KasOpnameResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListKasOpnames::route('/'),
+            'index' => Pages\ListKasOpnames::route('/'),
             'create' => Pages\CreateKasOpname::route('/create'),
-            'edit'   => Pages\EditKasOpname::route('/{record}/edit'),
+            'edit' => Pages\EditKasOpname::route('/{record}/edit'),
         ];
     }
 }

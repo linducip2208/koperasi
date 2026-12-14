@@ -2,6 +2,8 @@
 
 namespace App\Domain\Ppob;
 
+use App\Models\PpobProduk;
+
 /**
  * Provider manual: transaksi dicatat sukses-pending verifikasi admin,
  * SN diisi saat admin memproses ke supplier fisik. Cocok untuk koperasi
@@ -9,9 +11,12 @@ namespace App\Domain\Ppob;
  */
 class ManualPpobProvider implements PpobProviderInterface
 {
-    public function name(): string { return 'manual'; }
+    public function name(): string
+    {
+        return 'manual';
+    }
 
-    public function beli(\App\Models\PpobProduk $produk, string $noTujuan): array
+    public function beli(PpobProduk $produk, string $noTujuan): array
     {
         return [
             'sukses' => true,

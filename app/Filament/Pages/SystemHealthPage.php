@@ -13,11 +13,17 @@ class SystemHealthPage extends Page
     use HasTranslatedNav;
 
     protected static ?string $permissionModule = 'setting';
+
     protected static ?string $navKey = 'System Health';
+
     protected static ?string $navigationIcon = 'heroicon-o-heart';
+
     protected static ?string $navigationGroup = 'SYSTEM';
+
     protected static ?string $navigationLabel = 'System Health';
+
     protected static ?string $title = 'System Health';
+
     protected static ?int $navigationSort = 96;
 
     protected static string $view = 'filament.pages.system-health';
@@ -25,6 +31,7 @@ class SystemHealthPage extends Page
     public function getViewData(): array
     {
         $checks = SystemHealth::checks();
+
         return ['checks' => $checks, 'summary' => SystemHealth::summary($checks)];
     }
 }

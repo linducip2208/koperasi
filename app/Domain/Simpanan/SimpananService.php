@@ -6,8 +6,10 @@ use App\Domain\Akuntansi\JurnalService;
 use App\Domain\Numbering\NumberingService;
 use App\Models\Coa;
 use App\Models\Kas;
+use App\Models\ProdukSimpanan;
 use App\Models\Simpanan;
 use App\Models\SimpananTransaksi;
+use App\Support\CooperativeContext;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -26,7 +28,9 @@ class SimpananService
             // Idempotency offline-ready: retry dengan key sama → kembalikan baris awal.
             if ($idempotencyKey) {
                 $ada = SimpananTransaksi::where('idempotency_key', $idempotencyKey)->first();
-                if ($ada) return $ada;
+                if ($ada) {
+                    return $ada;
+                }
             }
             // Row lock: cegah double-setor concurrent pada rekening yang sama.
             $simpanan = Simpanan::whereKey($simpanan->id)->lockForUpdate()->firstOrFail();
@@ -34,20 +38,20 @@ class SimpananService
             $saldoSesudah = $saldoSebelum + $jumlah;
 
             $trx = SimpananTransaksi::create([
-                'tenant_id'     => $simpanan->tenant_id,
-                'simpanan_id'   => $simpanan->id,
-                'nomor'         => NumberingService::next('simpanan_trx', 'STR-', '{prefix}{ymd}-{seq:5}'),
+                'tenant_id' => $simpanan->tenant_id,
+                'simpanan_id' => $simpanan->id,
+                'nomor' => NumberingService::next('simpanan_trx', 'STR-', '{prefix}{ymd}-{seq:5}'),
                 'idempotency_key' => $idempotencyKey,
-                'device_id'     => $deviceId,
-                'tanggal'       => $tanggal,
-                'jenis'         => 'setor',
-                'jumlah'        => $jumlah,
+                'device_id' => $deviceId,
+                'tanggal' => $tanggal,
+                'jenis' => 'setor',
+                'jumlah' => $jumlah,
                 'saldo_sebelum' => $saldoSebelum,
                 'saldo_sesudah' => $saldoSesudah,
-                'kas_id'        => $kasId,
-                'metode_bayar'  => $metode,
-                'keterangan'    => $keterangan ?? 'Setoran',
-                'user_id'       => auth()->id(),
+                'kas_id' => $kasId,
+                'metode_bayar' => $metode,
+                'keterangan' => $keterangan ?? 'Setoran',
+                'user_id' => auth()->id(),
             ]);
 
             $simpanan->update(['saldo' => $saldoSesudah]);
@@ -87,24 +91,24 @@ class SimpananService
             // Row lock + cek saldo DI DALAM transaksi (anti race double-withdrawal).
             $simpanan = Simpanan::whereKey($simpanan->id)->lockForUpdate()->firstOrFail();
             if ($simpanan->saldoTersedia() < $jumlah) {
-                throw new InvalidArgumentException('Saldo tersedia tidak cukup. Tersedia: Rp ' . number_format($simpanan->saldoTersedia(), 0, ',', '.'));
+                throw new InvalidArgumentException('Saldo tersedia tidak cukup. Tersedia: Rp '.number_format($simpanan->saldoTersedia(), 0, ',', '.'));
             }
             $saldoSebelum = $simpanan->saldo;
             $saldoSesudah = $saldoSebelum - $jumlah;
 
             $trx = SimpananTransaksi::create([
-                'tenant_id'     => $simpanan->tenant_id,
-                'simpanan_id'   => $simpanan->id,
-                'nomor'         => NumberingService::next('simpanan_trx', 'STR-', '{prefix}{ymd}-{seq:5}'),
-                'tanggal'       => $tanggal,
-                'jenis'         => 'tarik',
-                'jumlah'        => $jumlah,
+                'tenant_id' => $simpanan->tenant_id,
+                'simpanan_id' => $simpanan->id,
+                'nomor' => NumberingService::next('simpanan_trx', 'STR-', '{prefix}{ymd}-{seq:5}'),
+                'tanggal' => $tanggal,
+                'jenis' => 'tarik',
+                'jumlah' => $jumlah,
                 'saldo_sebelum' => $saldoSebelum,
                 'saldo_sesudah' => $saldoSesudah,
-                'kas_id'        => $kasId,
-                'metode_bayar'  => $metode,
-                'keterangan'    => $keterangan ?? 'Penarikan',
-                'user_id'       => auth()->id(),
+                'kas_id' => $kasId,
+                'metode_bayar' => $metode,
+                'keterangan' => $keterangan ?? 'Penarikan',
+                'user_id' => auth()->id(),
             ]);
 
             $simpanan->update(['saldo' => $saldoSesudah]);
@@ -129,17 +133,26 @@ class SimpananService
         });
     }
 
-    public static function bukaRekening(int $anggotaId, int $produkId, int $setoranAwal = 0, ?int $kasId = null): Simpanan    {
-        $produk = \App\Models\ProdukSimpanan::findOrFail($produkId);
+    public static function bukaRekening(int $anggotaId, int $produkId, int $setoranAwal = 0, ?int $kasId = null): Simpanan
+    {
+        $produk = ProdukSimpanan::findOrFail($produkId);
+
+        $mode = CooperativeContext::operationMode();
+        if ($mode === 'syariah' && ! $produk->isSyariah()) {
+            throw new InvalidArgumentException('Koperasi mode syariah tidak boleh membuka produk simpanan konvensional.');
+        }
+        if ($mode === 'konvensional' && $produk->isSyariah()) {
+            throw new InvalidArgumentException('Koperasi mode konvensional tidak boleh membuka produk simpanan syariah.');
+        }
 
         return DB::transaction(function () use ($anggotaId, $produk, $setoranAwal, $kasId) {
             $simpanan = Simpanan::create([
-                'anggota_id'     => $anggotaId,
-                'produk_id'      => $produk->id,
-                'nomor_rekening' => NumberingService::next('simpanan_rek', $produk->kode . '-', '{prefix}{ym}{seq:6}'),
-                'saldo'          => 0,
-                'tanggal_buka'   => now()->toDateString(),
-                'status'         => 'aktif',
+                'anggota_id' => $anggotaId,
+                'produk_id' => $produk->id,
+                'nomor_rekening' => NumberingService::next('simpanan_rek', $produk->kode.'-', '{prefix}{ym}{seq:6}'),
+                'saldo' => 0,
+                'tanggal_buka' => now()->toDateString(),
+                'status' => 'aktif',
             ]);
 
             if ($setoranAwal > 0 && $kasId) {

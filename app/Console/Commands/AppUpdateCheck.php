@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Http;
 class AppUpdateCheck extends Command
 {
     protected $signature = 'app:update-check';
+
     protected $description = 'Cek versi terbaru ke license server (tanpa mengubah apapun)';
 
     public function handle(): int
@@ -23,11 +24,13 @@ class AppUpdateCheck extends Command
             );
         } catch (\Throwable $e) {
             $this->warn('Server update tidak terjangkau: '.$e->getMessage());
+
             return self::SUCCESS;
         }
 
         if (! $resp->successful()) {
             $this->warn('Check gagal (HTTP '.$resp->status().').');
+
             return self::SUCCESS;
         }
 
@@ -42,12 +45,15 @@ class AppUpdateCheck extends Command
         $latest = $body['latest_version'] ?? null;
         if (! $latest) {
             $this->info('Tidak ada info versi baru.');
+
             return self::SUCCESS;
         }
 
         if (version_compare($latest, $current, '>')) {
             $this->warn("Update tersedia: v{$latest}");
-            if (! empty($body['release_notes'])) $this->line($body['release_notes']);
+            if (! empty($body['release_notes'])) {
+                $this->line($body['release_notes']);
+            }
             $this->line('Alur aman: php artisan app:backup → maintenance mode → update files → migrate → app:health.');
         } else {
             $this->info('Sudah versi terbaru.');

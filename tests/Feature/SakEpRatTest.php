@@ -9,6 +9,7 @@ use App\Models\RatKehadiran;
 use App\Models\RatVoting;
 use App\Models\RatVotingSuara;
 use App\Models\Tenant;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -154,7 +155,7 @@ class SakEpRatTest extends TestCase
         ]);
 
         // unique [voting_id, anggota_id] → double vote ditolak DB
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         RatVotingSuara::create([
             'voting_id' => $voting->id,
             'anggota_id' => $anggota->id,

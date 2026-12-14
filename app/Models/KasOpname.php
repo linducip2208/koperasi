@@ -17,13 +17,16 @@ class KasOpname extends Model
     ];
 
     protected $casts = [
-        'tanggal'      => 'date',
+        'tanggal' => 'date',
         'saldo_sistem' => 'integer',
-        'saldo_fisik'  => 'integer',
-        'selisih'      => 'integer',
+        'saldo_fisik' => 'integer',
+        'selisih' => 'integer',
     ];
 
-    public function kas() { return $this->belongsTo(Kas::class); }
+    public function kas()
+    {
+        return $this->belongsTo(Kas::class);
+    }
 
     public function user()
     {

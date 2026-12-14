@@ -18,11 +18,11 @@ class UnitProdusenSetoran extends Model
     ];
 
     protected $casts = [
-        'tanggal'      => 'date',
-        'jumlah'       => 'decimal:3',
+        'tanggal' => 'date',
+        'jumlah' => 'decimal:3',
         'harga_satuan' => 'integer',
-        'total'        => 'integer',
-        'terbayar'     => 'integer',
+        'total' => 'integer',
+        'terbayar' => 'integer',
     ];
 
     public function anggota()

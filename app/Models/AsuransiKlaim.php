@@ -17,12 +17,15 @@ class AsuransiKlaim extends Model
     ];
 
     protected $casts = [
-        'tanggal_kejadian'  => 'date',
+        'tanggal_kejadian' => 'date',
         'tanggal_pengajuan' => 'date',
-        'tanggal_diterima'  => 'date',
-        'nilai_klaim'       => 'integer',
-        'nilai_diterima'    => 'integer',
+        'tanggal_diterima' => 'date',
+        'nilai_klaim' => 'integer',
+        'nilai_diterima' => 'integer',
     ];
 
-    public function polis() { return $this->belongsTo(AsuransiPolis::class, 'polis_id'); }
+    public function polis()
+    {
+        return $this->belongsTo(AsuransiPolis::class, 'polis_id');
+    }
 }

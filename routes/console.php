@@ -14,11 +14,11 @@ Schedule::command('koperasi:license-heartbeat')->dailyAt('02:00');
 Schedule::command('reports:scheduled')->dailyAt('06:30');
 Schedule::command('koperasi:auto-debet')->dailyAt('03:00');
 Schedule::command('koperasi:penyusutan-aset')->monthlyOn(1, '02:00');
+Schedule::command('koperasi:ppap')->monthlyOn(1, '02:30');
 Schedule::command('backup:run --only-db')->dailyAt('03:00');     // Database-only daily backup
 Schedule::command('backup:run')->weeklyOn(0, '04:00');           // Full backup (DB + files) tiap Minggu
 Schedule::command('backup:clean')->dailyAt('05:00');             // Cleanup backup lama sesuai retention
 Schedule::command('backup:monitor')->dailyAt('06:00');           // Health check backup
-Schedule::command('koperasi:bunga-simpanan --periode=harian')->dailyAt('00:15');
 Schedule::command('koperasi:bunga-simpanan --periode=bulanan')->monthlyOn(1, '00:30');
 Schedule::command('koperasi:reminder-angsuran --days=3')->dailyAt('08:00');
 Schedule::command('koperasi:reminder-angsuran --days=1')->dailyAt('08:30');

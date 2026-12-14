@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\TenantResource\Pages;
 use App\Models\Tenant;
 use Filament\Forms;
@@ -9,19 +10,25 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class TenantResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'tenant';
+
     protected static ?string $model = Tenant::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-building-office-2';
+
     protected static ?string $navigationGroup = 'SYSTEM';
+
     protected static ?string $navigationLabel = 'Profil Koperasi';
+
     protected static ?string $modelLabel = 'Koperasi';
+
     protected static ?string $pluralModelLabel = 'Koperasi';
+
     protected static ?int $navigationSort = 91;
 
     public static function form(Form $form): Form
@@ -87,8 +94,8 @@ class TenantResource extends Resource
                     Forms\Components\Grid::make(2)->schema([
                         Forms\Components\Select::make('operation_mode')->label('Mode Operasi')->options([
                             'konvensional' => 'Konvensional',
-                            'syariah'      => 'Syariah',
-                            'dual'         => 'Dual (Konvensional + Syariah)',
+                            'syariah' => 'Syariah',
+                            'dual' => 'Dual (Konvensional + Syariah)',
                         ])->required(),
                         Forms\Components\TextInput::make('mata_uang')->label('Mata Uang')->default('IDR')->maxLength(3),
                         Forms\Components\Select::make('timezone')->label('Zona Waktu')->options([
@@ -102,13 +109,13 @@ class TenantResource extends Resource
                 Forms\Components\Tabs\Tab::make('Lisensi & Plan')->schema([
                     Forms\Components\Grid::make(2)->schema([
                         Forms\Components\Select::make('status')->label('Status')->options([
-                            'aktif'      => 'Aktif',
-                            'suspended'  => 'Suspended',
+                            'aktif' => 'Aktif',
+                            'suspended' => 'Suspended',
                             'terminated' => 'Terminated',
                         ])->required(),
                         Forms\Components\Select::make('plan')->label('Plan')->options([
-                            'basic'      => 'Basic',
-                            'pro'        => 'Pro',
+                            'basic' => 'Basic',
+                            'pro' => 'Pro',
                             'enterprise' => 'Enterprise',
                         ])->required(),
                         Forms\Components\DatePicker::make('subscription_until')->label('Berlaku Sampai'),
@@ -140,9 +147,9 @@ class TenantResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListTenants::route('/'),
+            'index' => Pages\ListTenants::route('/'),
             'create' => Pages\CreateTenant::route('/create'),
-            'edit'   => Pages\EditTenant::route('/{record}/edit'),
+            'edit' => Pages\EditTenant::route('/{record}/edit'),
         ];
     }
 }

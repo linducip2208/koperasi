@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\AuditFindingResource\Pages;
 use App\Models\AuditFinding;
 use App\Models\User;
@@ -10,17 +11,21 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class AuditFindingResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'laporan';
 
     protected static ?string $model = AuditFinding::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-check';
+
     protected static ?string $navigationGroup = 'GOVERNANCE';
+
     protected static ?string $navigationLabel = 'Temuan Audit';
+
     protected static ?int $navigationSort = 60;
 
     public static function form(Form $form): Form

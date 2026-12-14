@@ -14,11 +14,17 @@ class LicensePage extends Page
     use HasTranslatedNav;
 
     protected static ?string $permissionModule = 'license';
+
     protected static ?string $navKey = 'License';
+
     protected static ?string $navigationIcon = 'heroicon-o-key';
+
     protected static ?string $navigationGroup = 'SYSTEM';
+
     protected static ?string $navigationLabel = 'License';
+
     protected static ?string $title = 'License';
+
     protected static ?int $navigationSort = 97;
 
     protected static string $view = 'filament.pages.license';
@@ -27,6 +33,7 @@ class LicensePage extends Page
     {
         $client = app(LicenseClient::class);
         $domain = strtolower(request()->getHost());
+
         return ['status' => $client->status($domain), 'domain' => $domain];
     }
 

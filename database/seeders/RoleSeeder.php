@@ -14,7 +14,7 @@ class RoleSeeder extends Seeder
             'anggota', 'simpanan', 'pinjaman', 'kas', 'bank', 'jurnal', 'coa',
             'shu', 'pos', 'produsen', 'jasa', 'tagihan', 'asuransi',
             'karyawan', 'gaji', 'asset', 'rat', 'laporan', 'setting',
-            'user', 'role', 'tenant', 'license',
+            'user', 'role', 'tenant', 'license', 'zakat', 'investasi',
         ];
 
         $actions = ['view', 'create', 'update', 'delete', 'approve', 'export', 'print'];
@@ -27,19 +27,20 @@ class RoleSeeder extends Seeder
 
         $roles = [
             'super-admin' => null, // semua permission
-            'admin'       => null, // semua kecuali tenant/license
-            'ketua'       => ['*.view', '*.approve', '*.export', '*.print', 'rat.*', 'laporan.*'],
-            'sekretaris'  => ['anggota.*', 'rat.*', 'laporan.view', 'laporan.export', 'laporan.print'],
-            'bendahara'   => ['simpanan.*', 'pinjaman.view', 'pinjaman.approve', 'kas.*', 'bank.*', 'jurnal.view', 'laporan.*', 'tagihan.*'],
-            'manajer'     => ['*.view', '*.approve', '*.export', '*.print', 'pinjaman.update'],
-            'auditor'     => ['*.view', 'laporan.*'],
-            'staff'       => ['anggota.view', 'simpanan.view', 'pinjaman.view', 'pos.view', 'tagihan.view'],
-            'kasir'       => ['anggota.view', 'simpanan.*', 'kas.*', 'pinjaman.view', 'pinjaman.update', 'pos.*', 'tagihan.*'],
-            'ao'          => ['anggota.view', 'pinjaman.*', 'simpanan.view', 'jurnal.view'],
-            'kolektor'    => ['anggota.view', 'pinjaman.view', 'pinjaman.update', 'tagihan.view'],
-            'pengawas'    => ['*.view', 'laporan.*'],
-            'akuntan'     => ['jurnal.*', 'coa.*', 'laporan.*', 'setting.view'],
-            'anggota'     => [], // guard berbeda nanti
+            'admin' => null, // semua kecuali tenant/license
+            'ketua' => ['*.view', '*.approve', '*.export', '*.print', 'rat.*', 'laporan.*'],
+            'sekretaris' => ['anggota.*', 'rat.*', 'laporan.view', 'laporan.export', 'laporan.print'],
+            'bendahara' => ['simpanan.*', 'pinjaman.view', 'pinjaman.approve', 'kas.*', 'bank.*', 'jurnal.view', 'laporan.*', 'tagihan.*', 'investasi.*'],
+            'manajer' => ['*.view', '*.approve', '*.export', '*.print', 'pinjaman.update'],
+            'auditor' => ['*.view', 'laporan.*'],
+            'staff' => ['anggota.view', 'simpanan.view', 'pinjaman.view', 'pos.view', 'tagihan.view'],
+            'kasir' => ['anggota.view', 'simpanan.*', 'kas.*', 'pinjaman.view', 'pinjaman.update', 'pos.*', 'tagihan.*'],
+            'ao' => ['anggota.view', 'pinjaman.*', 'simpanan.view', 'jurnal.view'],
+            'kolektor' => ['anggota.view', 'pinjaman.view', 'pinjaman.update', 'tagihan.view'],
+            'pengawas' => ['*.view', 'laporan.*'],
+            'dps' => ['*.view', 'laporan.*', 'zakat.*', 'pinjaman.view', 'simpanan.view'],
+            'akuntan' => ['jurnal.*', 'coa.*', 'laporan.*', 'setting.view'],
+            'anggota' => [], // guard berbeda nanti
         ];
 
         foreach ($roles as $roleName => $perms) {
@@ -64,7 +65,8 @@ class RoleSeeder extends Seeder
         if (! str_contains($pattern, '*')) {
             return Permission::where('name', $pattern)->where('guard_name', 'web')->pluck('id')->all();
         }
-        $regex = '/^' . str_replace('\*', '.*', preg_quote($pattern, '/')) . '$/';
+        $regex = '/^'.str_replace('\*', '.*', preg_quote($pattern, '/')).'$/';
+
         return Permission::where('guard_name', 'web')->get()->filter(fn ($p) => preg_match($regex, $p->name))->pluck('id')->all();
     }
 
@@ -72,12 +74,15 @@ class RoleSeeder extends Seeder
     {
         foreach ($patterns as $p) {
             if (str_contains($p, '*')) {
-                $regex = '/^' . str_replace('\*', '.*', preg_quote($p, '/')) . '$/';
-                if (preg_match($regex, $name)) return true;
+                $regex = '/^'.str_replace('\*', '.*', preg_quote($p, '/')).'$/';
+                if (preg_match($regex, $name)) {
+                    return true;
+                }
             } elseif ($name === $p) {
                 return true;
             }
         }
+
         return false;
     }
 }

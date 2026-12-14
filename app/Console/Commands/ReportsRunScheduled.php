@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Mail;
 class ReportsRunScheduled extends Command
 {
     protected $signature = 'reports:scheduled';
+
     protected $description = 'Jalankan scheduled reports yang jatuh tempo (archive / email)';
 
     public function handle(): int
@@ -22,6 +23,7 @@ class ReportsRunScheduled extends Command
 
         if ($due->isEmpty()) {
             $this->info('Tidak ada scheduled report jatuh tempo.');
+
             return self::SUCCESS;
         }
 

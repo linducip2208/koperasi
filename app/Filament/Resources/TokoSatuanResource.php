@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\TokoSatuanResource\Pages;
 use App\Filament\Concerns\HasRoleAccess;
+use App\Filament\Resources\TokoSatuanResource\Pages;
 use App\Models\TokoSatuan;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -14,14 +14,21 @@ use Filament\Tables\Table;
 class TokoSatuanResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'pos';
 
     protected static ?string $model = TokoSatuan::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-beaker';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Master Satuan';
+
     protected static ?string $modelLabel = 'Satuan';
+
     protected static ?string $pluralModelLabel = 'Satuan Barang';
+
     protected static ?int $navigationSort = 23;
 
     public static function form(Form $form): Form
@@ -48,9 +55,9 @@ class TokoSatuanResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListTokoSatuans::route('/'),
+            'index' => Pages\ListTokoSatuans::route('/'),
             'create' => Pages\CreateTokoSatuan::route('/create'),
-            'edit'   => Pages\EditTokoSatuan::route('/{record}/edit'),
+            'edit' => Pages\EditTokoSatuan::route('/{record}/edit'),
         ];
     }
 }

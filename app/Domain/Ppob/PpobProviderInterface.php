@@ -2,6 +2,8 @@
 
 namespace App\Domain\Ppob;
 
+use App\Models\PpobProduk;
+
 /** Kontrak supplier PPOB — implementasi baru (Digiflazz dsb) tinggal tambah class. */
 interface PpobProviderInterface
 {
@@ -10,5 +12,5 @@ interface PpobProviderInterface
     /**
      * Eksekusi pembelian. Return ['sukses' => bool, 'sn' => ?string, 'keterangan' => ?string].
      */
-    public function beli(\App\Models\PpobProduk $produk, string $noTujuan): array;
+    public function beli(PpobProduk $produk, string $noTujuan): array;
 }

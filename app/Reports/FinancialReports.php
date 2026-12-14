@@ -4,11 +4,15 @@ namespace App\Reports\Financial;
 
 use App\Domain\Akuntansi\LaporanKeuanganService;
 use App\Models\Anggaran;
+use App\Models\Anggota;
+use App\Models\Cabang;
 use App\Models\Coa;
 use App\Models\Jurnal;
 use App\Models\JurnalDetail;
 use App\Models\Kas;
+use App\Models\Pinjaman;
 use App\Models\PinjamanJadwal;
+use App\Models\Simpanan;
 use App\Models\TokoBarang;
 use App\Reports\ReportDefinition;
 use App\Reports\ReportFilter;
@@ -692,5 +696,125 @@ class InventoryValuationReport extends ReportDefinition
                 $this->moneyCol('nilai', 'Nilai'), ['key' => 'status', 'label' => 'Status', 'format' => 'badge']],
             $rows, ['nilai' => collect($rows)->sum('nilai')], []
         );
+    }
+}
+
+class BranchConsolidationReport extends ReportDefinition
+{
+    public function key(): string
+    {
+        return 'konsolidasi-cabang';
+    }
+
+    public function name(): string
+    {
+        return 'Konsolidasi Cabang';
+    }
+
+    public function description(): string
+    {
+        return 'Anggota, simpanan, outstanding, pendapatan, beban, dan SHU per cabang.';
+    }
+
+    public function category(): string
+    {
+        return 'financial';
+    }
+
+    public function filters(): array
+    {
+        return ReportFilter::dateRange();
+    }
+
+    public function supportsChart(): bool
+    {
+        return true;
+    }
+
+    public function run(array $params): ReportResult
+    {
+        $dari = $params['dari'];
+        $sampai = $params['sampai'];
+
+        $cabangs = Cabang::orderBy('nama')->get()
+            ->map(fn (Cabang $c) => ['id' => $c->id, 'nama' => $c->nama])
+            ->all();
+        $cabangs[] = ['id' => null, 'nama' => 'Pusat / Tanpa Cabang'];
+
+        $rows = [];
+        foreach ($cabangs as $c) {
+            $id = $c['id'];
+            $filter = function ($q) use ($id) {
+                return $id === null ? $q->whereNull('cabang_id') : $q->where('cabang_id', $id);
+            };
+
+            $simpanan = (int) $filter(Simpanan::query()->where('status', 'aktif'))->sum('saldo');
+            $outstanding = (int) $filter(Pinjaman::query()->whereIn('status', ['aktif', 'macet']))->sum('saldo_pokok');
+            $anggota = (int) $filter(Anggota::query())->count();
+            $pendapatan = $this->saldoTipe($id, 'pendapatan', $dari, $sampai);
+            $beban = $this->saldoTipe($id, 'beban', $dari, $sampai);
+
+            if ($id !== null && $anggota === 0 && $simpanan === 0 && $outstanding === 0 && $pendapatan === 0 && $beban === 0) {
+                continue;
+            }
+
+            $rows[] = [
+                'cabang' => $c['nama'],
+                'anggota' => $anggota,
+                'simpanan' => $simpanan,
+                'outstanding' => $outstanding,
+                'pendapatan' => $pendapatan,
+                'beban' => $beban,
+                'shu' => $pendapatan - $beban,
+            ];
+        }
+
+        $totals = [
+            'anggota' => collect($rows)->sum('anggota'),
+            'simpanan' => collect($rows)->sum('simpanan'),
+            'outstanding' => collect($rows)->sum('outstanding'),
+            'pendapatan' => collect($rows)->sum('pendapatan'),
+            'beban' => collect($rows)->sum('beban'),
+            'shu' => collect($rows)->sum('shu'),
+        ];
+
+        return new ReportResult(
+            [
+                ['key' => 'cabang', 'label' => 'Cabang'],
+                ['key' => 'anggota', 'label' => 'Anggota', 'align' => 'right'],
+                $this->moneyCol('simpanan', 'Simpanan'),
+                $this->moneyCol('outstanding', 'Outstanding'),
+                $this->moneyCol('pendapatan', 'Pendapatan'),
+                $this->moneyCol('beban', 'Beban'),
+                $this->moneyCol('shu', 'SHU'),
+            ],
+            $rows,
+            $totals,
+            [['label' => 'Total SHU', 'value' => $totals['shu'], 'format' => 'money']],
+            [[
+                'type' => 'bar', 'title' => 'Outstanding per Cabang',
+                'labels' => collect($rows)->pluck('cabang')->all(),
+                'datasets' => [['label' => 'Rp', 'data' => collect($rows)->pluck('outstanding')->all(), 'color' => '#0d9488']],
+            ]]
+        );
+    }
+
+    private function saldoTipe(?int $cabangId, string $tipe, string $dari, string $sampai): int
+    {
+        $coaIds = Coa::where('tipe', $tipe)->pluck('id');
+
+        $base = JurnalDetail::query()
+            ->whereIn('coa_id', $coaIds)
+            ->whereHas('jurnal', function ($q) use ($cabangId, $dari, $sampai) {
+                $q->where('is_posted', true)
+                    ->whereDate('tanggal', '>=', $dari)
+                    ->whereDate('tanggal', '<=', $sampai);
+                $cabangId === null ? $q->whereNull('cabang_id') : $q->where('cabang_id', $cabangId);
+            });
+
+        $debit = (int) (clone $base)->sum('debit');
+        $kredit = (int) (clone $base)->sum('kredit');
+
+        return $tipe === 'pendapatan' ? $kredit - $debit : $debit - $kredit;
     }
 }

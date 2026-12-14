@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 class AppHealth extends Command
 {
     protected $signature = 'app:health';
+
     protected $description = 'Tampilkan status kesehatan sistem (PHP, DB, storage, backup, license)';
 
     public function handle(): int

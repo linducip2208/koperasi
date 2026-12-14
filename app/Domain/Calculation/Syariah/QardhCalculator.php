@@ -23,19 +23,19 @@ class QardhCalculator implements InterestCalculator
 
             $schedule[] = [
                 'angsuran_ke' => $i,
-                'pokok'       => $thisPokok,
-                'margin'      => 0,
-                'total'       => $thisPokok,
+                'pokok' => $thisPokok,
+                'margin' => 0,
+                'total' => $thisPokok,
                 'saldo_pokok' => max(0, $sisa),
             ];
             $totalPokok += $thisPokok;
         }
 
         return [
-            'total_pokok'  => $totalPokok,
+            'total_pokok' => $totalPokok,
             'total_margin' => 0,
-            'total_bayar'  => $totalPokok,
-            'schedule'     => $schedule,
+            'total_bayar' => $totalPokok,
+            'schedule' => $schedule,
         ];
     }
 

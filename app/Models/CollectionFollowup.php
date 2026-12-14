@@ -26,6 +26,13 @@ class CollectionFollowup extends Model
             ->useLogName('collection');
     }
 
-    public function pinjaman() { return $this->belongsTo(Pinjaman::class); }
-    public function user() { return $this->belongsTo(User::class); }
+    public function pinjaman()
+    {
+        return $this->belongsTo(Pinjaman::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

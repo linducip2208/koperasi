@@ -17,10 +17,10 @@ class ActivationController extends Controller
         $data = $activated ? $this->client->verify($domain) : null;
 
         return view('activation.index', [
-            'domain'    => $domain,
+            'domain' => $domain,
             'activated' => $activated,
-            'valid'     => $activated && $data !== null,
-            'license'   => $data,
+            'valid' => $activated && $data !== null,
+            'license' => $data,
         ]);
     }
 

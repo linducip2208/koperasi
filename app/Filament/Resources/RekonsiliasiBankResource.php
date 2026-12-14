@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\RekonsiliasiBankResource\Pages;
 use App\Models\Kas;
 use App\Models\RekonsiliasiBank;
@@ -12,19 +13,25 @@ use Filament\Forms\Set;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class RekonsiliasiBankResource extends Resource
 {
     use HasRoleAccess;
 
     protected static ?string $permissionModule = 'bank';
+
     protected static ?string $model = RekonsiliasiBank::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-arrows-right-left';
+
     protected static ?string $navigationGroup = 'ACCOUNTING';
+
     protected static ?string $navigationLabel = 'Rekonsiliasi Bank';
+
     protected static ?string $modelLabel = 'Rekonsiliasi Bank';
+
     protected static ?string $pluralModelLabel = 'Rekonsiliasi Bank';
+
     protected static ?int $navigationSort = 34;
 
     public static function form(Form $form): Form
@@ -84,9 +91,9 @@ class RekonsiliasiBankResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListRekonsiliasiBanks::route('/'),
+            'index' => Pages\ListRekonsiliasiBanks::route('/'),
             'create' => Pages\CreateRekonsiliasiBank::route('/create'),
-            'edit'   => Pages\EditRekonsiliasiBank::route('/{record}/edit'),
+            'edit' => Pages\EditRekonsiliasiBank::route('/{record}/edit'),
         ];
     }
 }

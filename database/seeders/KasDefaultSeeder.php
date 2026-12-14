@@ -20,10 +20,10 @@ class KasDefaultSeeder extends Seeder
             Kas::firstOrCreate(
                 ['kode' => 'KAS-BESAR'],
                 [
-                    'nama'   => 'Kas Besar',
-                    'tipe'   => 'kas',
+                    'nama' => 'Kas Besar',
+                    'tipe' => 'kas',
                     'coa_id' => $coaKasBesar->id,
-                    'aktif'  => true,
+                    'aktif' => true,
                 ]
             );
         }
@@ -32,10 +32,10 @@ class KasDefaultSeeder extends Seeder
             Kas::firstOrCreate(
                 ['kode' => 'KAS-KECIL'],
                 [
-                    'nama'   => 'Kas Kecil',
-                    'tipe'   => 'kas',
+                    'nama' => 'Kas Kecil',
+                    'tipe' => 'kas',
                     'coa_id' => $coaKasKecil->id,
-                    'aktif'  => true,
+                    'aktif' => true,
                 ]
             );
         }

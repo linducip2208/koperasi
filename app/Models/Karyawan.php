@@ -21,10 +21,10 @@ class Karyawan extends Model
     ];
 
     protected $casts = [
-        'tanggal_masuk'  => 'date',
+        'tanggal_masuk' => 'date',
         'tanggal_keluar' => 'date',
-        'gaji_pokok'     => 'integer',
-        'tunjangan'      => 'array',
+        'gaji_pokok' => 'integer',
+        'tunjangan' => 'array',
     ];
 
     public function cabang()

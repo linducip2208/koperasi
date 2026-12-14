@@ -8,6 +8,8 @@ use App\Models\SimpananTransaksi;
 use App\Observers\PinjamanObserver;
 use App\Observers\PinjamanPembayaranObserver;
 use App\Observers\SimpananTransaksiObserver;
+use App\Support\CooperativeContext;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -25,10 +27,10 @@ class AppServiceProvider extends ServiceProvider
 
         // Identitas koperasi tersedia di SEMUA view sebagai $koperasi.
         // Aman saat installer/DB belum siap: fallback null.
-        \Illuminate\Support\Facades\View::composer('*', function ($view) {
+        View::composer('*', function ($view) {
             static $koperasi = 'unresolved';
             if ($koperasi === 'unresolved') {
-                $koperasi = \App\Support\CooperativeContext::current();
+                $koperasi = CooperativeContext::current();
             }
             $view->with('koperasi', $koperasi);
         });

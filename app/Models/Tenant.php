@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Tenant\CurrentTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -32,7 +33,7 @@ class Tenant extends Model
     /** Identitas koperasi instalasi ini (tunggal — bukan multi-tenant). */
     public static function current(): ?self
     {
-        return static::find(\App\Support\Tenant\CurrentTenant::id());
+        return static::find(CurrentTenant::id());
     }
 
     /** Nama tampilan: pendek bila ada, kalau tidak nama penuh. */

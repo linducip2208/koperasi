@@ -3,10 +3,11 @@
 namespace App\Filament\Resources;
 
 use App\Domain\Calculation\CalculatorFactory;
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\ProdukPinjamanResource\Pages;
 use App\Models\Coa;
-use App\Filament\Concerns\HasRoleAccess;
 use App\Models\ProdukPinjaman;
+use App\Support\CooperativeContext;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -16,15 +17,21 @@ use Filament\Tables\Table;
 class ProdukPinjamanResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'pinjaman';
 
     protected static ?string $model = ProdukPinjaman::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-archive-box';
+
     protected static ?string $navigationGroup = 'OPERASIONAL';
+
     protected static ?string $navigationLabel = 'Produk Pinjaman';
+
     protected static ?string $modelLabel = 'Produk Pinjaman';
+
     protected static ?string $pluralModelLabel = 'Produk Pinjaman';
+
     protected static ?int $navigationSort = 13;
 
     public static function form(Form $form): Form
@@ -36,31 +43,17 @@ class ProdukPinjamanResource extends Resource
                         Forms\Components\TextInput::make('kode')->label('Kode Produk')->required()->unique(ignoreRecord: true),
                         Forms\Components\TextInput::make('nama')->label('Nama Produk')->required(),
                         Forms\Components\Select::make('jenis')->label('Jenis Pinjaman')->options([
-                            'produktif'  => 'Produktif',
-                            'konsumtif'  => 'Konsumtif',
-                            'multiguna'  => 'Multiguna',
+                            'produktif' => 'Produktif',
+                            'konsumtif' => 'Konsumtif',
+                            'multiguna' => 'Multiguna',
                         ])->required(),
-                        Forms\Components\Select::make('akad_type')->label('Tipe Akad')->options([
-                            'konvensional' => 'Konvensional',
-                            'murabahah'    => 'Murabahah (Jual-Beli)',
-                            'mudharabah'   => 'Mudharabah (Bagi Hasil)',
-                            'musyarakah'   => 'Musyarakah (Kemitraan)',
-                            'ijarah'       => 'Ijarah (Sewa)',
-                            'ijarah_mb'    => 'Ijarah Muntahiya Bittamlik',
-                            'qardh'        => 'Qardh (Pinjaman Kebajikan)',
-                            'rahn'         => 'Rahn (Gadai)',
-                            'salam'        => 'Salam (Pesanan)',
-                            'istishna'     => 'Istishna (Pesanan Produksi)',
-                            'wakalah'      => 'Wakalah (Perwakilan)',
-                            'kafalah'      => 'Kafalah (Penjaminan)',
-                            'hawalah'      => 'Hawalah (Pengalihan Utang)',
-                        ])->required()->live(),
+                        Forms\Components\Select::make('akad_type')->label('Tipe Akad')
+                            ->options(CalculatorFactory::akadOptionsForMode(CooperativeContext::operationMode()))
+                            ->required()->live(),
                         Forms\Components\Select::make('metode_perhitungan')->label('Metode Perhitungan')
-                            ->options(collect(CalculatorFactory::options())->flatten(1)->merge(
-                                collect(CalculatorFactory::options())->collapse()
-                            )->all())
+                            ->options(collect(CalculatorFactory::optionsForMode(CooperativeContext::operationMode()))->flatMap(fn ($items) => $items)->all())
                             ->required()
-                            ->helperText('Konvensional: flat/efektif/anuitas. Syariah: sesuai akad'),
+                            ->helperText('Opsi disesuaikan mode operasi koperasi.'),
                     ]),
                 ]),
                 Forms\Components\Tabs\Tab::make('Plafon & Tenor')->schema([
@@ -73,7 +66,7 @@ class ProdukPinjamanResource extends Resource
                 ]),
                 Forms\Components\Tabs\Tab::make('Bunga / Margin')->schema([
                     Forms\Components\Grid::make(2)->schema([
-                        Forms\Components\TextInput::make('bunga_persen')->label('Bunga (%/bulan utk konv)')->numeric()->step(0.0001)->suffix('%'),
+                        Forms\Components\TextInput::make('bunga_persen')->label('Bunga (%/tahun)')->numeric()->step(0.0001)->suffix('%'),
                         Forms\Components\TextInput::make('margin_persen')->label('Margin (%/tahun utk syariah)')->numeric()->step(0.0001)->suffix('%'),
                         Forms\Components\TextInput::make('nisbah_anggota')->label('Nisbah Anggota')->numeric()->step(0.01)->suffix('%'),
                         Forms\Components\TextInput::make('nisbah_koperasi')->label('Nisbah Koperasi')->numeric()->step(0.01)->suffix('%'),
@@ -127,18 +120,18 @@ class ProdukPinjamanResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('akad_type')->options([
                     'konvensional' => 'Konvensional',
-                    'murabahah'    => 'Murabahah',
-                    'mudharabah'   => 'Mudharabah',
-                    'musyarakah'   => 'Musyarakah',
-                    'ijarah'       => 'Ijarah',
-                    'ijarah_mb'    => 'Ijarah MB',
-                    'qardh'        => 'Qardh',
-                    'rahn'         => 'Rahn',
-                    'salam'        => 'Salam',
-                    'istishna'     => 'Istishna',
-                    'wakalah'      => 'Wakalah',
-                    'kafalah'      => 'Kafalah',
-                    'hawalah'      => 'Hawalah',
+                    'murabahah' => 'Murabahah',
+                    'mudharabah' => 'Mudharabah',
+                    'musyarakah' => 'Musyarakah',
+                    'ijarah' => 'Ijarah',
+                    'ijarah_mb' => 'Ijarah MB',
+                    'qardh' => 'Qardh',
+                    'rahn' => 'Rahn',
+                    'salam' => 'Salam',
+                    'istishna' => 'Istishna',
+                    'wakalah' => 'Wakalah',
+                    'kafalah' => 'Kafalah',
+                    'hawalah' => 'Hawalah',
                 ]),
             ])
             ->actions([Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make()])
@@ -148,9 +141,9 @@ class ProdukPinjamanResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListProdukPinjamen::route('/'),
+            'index' => Pages\ListProdukPinjamen::route('/'),
             'create' => Pages\CreateProdukPinjaman::route('/create'),
-            'edit'   => Pages\EditProdukPinjaman::route('/{record}/edit'),
+            'edit' => Pages\EditProdukPinjaman::route('/{record}/edit'),
         ];
     }
 }

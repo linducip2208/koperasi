@@ -3,7 +3,39 @@
 > Status checklist: `[ ]` = belum, `[~]` = sedang dikerjakan, `[x]` = selesai
 > Phase: `P1` = Fase 1 standalone, `P1.5` = Portal/Mobile, `P2` = SaaS
 
-**Total modul:** 35+ | **Total Filament Resource:** 38+ | **Total fitur:** 400+
+**Total modul:** 35+ | **Total Filament Resource:** 39+ | **Total fitur:** 400+
+
+---
+
+## ⭐ Update 2026-12-14 — Kepatuhan Syariah
+
+- ✅ Bunga simpanan hanya produk konvensional + jurnal otomatis + PPh final 4(2) (idempotent)
+- ✅ Distribusi bagi hasil mudharabah (`koperasi:bagi-hasil`, halaman admin, jurnal, idempotent)
+- ✅ Ta'zir syariah ke Dana Sosial (3.6), bukan pendapatan; cap satu angsuran
+- ✅ Parameter akad (ekspektasi pendapatan/ujrah/cicil pokok) → jadwal tidak lagi nol
+- ✅ Kalkulator Rahn, Wakalah, Kafalah, Hawalah; Ijarah murni debit Aset Ijarah
+- ✅ Akad PDF diperbaiki + `tanggal_akad` otomatis saat approval final
+- ✅ Mode operasi ditegakkan (form & service) + validasi akad ↔ metode
+- ✅ PPAP otomatis, hapus buku, hapus tagih, pelunasan dipercepat (ibra)
+- ✅ Zakat/Infaq/Sedekah/Wakaf + COA dana zakat; role DPS
+- ✅ Simpanan Wajib → ekuitas 3.2; COA Aset Ijarah 1.2.8
+- ✅ **DPS sign-off per akad**: pencairan syariah diblokir sampai disetujui role DPS
+- ✅ **Salam/Istishna** punya kalkulator sendiri (bullet vs DP + cicilan)
+- ✅ **Rahn**: validasi LTV + eksekusi agunan (kelebihan → titipan anggota)
+- ✅ **Laporan Keuangan Syariah** (dana syirkah temporer, laba rugi, ekuitas, arus kas, zakat)
+- ✅ **Istishna termin per milestone** (`termin_persen`/`termin_bulan`) + DP opsional
+- ✅ **Dokumen akad bertanda tangan**: versi, PDF privat, hash SHA-256, unduhan ber-otorisasi
+- ✅ **Kalkulator Zakat** (maal 2,5% + fitrah), widget DPS, checklist syariah di Compliance Center
+- ✅ **Salam serah terima barang** (piutang salam 1.1.3.07 → persediaan) + tombol aksi
+- ✅ **Murabahah beli aset + margin ditangguhkan (2.1.4)** sebelum akad, direalisasi saat angsuran
+- ✅ **Konsolidasi Cabang** (report keuangan per cabang) & **CALK Syariah ringkas**
+- ✅ **PSAK 106 Dana Investasi Terikat** (penyertaan, bagi hasil, pengembalian, report)
+- ✅ **Tanda tangan digital lokal HMAC-SHA256** pada dokumen akad + verifikasi hash
+- ✅ **PSAK 109 Sumber & Penggunaan Dana Zakat** (saldo awal → penerimaan → penyaluran → saldo akhir)
+- ✅ **Istishna progres produksi** → termin otomatis jatuh tempo
+- ✅ **Portal Syariah** + API `/api/v1/syariah/*`
+- ✅ **Provider tanda tangan** lokal/HTTP PSrE (dapat dikonfigurasi)
+- ✅ **Repair jurnal detail** (`koperasi:repair-jurnal-detail`) — data demo 800 jurnal kini seimbang
 
 ---
 

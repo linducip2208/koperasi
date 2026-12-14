@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\SurveyResource\RelationManagers;
 
-use App\Models\SurveyJawaban;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -10,6 +9,7 @@ use Filament\Tables\Table;
 class JawabanRelationManager extends RelationManager
 {
     protected static string $relationship = 'jawaban';
+
     protected static ?string $title = 'Jawaban Survey';
 
     public function table(Table $table): Table

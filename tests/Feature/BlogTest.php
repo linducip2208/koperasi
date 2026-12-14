@@ -19,25 +19,25 @@ class BlogTest extends TestCase
 
         for ($i = 1; $i <= 5; $i++) {
             BlogPost::create([
-                'category_id'   => $cat->id,
-                'author_id'     => null,
-                'title'         => "Artikel Test {$i}",
-                'slug'          => "artikel-test-{$i}",
-                'content'       => "<p>Ini konten artikel test {$i}.</p>",
-                'excerpt'       => "Excerpt artikel test {$i}.",
-                'is_published'  => true,
-                'published_at'  => now()->subDays($i),
+                'category_id' => $cat->id,
+                'author_id' => null,
+                'title' => "Artikel Test {$i}",
+                'slug' => "artikel-test-{$i}",
+                'content' => "<p>Ini konten artikel test {$i}.</p>",
+                'excerpt' => "Excerpt artikel test {$i}.",
+                'is_published' => true,
+                'published_at' => now()->subDays($i),
             ]);
         }
 
         BlogPost::create([
-            'category_id'   => $cat->id,
-            'author_id'     => null,
-            'title'         => 'Draft Artikel',
-            'slug'          => 'draft-artikel',
-            'content'       => '<p>Konten draft.</p>',
-            'is_published'  => false,
-            'published_at'  => null,
+            'category_id' => $cat->id,
+            'author_id' => null,
+            'title' => 'Draft Artikel',
+            'slug' => 'draft-artikel',
+            'content' => '<p>Konten draft.</p>',
+            'is_published' => false,
+            'published_at' => null,
         ]);
     }
 

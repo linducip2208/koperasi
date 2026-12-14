@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Anggota;
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -16,18 +17,18 @@ class ApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->tenantId = \App\Models\Tenant::create([
-            'nama'       => 'Test Koperasi',
-            'email'      => 'test@koperasi.local',
-            'status'     => 'aktif',
+        $this->tenantId = Tenant::create([
+            'nama' => 'Test Koperasi',
+            'email' => 'test@koperasi.local',
+            'status' => 'aktif',
         ])->id;
     }
 
     private function createUser(string $email = 'api@test.local'): User
     {
         return User::factory()->create([
-            'email'     => $email,
-            'password'  => bcrypt('secret123'),
+            'email' => $email,
+            'password' => bcrypt('secret123'),
             'tenant_id' => $this->tenantId,
         ]);
     }
@@ -37,13 +38,14 @@ class ApiTest extends TestCase
     private function createAnggotaForUser(User $user): Anggota
     {
         $this->anggotaCounter++;
+
         return Anggota::create([
-            'tenant_id'     => $this->tenantId,
+            'tenant_id' => $this->tenantId,
             'nomor_anggota' => sprintf('AGT-%03d', $this->anggotaCounter),
-            'nama'          => $user->name,
-            'email'         => $user->email,
-            'user_id'       => $user->id,
-            'status'        => 'aktif',
+            'nama' => $user->name,
+            'email' => $user->email,
+            'user_id' => $user->id,
+            'status' => 'aktif',
             'tanggal_masuk' => now(),
         ]);
     }
@@ -55,7 +57,7 @@ class ApiTest extends TestCase
         $this->createUser();
 
         $response = $this->postJson('/api/login', [
-            'email'    => 'api@test.local',
+            'email' => 'api@test.local',
             'password' => 'secret123',
         ]);
 
@@ -71,7 +73,7 @@ class ApiTest extends TestCase
         $this->createUser();
 
         $response = $this->postJson('/api/login', [
-            'email'    => 'api@test.local',
+            'email' => 'api@test.local',
             'password' => 'wrongpassword',
         ]);
 
@@ -90,7 +92,7 @@ class ApiTest extends TestCase
     public function test_login_with_nonexistent_user(): void
     {
         $response = $this->postJson('/api/login', [
-            'email'    => 'ghost@test.local',
+            'email' => 'ghost@test.local',
             'password' => 'secret123',
         ]);
 
@@ -106,7 +108,7 @@ class ApiTest extends TestCase
         $token = $user->createToken('test')->plainTextToken;
 
         $response = $this->withHeaders([
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
         ])->postJson('/api/logout');
 
         $response->assertStatus(200)
@@ -138,7 +140,7 @@ class ApiTest extends TestCase
         $token = $user->createToken('test')->plainTextToken;
 
         $response = $this->withHeaders([
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
         ])->getJson('/api/me');
 
         $response->assertStatus(200)
@@ -166,7 +168,7 @@ class ApiTest extends TestCase
         $token = $user->createToken('test')->plainTextToken;
 
         $response = $this->withHeaders([
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
         ])->getJson('/api/simpanan');
 
         $response->assertStatus(200);
@@ -179,7 +181,7 @@ class ApiTest extends TestCase
         $token = $user->createToken('test')->plainTextToken;
 
         $response = $this->withHeaders([
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
         ])->getJson('/api/pinjaman');
 
         $response->assertStatus(200);

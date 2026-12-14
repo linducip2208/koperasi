@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Concerns\HasTranslatedNav;
 use App\Models\ReportArchive;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Tables;
 use Filament\Tables\Concerns\InteractsWithTable;
@@ -18,11 +19,17 @@ class ReportArchivePage extends Page implements HasTable
     use InteractsWithTable;
 
     protected static ?string $permissionModule = 'laporan';
+
     protected static ?string $navKey = 'Arsip Report';
+
     protected static ?string $navigationIcon = 'heroicon-o-archive-box';
+
     protected static ?string $navigationGroup = 'REPORTS';
+
     protected static ?string $navigationLabel = 'Arsip Report';
+
     protected static ?string $title = 'Arsip Report';
+
     protected static ?int $navigationSort = 55;
 
     protected static string $view = 'filament.pages.report-archive';
@@ -45,7 +52,7 @@ class ReportArchivePage extends Page implements HasTable
                 Tables\Actions\Action::make('verify')
                     ->label('Verifikasi')->icon('heroicon-o-shield-check')
                     ->action(function ($record) {
-                        \Filament\Notifications\Notification::make()
+                        Notification::make()
                             ->title($record->verify() ? 'Checksum VALID — arsip utuh.' : 'Checksum RUSAK!')
                             ->{ $record->verify() ? 'success' : 'danger' }()->send();
                     }),

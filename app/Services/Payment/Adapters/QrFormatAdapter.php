@@ -15,6 +15,7 @@ use Illuminate\Support\Str;
 class QrFormatAdapter implements PaymentAdapter
 {
     use VerifiesWebhookSignature;
+
     public function createSession(PaymentProvider $provider, array $payload): array
     {
         $orderId = $payload['order_id'] ?? Str::uuid()->toString();
@@ -22,27 +23,32 @@ class QrFormatAdapter implements PaymentAdapter
         $body = [
             'partner_reference_no' => $orderId,
             'amount' => ['value' => (string) $payload['amount'], 'currency' => 'IDR'],
-            'merchant_id'  => $provider->merchant_id ?? null,
+            'merchant_id' => $provider->merchant_id ?? null,
             'callback_url' => $payload['callback_url'] ?? '',
-            'description'  => $payload['description'] ?? '',
+            'description' => $payload['description'] ?? '',
         ];
 
         $headers = ['Accept' => 'application/json', 'Content-Type' => 'application/json'];
-        if ($provider->api_key) $headers['Authorization'] = 'Bearer ' . $provider->api_key;
-        foreach ((array) ($provider->extra_headers ?? []) as $k => $v) $headers[$k] = $v;
+        if ($provider->api_key) {
+            $headers['Authorization'] = 'Bearer '.$provider->api_key;
+        }
+        foreach ((array) ($provider->extra_headers ?? []) as $k => $v) {
+            $headers[$k] = $v;
+        }
 
-        $url = rtrim($provider->base_url, '/') . '/' . ltrim($provider->session_endpoint ?? 'qris/generate', '/');
+        $url = rtrim($provider->base_url, '/').'/'.ltrim($provider->session_endpoint ?? 'qris/generate', '/');
         $resp = Http::withHeaders($headers)->timeout(20)->post($url, $body);
 
-        if (!$resp->successful()) {
+        if (! $resp->successful()) {
             throw new \RuntimeException("QRIS session failed: HTTP {$resp->status()}");
         }
 
         $data = $resp->json();
+
         return [
             'payment_url' => $data['qr_code_url'] ?? $data['qr_url'] ?? '',
-            'payment_id'  => $data['reference_no'] ?? $data['transaction_id'] ?? $orderId,
-            'raw'         => $data,
+            'payment_id' => $data['reference_no'] ?? $data['transaction_id'] ?? $orderId,
+            'raw' => $data,
         ];
     }
 
@@ -54,12 +60,12 @@ class QrFormatAdapter implements PaymentAdapter
         $signature = $callback['signature'] ?? $callback['signature_key'] ?? null;
 
         return [
-            'valid'      => $orderId && $this->signatureValid($provider, $orderId, $status, $amount, $signature ? (string) $signature : null, $callback),
-            'paid'       => in_array($status, ['paid', 'success', 'completed'], true),
-            'order_id'   => $orderId,
-            'amount'     => $amount,
+            'valid' => $orderId && $this->signatureValid($provider, $orderId, $status, $amount, $signature ? (string) $signature : null, $callback),
+            'paid' => in_array($status, ['paid', 'success', 'completed'], true),
+            'order_id' => $orderId,
+            'amount' => $amount,
             'payment_id' => $callback['reference_no'] ?? $callback['transaction_id'] ?? null,
-            'raw'        => $callback,
+            'raw' => $callback,
         ];
     }
 }

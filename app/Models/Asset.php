@@ -22,13 +22,13 @@ class Asset extends Model
     ];
 
     protected $casts = [
-        'tanggal_perolehan'   => 'date',
-        'tanggal_dilepas'     => 'date',
-        'harga_perolehan'     => 'integer',
-        'nilai_residu'        => 'integer',
+        'tanggal_perolehan' => 'date',
+        'tanggal_dilepas' => 'date',
+        'harga_perolehan' => 'integer',
+        'nilai_residu' => 'integer',
         'umur_ekonomis_bulan' => 'integer',
-        'akumulasi_susut'     => 'integer',
-        'nilai_buku'          => 'integer',
+        'akumulasi_susut' => 'integer',
+        'nilai_buku' => 'integer',
     ];
 
     public function cabang()
@@ -56,6 +56,7 @@ class Asset extends Model
         if ($this->metode_susut === 'garis_lurus') {
             return (int) round(($this->harga_perolehan - $this->nilai_residu) / $this->umur_ekonomis_bulan);
         }
+
         // saldo menurun: 2x dari rate garis lurus
         return (int) round($this->nilai_buku * 2 / $this->umur_ekonomis_bulan);
     }

@@ -13,13 +13,13 @@ class CalculatorTest extends TestCase
 
     public function test_flat_calculator_returns_correct_name(): void
     {
-        $calc = new FlatCalculator();
+        $calc = new FlatCalculator;
         $this->assertSame('Bunga Flat', $calc->name());
     }
 
     public function test_flat_calculator_generates_correct_schedule(): void
     {
-        $calc = new FlatCalculator();
+        $calc = new FlatCalculator;
         $result = $calc->generate(pokok: 1_000_000, rate: 12, tenor: 12);
 
         $this->assertSame(1_000_000, $result['total_pokok']);
@@ -38,7 +38,7 @@ class CalculatorTest extends TestCase
 
     public function test_flat_calculator_with_zero_rate(): void
     {
-        $calc = new FlatCalculator();
+        $calc = new FlatCalculator;
         $result = $calc->generate(pokok: 500_000, rate: 0, tenor: 6);
 
         $this->assertSame(500_000, $result['total_pokok']);
@@ -48,7 +48,7 @@ class CalculatorTest extends TestCase
 
     public function test_flat_calculator_single_month(): void
     {
-        $calc = new FlatCalculator();
+        $calc = new FlatCalculator;
         $result = $calc->generate(pokok: 300_000, rate: 24, tenor: 1);
 
         $this->assertCount(1, $result['schedule']);
@@ -62,13 +62,13 @@ class CalculatorTest extends TestCase
 
     public function test_anuity_calculator_returns_correct_name(): void
     {
-        $calc = new AnuityCalculator();
+        $calc = new AnuityCalculator;
         $this->assertSame('Anuitas', $calc->name());
     }
 
     public function test_anuity_calculator_generates_correct_totals(): void
     {
-        $calc = new AnuityCalculator();
+        $calc = new AnuityCalculator;
         $result = $calc->generate(pokok: 10_000_000, rate: 12, tenor: 12);
 
         $this->assertSame(10_000_000, $result['total_pokok']);
@@ -82,7 +82,7 @@ class CalculatorTest extends TestCase
 
     public function test_anuity_calculator_decreasing_margin(): void
     {
-        $calc = new AnuityCalculator();
+        $calc = new AnuityCalculator;
         $result = $calc->generate(pokok: 10_000_000, rate: 12, tenor: 12);
 
         $firstMargin = $result['schedule'][0]['margin'];
@@ -93,7 +93,7 @@ class CalculatorTest extends TestCase
 
     public function test_anuity_calculator_zero_rate_delegates_to_flat(): void
     {
-        $calc = new AnuityCalculator();
+        $calc = new AnuityCalculator;
         $result = $calc->generate(pokok: 1_000_000, rate: 0, tenor: 10);
 
         $this->assertSame(1_000_000, $result['total_pokok']);
@@ -105,13 +105,13 @@ class CalculatorTest extends TestCase
 
     public function test_murabahah_calculator_returns_correct_name(): void
     {
-        $calc = new MurabahahCalculator();
+        $calc = new MurabahahCalculator;
         $this->assertSame('Murabahah (Jual-Beli)', $calc->name());
     }
 
     public function test_murabahah_12_month(): void
     {
-        $calc = new MurabahahCalculator();
+        $calc = new MurabahahCalculator;
         $result = $calc->generate(pokok: 5_000_000, rate: 12, tenor: 12);
 
         $this->assertSame(5_000_000, $result['total_pokok']);
@@ -123,7 +123,7 @@ class CalculatorTest extends TestCase
 
     public function test_murabahah_24_month(): void
     {
-        $calc = new MurabahahCalculator();
+        $calc = new MurabahahCalculator;
         $result = $calc->generate(pokok: 10_000_000, rate: 10, tenor: 24);
 
         $expectedMargin = (int) round(10_000_000 * 0.10 * 2); // 2 tahun
@@ -133,7 +133,7 @@ class CalculatorTest extends TestCase
 
     public function test_murabahah_single_month(): void
     {
-        $calc = new MurabahahCalculator();
+        $calc = new MurabahahCalculator;
         $result = $calc->generate(pokok: 1_000_000, rate: 24, tenor: 1);
 
         $this->assertCount(1, $result['schedule']);
@@ -144,7 +144,7 @@ class CalculatorTest extends TestCase
 
     public function test_large_loan_values(): void
     {
-        $calc = new FlatCalculator();
+        $calc = new FlatCalculator;
         $result = $calc->generate(pokok: 100_000_000, rate: 18, tenor: 36);
 
         $this->assertSame(100_000_000, $result['total_pokok']);
@@ -154,7 +154,7 @@ class CalculatorTest extends TestCase
 
     public function test_minimal_loan(): void
     {
-        $calc = new FlatCalculator();
+        $calc = new FlatCalculator;
         $result = $calc->generate(pokok: 100_000, rate: 5, tenor: 3);
 
         $this->assertSame(100_000, $result['total_pokok']);

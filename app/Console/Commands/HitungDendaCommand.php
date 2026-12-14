@@ -9,6 +9,7 @@ use Illuminate\Console\Command;
 class HitungDendaCommand extends Command
 {
     protected $signature = 'koperasi:hitung-denda';
+
     protected $description = 'Hitung denda harian untuk semua angsuran yang terlambat';
 
     public function handle(): int
@@ -26,6 +27,7 @@ class HitungDendaCommand extends Command
         }
 
         $this->info("Denda dihitung untuk {$count} pinjaman.");
+
         return self::SUCCESS;
     }
 }

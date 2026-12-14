@@ -10,6 +10,7 @@ use Filament\Tables\Table;
 class PinjamanRelationManager extends RelationManager
 {
     protected static string $relationship = 'pinjaman';
+
     protected static ?string $title = 'Riwayat Pinjaman';
 
     public function form(Form $form): Form

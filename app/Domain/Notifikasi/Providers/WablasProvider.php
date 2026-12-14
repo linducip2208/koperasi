@@ -9,7 +9,10 @@ class WablasProvider implements WhatsAppProviderInterface
 {
     public function __construct(private string $token, private string $apiUrl) {}
 
-    public function name(): string { return 'wablas'; }
+    public function name(): string
+    {
+        return 'wablas';
+    }
 
     public function send(string $phone, string $message): bool
     {

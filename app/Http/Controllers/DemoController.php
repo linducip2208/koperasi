@@ -235,8 +235,8 @@ class DemoController extends Controller
             [
                 'screenshot' => '02-dashboard.png', 'group' => 'Scheduler',
                 'title' => '11 Scheduled Job Otomatis',
-                'desc' => 'System menjalankan 11 cron job otomatis: update kolektabilitas (setiap jam 01:00), generate denda keterlambatan (01:30), bunga simpanan harian (00:15) & bulanan (tgl 1), penyusutan aset (tgl 1), backup database harian (03:00) & mingguan (Minggu 04:00), reminder angsuran H-3 (08:00) & H-1 (08:30).',
-                'bullets' => ['Kolektabilitas: daily 01:00', 'Denda keterlambatan: daily 01:30', 'Bunga simpanan: harian 00:15 + bulanan tgl 1', 'Penyusutan aset: tgl 1', 'Backup database: daily + weekly', 'Reminder WhatsApp: H-3 & H-1'],
+                'desc' => 'System menjalankan cron job otomatis: update kolektabilitas (01:00), generate denda keterlambatan (01:30), bunga simpanan bulanan (tgl 1), PPAP bulanan (tgl 1), penyusutan aset (tgl 1), backup database harian (03:00) & mingguan (Minggu 04:00), reminder angsuran H-3 (08:00) & H-1 (08:30).',
+                'bullets' => ['Kolektabilitas: daily 01:00', 'Denda keterlambatan: daily 01:30', 'Bunga simpanan: bulanan tgl 1', 'PPAP: bulanan tgl 1', 'Penyusutan aset: tgl 1', 'Backup database: daily + weekly', 'Reminder WhatsApp: H-3 & H-1'],
             ],
             [
                 'screenshot' => '17-users.png', 'group' => 'Keamanan',

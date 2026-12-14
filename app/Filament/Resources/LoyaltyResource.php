@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\LoyaltyResource\Pages;
 use App\Filament\Concerns\HasRoleAccess;
+use App\Filament\Resources\LoyaltyResource\Pages;
 use App\Models\LoyaltyPoint;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -14,14 +14,21 @@ use Filament\Tables\Table;
 class LoyaltyResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'anggota';
 
     protected static ?string $model = LoyaltyPoint::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-star';
+
     protected static ?string $navigationGroup = 'OPERASIONAL';
+
     protected static ?string $navigationLabel = 'Poin Loyalitas';
+
     protected static ?string $modelLabel = 'Poin Loyalitas';
+
     protected static ?string $pluralModelLabel = 'Poin Loyalitas';
+
     protected static ?int $navigationSort = 2;
 
     public static function form(Form $form): Form
@@ -81,9 +88,9 @@ class LoyaltyResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListLoyalties::route('/'),
+            'index' => Pages\ListLoyalties::route('/'),
             'create' => Pages\CreateLoyalty::route('/create'),
-            'edit'   => Pages\EditLoyalty::route('/{record}/edit'),
+            'edit' => Pages\EditLoyalty::route('/{record}/edit'),
         ];
     }
 }

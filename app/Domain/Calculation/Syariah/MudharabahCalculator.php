@@ -13,9 +13,9 @@ class MudharabahCalculator implements InterestCalculator
 {
     public function generate(int $pokok, float $rate, int $tenor, array $opts = []): array
     {
-        $ekspektasi      = (int) ($opts['ekspektasi_pendapatan_bulanan'] ?? 0);
-        $nisbahKoperasi  = (float) ($opts['nisbah_koperasi'] ?? 30); // % dari pendapatan
-        $cicilPokok      = (bool) ($opts['cicil_pokok'] ?? true);
+        $ekspektasi = (int) ($opts['ekspektasi_pendapatan_bulanan'] ?? 0);
+        $nisbahKoperasi = (float) ($opts['nisbah_koperasi'] ?? 30); // % dari pendapatan
+        $cicilPokok = (bool) ($opts['cicil_pokok'] ?? true);
         $bagiHasilPerBulan = (int) round($ekspektasi * ($nisbahKoperasi / 100));
 
         $pokokPerBulan = $cicilPokok ? (int) round($pokok / $tenor) : 0;
@@ -38,20 +38,20 @@ class MudharabahCalculator implements InterestCalculator
 
             $schedule[] = [
                 'angsuran_ke' => $i,
-                'pokok'       => $thisPokok,
-                'margin'      => $bagiHasilPerBulan,
-                'total'       => $thisPokok + $bagiHasilPerBulan,
+                'pokok' => $thisPokok,
+                'margin' => $bagiHasilPerBulan,
+                'total' => $thisPokok + $bagiHasilPerBulan,
                 'saldo_pokok' => max(0, $sisa),
             ];
-            $totalPokok  += $thisPokok;
+            $totalPokok += $thisPokok;
             $totalMargin += $bagiHasilPerBulan;
         }
 
         return [
-            'total_pokok'  => $totalPokok,
+            'total_pokok' => $totalPokok,
             'total_margin' => $totalMargin,
-            'total_bayar'  => $totalPokok + $totalMargin,
-            'schedule'     => $schedule,
+            'total_bayar' => $totalPokok + $totalMargin,
+            'schedule' => $schedule,
         ];
     }
 

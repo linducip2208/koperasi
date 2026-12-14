@@ -10,7 +10,9 @@ class KolektorTagihanWidget extends Widget
     use DashboardWidgetFilter;
 
     protected static ?int $sort = 8;
+
     protected int|string|array $columnSpan = 'full';
+
     protected static string $view = 'filament.widgets.kolektor-tagihan';
 
     protected static function isVisibleToRole($user): bool

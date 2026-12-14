@@ -20,14 +20,14 @@ class NumberingService
 
             if (! $row) {
                 DB::table('numbering_setting')->insert([
-                    'tenant_id'    => $tenantId,
-                    'kode'         => $kode,
-                    'prefix'       => $prefix,
-                    'format'       => $format,
-                    'panjang_seq'  => 5,
-                    'next_number'  => 2,
-                    'created_at'   => now(),
-                    'updated_at'   => now(),
+                    'tenant_id' => $tenantId,
+                    'kode' => $kode,
+                    'prefix' => $prefix,
+                    'format' => $format,
+                    'panjang_seq' => 5,
+                    'next_number' => 2,
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ]);
                 $seq = 1;
                 $usePrefix = $prefix ?? '';
@@ -50,12 +50,12 @@ class NumberingService
         $now = now();
         $replacements = [
             '{prefix}' => $prefix,
-            '{ymd}'    => $now->format('ymd'),
-            '{ym}'     => $now->format('ym'),
-            '{y}'      => $now->format('y'),
-            '{Y}'      => $now->format('Y'),
-            '{m}'      => $now->format('m'),
-            '{d}'      => $now->format('d'),
+            '{ymd}' => $now->format('ymd'),
+            '{ym}' => $now->format('ym'),
+            '{y}' => $now->format('y'),
+            '{Y}' => $now->format('Y'),
+            '{m}' => $now->format('m'),
+            '{d}' => $now->format('d'),
         ];
 
         $result = strtr($tpl, $replacements);

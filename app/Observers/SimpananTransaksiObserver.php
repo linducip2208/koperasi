@@ -12,12 +12,12 @@ class SimpananTransaksiObserver
 
     public function created(SimpananTransaksi $tx): void
     {
-        if (!in_array($tx->jenis, ['setor', 'setoran'], true) || ($tx->jumlah ?? 0) <= 0) {
+        if (! in_array($tx->jenis, ['setor', 'setoran'], true) || ($tx->jumlah ?? 0) <= 0) {
             return;
         }
 
         $simpanan = $tx->simpanan()->with(['anggota', 'produk'])->first();
-        if (!$simpanan || !$simpanan->anggota || empty($simpanan->anggota->telp)) {
+        if (! $simpanan || ! $simpanan->anggota || empty($simpanan->anggota->telp)) {
             return;
         }
 
@@ -30,7 +30,7 @@ class SimpananTransaksiObserver
                 (int) ($tx->saldo_sesudah ?? $simpanan->saldo),
             );
         } catch (\Throwable $e) {
-            Log::warning('[WhatsApp Notif Setoran] gagal: ' . $e->getMessage());
+            Log::warning('[WhatsApp Notif Setoran] gagal: '.$e->getMessage());
         }
     }
 }

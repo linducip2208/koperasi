@@ -14,11 +14,17 @@ class ImportCenterPage extends Page
     use HasTranslatedNav;
 
     protected static ?string $permissionModule = 'laporan';
+
     protected static ?string $navKey = 'Import Center';
+
     protected static ?string $navigationIcon = 'heroicon-o-arrow-up-tray';
+
     protected static ?string $navigationGroup = 'REPORTS';
+
     protected static ?string $navigationLabel = 'Import Center';
+
     protected static ?string $title = 'Import Center';
+
     protected static ?int $navigationSort = 53;
 
     protected static string $view = 'filament.pages.import-center';

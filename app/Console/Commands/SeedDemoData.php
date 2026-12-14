@@ -12,7 +12,6 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class SeedDemoData extends Command
 {
@@ -26,25 +25,25 @@ class SeedDemoData extends Command
     protected $description = 'Seed ~100.000 record data demo realistic untuk testing & demo aplikasi';
 
     private array $namaDepan = [
-        'Budi','Siti','Ahmad','Andi','Dewi','Rini','Susi','Joko','Bambang','Agus',
-        'Hendra','Eko','Indra','Yanti','Sri','Nur','Lina','Iwan','Dedi','Tono',
-        'Wati','Anita','Maman','Asep','Rudi','Dian','Yuni','Hadi','Tini','Heru',
-        'Slamet','Marni','Imam','Kurniawan','Fajar','Lukman','Yudi','Tina','Reni','Hamzah',
-        'Sutrisno','Mulyadi','Wahyu','Surya','Sintia','Lestari','Aminah','Maryati','Mardiana','Ridwan',
+        'Budi', 'Siti', 'Ahmad', 'Andi', 'Dewi', 'Rini', 'Susi', 'Joko', 'Bambang', 'Agus',
+        'Hendra', 'Eko', 'Indra', 'Yanti', 'Sri', 'Nur', 'Lina', 'Iwan', 'Dedi', 'Tono',
+        'Wati', 'Anita', 'Maman', 'Asep', 'Rudi', 'Dian', 'Yuni', 'Hadi', 'Tini', 'Heru',
+        'Slamet', 'Marni', 'Imam', 'Kurniawan', 'Fajar', 'Lukman', 'Yudi', 'Tina', 'Reni', 'Hamzah',
+        'Sutrisno', 'Mulyadi', 'Wahyu', 'Surya', 'Sintia', 'Lestari', 'Aminah', 'Maryati', 'Mardiana', 'Ridwan',
     ];
 
     private array $namaBelakang = [
-        'Santoso','Wijaya','Pratama','Saputra','Kurniawan','Rahmawati','Hidayat','Gunawan','Setiawan','Putra',
-        'Permana','Hartono','Susanto','Maulana','Nugroho','Hakim','Iskandar','Suryadi','Mahendra','Kusuma',
-        'Sari','Lestari','Anggraeni','Wibowo','Pradana','Firdaus','Sutanto','Rahman','Hartono','Cahyono',
+        'Santoso', 'Wijaya', 'Pratama', 'Saputra', 'Kurniawan', 'Rahmawati', 'Hidayat', 'Gunawan', 'Setiawan', 'Putra',
+        'Permana', 'Hartono', 'Susanto', 'Maulana', 'Nugroho', 'Hakim', 'Iskandar', 'Suryadi', 'Mahendra', 'Kusuma',
+        'Sari', 'Lestari', 'Anggraeni', 'Wibowo', 'Pradana', 'Firdaus', 'Sutanto', 'Rahman', 'Hartono', 'Cahyono',
     ];
 
     private array $kotaList = [
-        ['Jakarta','DKI Jakarta'],['Bandung','Jawa Barat'],['Surabaya','Jawa Timur'],
-        ['Medan','Sumatera Utara'],['Semarang','Jawa Tengah'],['Yogyakarta','DI Yogyakarta'],
-        ['Bogor','Jawa Barat'],['Malang','Jawa Timur'],['Depok','Jawa Barat'],['Bekasi','Jawa Barat'],
-        ['Tangerang','Banten'],['Padang','Sumatera Barat'],['Denpasar','Bali'],['Makassar','Sulawesi Selatan'],
-        ['Palembang','Sumatera Selatan'],['Solo','Jawa Tengah'],['Pekanbaru','Riau'],['Banjarmasin','Kalsel'],
+        ['Jakarta', 'DKI Jakarta'], ['Bandung', 'Jawa Barat'], ['Surabaya', 'Jawa Timur'],
+        ['Medan', 'Sumatera Utara'], ['Semarang', 'Jawa Tengah'], ['Yogyakarta', 'DI Yogyakarta'],
+        ['Bogor', 'Jawa Barat'], ['Malang', 'Jawa Timur'], ['Depok', 'Jawa Barat'], ['Bekasi', 'Jawa Barat'],
+        ['Tangerang', 'Banten'], ['Padang', 'Sumatera Barat'], ['Denpasar', 'Bali'], ['Makassar', 'Sulawesi Selatan'],
+        ['Palembang', 'Sumatera Selatan'], ['Solo', 'Jawa Tengah'], ['Pekanbaru', 'Riau'], ['Banjarmasin', 'Kalsel'],
     ];
 
     public function handle(): int
@@ -58,8 +57,11 @@ class SeedDemoData extends Command
         if ($this->option('fresh')) {
             $this->warn('🗑  Menghapus data demo lama (tabel transaksi)...');
             $driver = DB::connection()->getDriverName();
-            if ($driver === 'mysql') DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-            elseif ($driver === 'sqlite') DB::statement('PRAGMA foreign_keys = OFF;');
+            if ($driver === 'mysql') {
+                DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            } elseif ($driver === 'sqlite') {
+                DB::statement('PRAGMA foreign_keys = OFF;');
+            }
 
             DB::table('pinjaman_pembayaran')->delete();
             DB::table('pinjaman_jadwal')->delete();
@@ -72,8 +74,11 @@ class SeedDemoData extends Command
             DB::table('anggota')->where('email', 'like', '%@demo.local')->delete();
             DB::table('users')->where('email', 'like', '%@demo.local')->delete();
 
-            if ($driver === 'mysql') DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-            elseif ($driver === 'sqlite') DB::statement('PRAGMA foreign_keys = ON;');
+            if ($driver === 'mysql') {
+                DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+            } elseif ($driver === 'sqlite') {
+                DB::statement('PRAGMA foreign_keys = ON;');
+            }
         }
 
         $produkSimpanan = ProdukSimpanan::query()->where('tenant_id', $tenantId)->take(4)->pluck('id')->toArray();
@@ -83,10 +88,11 @@ class SeedDemoData extends Command
         if (empty($produkSimpanan) || empty($produkPinjaman) || empty($kasIds)) {
             $this->error('❌ Master data belum lengkap. Jalankan dulu: php artisan db:seed');
             $this->line('   Pastikan ChartOfAccountsSeeder, KasDefaultSeeder, ProdukSimpananSeeder, ProdukPinjamanSeeder sudah dirun.');
+
             return self::FAILURE;
         }
 
-        $this->info("🎲 Mulai seed demo data — target ~100.000 records");
+        $this->info('🎲 Mulai seed demo data — target ~100.000 records');
         $this->line("   Members      : {$members}");
         $this->line("   Tx/member    : {$txPerMember}");
         $this->line("   Loans ratio  : {$loansRatio}x");
@@ -127,7 +133,7 @@ class SeedDemoData extends Command
         $this->newLine();
         $this->info("✅ Selesai dalam {$elapsed} detik");
         $this->table(['Tabel', 'Jumlah Records'], collect($stats)->map(fn ($v, $k) => [$k, number_format($v, 0, ',', '.')])->values()->all());
-        $this->line("   <fg=yellow;options=bold>Total: " . number_format($total, 0, ',', '.') . " records</>");
+        $this->line('   <fg=yellow;options=bold>Total: '.number_format($total, 0, ',', '.').' records</>');
         $this->newLine();
         $this->line('💡 Login sebagai anggota demo:');
         $this->line('   URL:      /portal/login');
@@ -168,44 +174,44 @@ class SeedDemoData extends Command
                 $email = "anggota{$userIdx}@demo.local";
                 $rowsUser[] = [
                     'tenant_id' => $tenantId,
-                    'name'      => $nama,
-                    'email'     => $email,
-                    'nip'       => 'A' . str_pad((string) $userIdx, 6, '0', STR_PAD_LEFT),
-                    'password'  => $hashedPassword,
-                    'aktif'     => true,
-                    'created_at'=> $now,
-                    'updated_at'=> $now,
+                    'name' => $nama,
+                    'email' => $email,
+                    'nip' => 'A'.str_pad((string) $userIdx, 6, '0', STR_PAD_LEFT),
+                    'password' => $hashedPassword,
+                    'aktif' => true,
+                    'created_at' => $now,
+                    'updated_at' => $now,
                 ];
 
                 $rowsAnggota[] = [
-                    'tenant_id'         => $tenantId,
-                    'cabang_id'         => null,
-                    'nomor_anggota'     => 'AGT-' . str_pad((string) $idx, 6, '0', STR_PAD_LEFT),
-                    'nik'               => $this->fakeNik(),
-                    'nama'              => $nama,
-                    'tempat_lahir'      => $kota,
-                    'tanggal_lahir'     => $tglLahir,
-                    'jenis_kelamin'     => rand(0, 1) ? 'L' : 'P',
-                    'agama'             => $this->pick(['Islam','Kristen','Katolik','Hindu','Budha']),
-                    'status_perkawinan' => $this->pick(['belum_kawin','kawin','janda','duda']),
-                    'alamat'            => 'Jl. ' . $this->pick(['Merdeka','Sudirman','Pahlawan','Diponegoro','Veteran','Mawar','Kenanga','Anggrek']) . ' No. ' . rand(1, 250),
-                    'rt'                => str_pad((string) rand(1, 20), 3, '0', STR_PAD_LEFT),
-                    'rw'                => str_pad((string) rand(1, 15), 3, '0', STR_PAD_LEFT),
-                    'kelurahan'         => 'Kel. ' . $this->pick(['Sukamaju','Bahagia','Sentosa','Indah','Makmur']),
-                    'kecamatan'         => 'Kec. ' . $this->pick(['Tengah','Utara','Selatan','Timur','Barat']),
-                    'kota'              => $kota,
-                    'provinsi'          => $provinsi,
-                    'kode_pos'          => (string) rand(10000, 99999),
-                    'telp'              => '08' . rand(11, 99) . rand(1000000, 9999999),
-                    'email'             => $email,
-                    'pekerjaan'         => $this->pick(['Karyawan Swasta','PNS','Wiraswasta','Petani','Guru','Dokter','Pedagang','Driver','Tukang','Mahasiswa']),
+                    'tenant_id' => $tenantId,
+                    'cabang_id' => null,
+                    'nomor_anggota' => 'AGT-'.str_pad((string) $idx, 6, '0', STR_PAD_LEFT),
+                    'nik' => $this->fakeNik(),
+                    'nama' => $nama,
+                    'tempat_lahir' => $kota,
+                    'tanggal_lahir' => $tglLahir,
+                    'jenis_kelamin' => rand(0, 1) ? 'L' : 'P',
+                    'agama' => $this->pick(['Islam', 'Kristen', 'Katolik', 'Hindu', 'Budha']),
+                    'status_perkawinan' => $this->pick(['belum_kawin', 'kawin', 'janda', 'duda']),
+                    'alamat' => 'Jl. '.$this->pick(['Merdeka', 'Sudirman', 'Pahlawan', 'Diponegoro', 'Veteran', 'Mawar', 'Kenanga', 'Anggrek']).' No. '.rand(1, 250),
+                    'rt' => str_pad((string) rand(1, 20), 3, '0', STR_PAD_LEFT),
+                    'rw' => str_pad((string) rand(1, 15), 3, '0', STR_PAD_LEFT),
+                    'kelurahan' => 'Kel. '.$this->pick(['Sukamaju', 'Bahagia', 'Sentosa', 'Indah', 'Makmur']),
+                    'kecamatan' => 'Kec. '.$this->pick(['Tengah', 'Utara', 'Selatan', 'Timur', 'Barat']),
+                    'kota' => $kota,
+                    'provinsi' => $provinsi,
+                    'kode_pos' => (string) rand(10000, 99999),
+                    'telp' => '08'.rand(11, 99).rand(1000000, 9999999),
+                    'email' => $email,
+                    'pekerjaan' => $this->pick(['Karyawan Swasta', 'PNS', 'Wiraswasta', 'Petani', 'Guru', 'Dokter', 'Pedagang', 'Driver', 'Tukang', 'Mahasiswa']),
                     'penghasilan_bulanan' => rand(2_000_000, 15_000_000),
-                    'sumber_dana'       => 'Gaji',
-                    'kategori'          => $this->pick(['anggota_biasa','anggota_luar_biasa']),
-                    'status'            => 'aktif',
-                    'tanggal_masuk'     => $tglMasuk,
-                    'created_at'        => $now,
-                    'updated_at'        => $now,
+                    'sumber_dana' => 'Gaji',
+                    'kategori' => $this->pick(['anggota_biasa', 'anggota_luar_biasa']),
+                    'status' => 'aktif',
+                    'tanggal_masuk' => $tglMasuk,
+                    'created_at' => $now,
+                    'updated_at' => $now,
                 ];
             }
 
@@ -263,17 +269,17 @@ class SeedDemoData extends Command
             for ($i = 0; $i < 3; $i++) {
                 $produkId = $produkIds[$i % count($produkIds)];
                 $rows[] = [
-                    'tenant_id'      => $tenantId,
-                    'anggota_id'     => $anggotaId,
-                    'produk_id'      => $produkId,
-                    'nomor_rekening' => 'SMP-' . str_pad((string) $rekIdx++, 8, '0', STR_PAD_LEFT),
-                    'saldo'          => rand(100_000, 5_000_000),
-                    'saldo_blokir'   => 0,
-                    'setoran_pokok'  => rand(50_000, 200_000),
-                    'tanggal_buka'   => Carbon::createFromTimestamp(rand(strtotime('-2 years'), strtotime('-1 month')))->toDateString(),
-                    'status'         => 'aktif',
-                    'created_at'     => $now,
-                    'updated_at'     => $now,
+                    'tenant_id' => $tenantId,
+                    'anggota_id' => $anggotaId,
+                    'produk_id' => $produkId,
+                    'nomor_rekening' => 'SMP-'.str_pad((string) $rekIdx++, 8, '0', STR_PAD_LEFT),
+                    'saldo' => rand(100_000, 5_000_000),
+                    'saldo_blokir' => 0,
+                    'setoran_pokok' => rand(50_000, 200_000),
+                    'tanggal_buka' => Carbon::createFromTimestamp(rand(strtotime('-2 years'), strtotime('-1 month')))->toDateString(),
+                    'status' => 'aktif',
+                    'created_at' => $now,
+                    'updated_at' => $now,
                 ];
                 $count++;
 
@@ -290,6 +296,7 @@ class SeedDemoData extends Command
         }
         $bar->finish();
         $this->newLine();
+
         return $count;
     }
 
@@ -312,25 +319,25 @@ class SeedDemoData extends Command
             $txCount = max(1, intdiv($txPerMember, 3));
             $saldo = rand(100_000, 1_000_000);
             for ($i = 0; $i < $txCount; $i++) {
-                $jenis = $this->pick(['setor','setor','setor','tarik']); // 75% setor, 25% tarik
+                $jenis = $this->pick(['setor', 'setor', 'setor', 'tarik']); // 75% setor, 25% tarik
                 $jumlah = rand(50_000, 500_000);
                 $saldoSebelum = $saldo;
                 $saldo = $jenis === 'setor' ? $saldo + $jumlah : max(0, $saldo - $jumlah);
 
                 $rows[] = [
-                    'tenant_id'     => $tenantId,
-                    'simpanan_id'   => $simpananId,
-                    'nomor'         => 'TRX-' . str_pad((string) $nomorIdx++, 8, '0', STR_PAD_LEFT),
-                    'tanggal'       => Carbon::createFromTimestamp(rand(strtotime('-1 year'), time()))->toDateString(),
-                    'jenis'         => $jenis,
-                    'jumlah'        => $jumlah,
+                    'tenant_id' => $tenantId,
+                    'simpanan_id' => $simpananId,
+                    'nomor' => 'TRX-'.str_pad((string) $nomorIdx++, 8, '0', STR_PAD_LEFT),
+                    'tanggal' => Carbon::createFromTimestamp(rand(strtotime('-1 year'), time()))->toDateString(),
+                    'jenis' => $jenis,
+                    'jumlah' => $jumlah,
                     'saldo_sebelum' => $saldoSebelum,
                     'saldo_sesudah' => $saldo,
-                    'kas_id'        => $this->pick($kasIds),
-                    'metode_bayar'  => $this->pick(['tunai','transfer']),
-                    'keterangan'    => $jenis === 'setor' ? 'Setoran rutin anggota' : 'Penarikan tunai',
-                    'created_at'    => $now,
-                    'updated_at'    => $now,
+                    'kas_id' => $this->pick($kasIds),
+                    'metode_bayar' => $this->pick(['tunai', 'transfer']),
+                    'keterangan' => $jenis === 'setor' ? 'Setoran rutin anggota' : 'Penarikan tunai',
+                    'created_at' => $now,
+                    'updated_at' => $now,
                 ];
                 $count++;
 
@@ -347,6 +354,7 @@ class SeedDemoData extends Command
         }
         $bar->finish();
         $this->newLine();
+
         return $count;
     }
 
@@ -370,31 +378,31 @@ class SeedDemoData extends Command
             $tglPengajuan = Carbon::createFromTimestamp(rand(strtotime('-2 years'), strtotime('-1 month')));
 
             $rows[] = [
-                'tenant_id'           => $tenantId,
-                'anggota_id'          => $this->pick($anggotaIds),
-                'produk_id'           => $this->pick($produkIds),
-                'nomor_akad'          => 'PJM-' . str_pad((string) $nomorIdx++, 8, '0', STR_PAD_LEFT),
-                'tanggal_pengajuan'   => $tglPengajuan->toDateString(),
-                'tanggal_akad'        => $tglPengajuan->copy()->addDays(rand(2, 7))->toDateString(),
-                'tanggal_pencairan'   => $tglPengajuan->copy()->addDays(rand(7, 14))->toDateString(),
+                'tenant_id' => $tenantId,
+                'anggota_id' => $this->pick($anggotaIds),
+                'produk_id' => $this->pick($produkIds),
+                'nomor_akad' => 'PJM-'.str_pad((string) $nomorIdx++, 8, '0', STR_PAD_LEFT),
+                'tanggal_pengajuan' => $tglPengajuan->toDateString(),
+                'tanggal_akad' => $tglPengajuan->copy()->addDays(rand(2, 7))->toDateString(),
+                'tanggal_pencairan' => $tglPengajuan->copy()->addDays(rand(7, 14))->toDateString(),
                 'tanggal_jatuh_tempo' => $tglPengajuan->copy()->addMonths($tenor)->toDateString(),
-                'plafon'              => $plafon,
-                'pokok'               => $plafon,
-                'margin_total'        => $marginTotal,
-                'total_bayar'         => $totalBayar,
-                'tenor'               => $tenor,
-                'bunga_persen'        => $bunga,
-                'biaya_admin'         => 50_000,
-                'biaya_provisi'       => (int) ($plafon * 0.01),
-                'total_biaya'         => 50_000 + (int) ($plafon * 0.01),
-                'pencairan_bersih'    => $plafon - 50_000 - (int) ($plafon * 0.01),
-                'saldo_pokok'         => $plafon,
-                'saldo_margin'        => $marginTotal,
-                'tujuan'              => $this->pick(['Modal usaha','Renovasi rumah','Biaya pendidikan anak','Pembelian kendaraan','Kebutuhan konsumtif','Modal kerja']),
-                'status'              => $this->pick(['cair','cair','cair','lunas','aktif']),
-                'kolektabilitas'      => $this->pick(['lancar','lancar','lancar','dpk','kurang_lancar','macet']),
-                'created_at'          => $now,
-                'updated_at'          => $now,
+                'plafon' => $plafon,
+                'pokok' => $plafon,
+                'margin_total' => $marginTotal,
+                'total_bayar' => $totalBayar,
+                'tenor' => $tenor,
+                'bunga_persen' => $bunga,
+                'biaya_admin' => 50_000,
+                'biaya_provisi' => (int) ($plafon * 0.01),
+                'total_biaya' => 50_000 + (int) ($plafon * 0.01),
+                'pencairan_bersih' => $plafon - 50_000 - (int) ($plafon * 0.01),
+                'saldo_pokok' => $plafon,
+                'saldo_margin' => $marginTotal,
+                'tujuan' => $this->pick(['Modal usaha', 'Renovasi rumah', 'Biaya pendidikan anak', 'Pembelian kendaraan', 'Kebutuhan konsumtif', 'Modal kerja']),
+                'status' => $this->pick(['cair', 'cair', 'cair', 'lunas', 'aktif']),
+                'kolektabilitas' => $this->pick(['lancar', 'lancar', 'lancar', 'dpk', 'kurang_lancar', 'macet']),
+                'created_at' => $now,
+                'updated_at' => $now,
             ];
 
             if (count($rows) >= $chunk) {
@@ -409,6 +417,7 @@ class SeedDemoData extends Command
         }
         $bar->finish();
         $this->newLine();
+
         return $count;
     }
 
@@ -437,21 +446,21 @@ class SeedDemoData extends Command
 
             for ($n = 1; $n <= $tenor; $n++) {
                 $rows[] = [
-                    'tenant_id'           => $tenantId,
-                    'pinjaman_id'         => $p->id,
-                    'angsuran_ke'         => $n,
+                    'tenant_id' => $tenantId,
+                    'pinjaman_id' => $p->id,
+                    'angsuran_ke' => $n,
                     'tanggal_jatuh_tempo' => $cairDate->copy()->addMonths($n)->toDateString(),
-                    'pokok'               => $pokokPerBulan,
-                    'margin'              => $marginPerBulan,
-                    'total_angsuran'      => $pokokPerBulan + $marginPerBulan,
-                    'saldo_pokok'         => $saldoPokok,
-                    'terbayar_pokok'      => 0,
-                    'terbayar_margin'     => 0,
-                    'denda'               => 0,
-                    'terbayar_denda'      => 0,
-                    'status'              => 'belum_jatuh_tempo',
-                    'created_at'          => $now,
-                    'updated_at'          => $now,
+                    'pokok' => $pokokPerBulan,
+                    'margin' => $marginPerBulan,
+                    'total_angsuran' => $pokokPerBulan + $marginPerBulan,
+                    'saldo_pokok' => $saldoPokok,
+                    'terbayar_pokok' => 0,
+                    'terbayar_margin' => 0,
+                    'denda' => 0,
+                    'terbayar_denda' => 0,
+                    'status' => 'belum_jatuh_tempo',
+                    'created_at' => $now,
+                    'updated_at' => $now,
                 ];
                 $saldoPokok -= $pokokPerBulan;
                 $count++;
@@ -469,6 +478,7 @@ class SeedDemoData extends Command
         }
         $bar->finish();
         $this->newLine();
+
         return $count;
     }
 
@@ -489,22 +499,22 @@ class SeedDemoData extends Command
             $alokasiPokok = (int) ($totalBayar * 0.7);
             $alokasiMargin = $totalBayar - $alokasiPokok;
             $rows[] = [
-                'tenant_id'      => $tenantId,
-                'pinjaman_id'    => $this->pick($pinjamanIds),
-                'nomor'          => 'BYR-' . str_pad((string) $nomorIdx++, 8, '0', STR_PAD_LEFT),
-                'tanggal'        => Carbon::createFromTimestamp(rand(strtotime('-1 year'), time()))->toDateString(),
-                'jenis'          => 'angsuran',
-                'total_bayar'    => $totalBayar,
-                'alokasi_pokok'  => $alokasiPokok,
+                'tenant_id' => $tenantId,
+                'pinjaman_id' => $this->pick($pinjamanIds),
+                'nomor' => 'BYR-'.str_pad((string) $nomorIdx++, 8, '0', STR_PAD_LEFT),
+                'tanggal' => Carbon::createFromTimestamp(rand(strtotime('-1 year'), time()))->toDateString(),
+                'jenis' => 'angsuran',
+                'total_bayar' => $totalBayar,
+                'alokasi_pokok' => $alokasiPokok,
                 'alokasi_margin' => $alokasiMargin,
-                'alokasi_denda'  => 0,
-                'alokasi_admin'  => 0,
-                'alokasi_titipan'=> 0,
-                'kas_id'         => $this->pick($kasIds),
-                'metode_bayar'   => $this->pick(['tunai','transfer']),
-                'keterangan'     => 'Pembayaran cicilan',
-                'created_at'     => $now,
-                'updated_at'     => $now,
+                'alokasi_denda' => 0,
+                'alokasi_admin' => 0,
+                'alokasi_titipan' => 0,
+                'kas_id' => $this->pick($kasIds),
+                'metode_bayar' => $this->pick(['tunai', 'transfer']),
+                'keterangan' => 'Pembayaran cicilan',
+                'created_at' => $now,
+                'updated_at' => $now,
             ];
 
             if (count($rows) >= $chunk) {
@@ -519,6 +529,7 @@ class SeedDemoData extends Command
         }
         $bar->finish();
         $this->newLine();
+
         return $count;
     }
 
@@ -545,23 +556,25 @@ class SeedDemoData extends Command
             $total = rand(500_000, 50_000_000);
             $jid = $jurnalIdNext++;
             $rows[] = [
-                'id'           => $jid,
-                'tenant_id'    => $tenantId,
-                'nomor'        => 'JU-' . str_pad((string) $nomorIdx++, 8, '0', STR_PAD_LEFT),
-                'tanggal'      => Carbon::createFromTimestamp(rand(strtotime('-1 year'), time()))->toDateString(),
-                'tipe'         => $this->pick(['umum','simpanan','pinjaman','kas','penyesuaian']),
-                'keterangan'   => $this->pick(['Setoran simpanan anggota','Pencairan pinjaman','Pembayaran cicilan','Jurnal penyesuaian','Transfer kas']),
-                'total_debit'  => $total,
+                'id' => $jid,
+                'tenant_id' => $tenantId,
+                'nomor' => 'JU-'.str_pad((string) $nomorIdx++, 8, '0', STR_PAD_LEFT),
+                'tanggal' => Carbon::createFromTimestamp(rand(strtotime('-1 year'), time()))->toDateString(),
+                'tipe' => $this->pick(['umum', 'simpanan', 'pinjaman', 'kas', 'penyesuaian']),
+                'keterangan' => $this->pick(['Setoran simpanan anggota', 'Pencairan pinjaman', 'Pembayaran cicilan', 'Jurnal penyesuaian', 'Transfer kas']),
+                'total_debit' => $total,
                 'total_kredit' => $total,
-                'is_posted'    => true,
-                'posted_at'    => $now,
-                'created_at'   => $now,
-                'updated_at'   => $now,
+                'is_posted' => true,
+                'posted_at' => $now,
+                'created_at' => $now,
+                'updated_at' => $now,
             ];
 
             // 2 baris balance per jurnal: debit akun A, kredit akun B (berbeda).
             $coaD = $coaIds[array_rand($coaIds)];
-            do { $coaK = $coaIds[array_rand($coaIds)]; } while ($coaK === $coaD && count($coaIds) > 1);
+            do {
+                $coaK = $coaIds[array_rand($coaIds)];
+            } while ($coaK === $coaD && count($coaIds) > 1);
             $detailRows[] = ['tenant_id' => $tenantId, 'jurnal_id' => $jid, 'coa_id' => $coaD, 'debit' => $total, 'kredit' => 0, 'keterangan' => 'Demo debit', 'created_at' => $now, 'updated_at' => $now];
             $detailRows[] = ['tenant_id' => $tenantId, 'jurnal_id' => $jid, 'coa_id' => $coaK, 'debit' => 0, 'kredit' => $total, 'keterangan' => 'Demo kredit', 'created_at' => $now, 'updated_at' => $now];
 
@@ -569,7 +582,8 @@ class SeedDemoData extends Command
                 DB::table('jurnal')->insert($rows);
                 DB::table('jurnal_detail')->insert($detailRows);
                 $bar->advance(count($rows));
-                $rows = []; $detailRows = [];
+                $rows = [];
+                $detailRows = [];
             }
         }
         if ($rows) {
@@ -577,13 +591,9 @@ class SeedDemoData extends Command
             DB::table('jurnal_detail')->insert($detailRows);
             $bar->advance(count($rows));
         }
-        }
-        if ($rows) {
-            DB::table('jurnal')->insert($rows);
-            $bar->advance(count($rows));
-        }
         $bar->finish();
         $this->newLine();
+
         return $count;
     }
 
@@ -600,15 +610,15 @@ class SeedDemoData extends Command
 
         for ($i = 0; $i < $count; $i++) {
             $rows[] = [
-                'tenant_id'   => $tenantId,
-                'kas_id'      => $this->pick($kasIds),
-                'nomor'       => 'KAS-' . str_pad((string) $nomorIdx++, 8, '0', STR_PAD_LEFT),
-                'tanggal'     => Carbon::createFromTimestamp(rand(strtotime('-6 months'), time()))->toDateString(),
-                'jenis'       => $this->pick(['masuk','keluar']),
-                'jumlah'      => rand(100_000, 10_000_000),
-                'keterangan'  => $this->pick(['Setoran ke bank','Pembayaran biaya operasional','Top-up kas kecil','Pembayaran gaji','Refund anggota']),
-                'created_at'  => $now,
-                'updated_at'  => $now,
+                'tenant_id' => $tenantId,
+                'kas_id' => $this->pick($kasIds),
+                'nomor' => 'KAS-'.str_pad((string) $nomorIdx++, 8, '0', STR_PAD_LEFT),
+                'tanggal' => Carbon::createFromTimestamp(rand(strtotime('-6 months'), time()))->toDateString(),
+                'jenis' => $this->pick(['masuk', 'keluar']),
+                'jumlah' => rand(100_000, 10_000_000),
+                'keterangan' => $this->pick(['Setoran ke bank', 'Pembayaran biaya operasional', 'Top-up kas kecil', 'Pembayaran gaji', 'Refund anggota']),
+                'created_at' => $now,
+                'updated_at' => $now,
             ];
 
             if (count($rows) >= $chunk) {
@@ -623,6 +633,7 @@ class SeedDemoData extends Command
         }
         $bar->finish();
         $this->newLine();
+
         return $count;
     }
 

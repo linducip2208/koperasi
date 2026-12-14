@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 
 /**
  * Installer standalone: 1 instalasi = 1 koperasi = 1 database = 1 lisensi.
@@ -21,7 +24,9 @@ class InstallController extends Controller
     {
         $this->guardNotInstalled();
         $steps = ['welcome', 'requirements', 'database', 'application', 'cooperative', 'admin', 'license', 'finish'];
-        if (! in_array($step, $steps, true)) abort(404);
+        if (! in_array($step, $steps, true)) {
+            abort(404);
+        }
 
         $data = session('install', []);
         $checks = $step === 'requirements' ? $this->requirements() : [];
@@ -56,7 +61,7 @@ class InstallController extends Controller
     /** Installer terkunci permanen setelah selesai (anti reinstall). */
     protected function guardNotInstalled(): void
     {
-        if (\Illuminate\Support\Facades\Storage::disk('local')->exists(self::LOCK)) {
+        if (Storage::disk('local')->exists(self::LOCK)) {
             abort(404);
         }
     }
@@ -73,6 +78,7 @@ class InstallController extends Controller
             $checks[] = ['label' => "Writable {$label}", 'ok' => is_writable($path)];
         }
         $checks[] = ['label' => '.env dapat ditulis', 'ok' => ! file_exists(base_path('.env')) || is_writable(base_path('.env'))];
+
         return $checks;
     }
 
@@ -91,7 +97,9 @@ class InstallController extends Controller
         config(['database.default' => $v['db_connection']]);
         if ($v['db_connection'] === 'sqlite') {
             $path = str_ends_with($v['db_database'], '.sqlite') ? $v['db_database'] : database_path($v['db_database'].'.sqlite');
-            if (! file_exists($path)) touch($path);
+            if (! file_exists($path)) {
+                touch($path);
+            }
             config(['database.connections.sqlite.database' => $path]);
         } else {
             config([
@@ -152,7 +160,7 @@ class InstallController extends Controller
         Artisan::call('migrate', ['--force' => true]);
 
         $coop = $data['cooperative'] ?? [];
-        $tenant = Tenant::first() ?? new Tenant();
+        $tenant = Tenant::first() ?? new Tenant;
         $tenant->fill([
             'nama' => $coop['nama'] ?? 'Koperasi',
             'operation_mode' => $coop['operation_mode'] ?? 'konvensional',
@@ -166,14 +174,14 @@ class InstallController extends Controller
         $adm = $data['admin'] ?? [];
         $user = User::firstOrCreate(
             ['email' => $adm['email'] ?? 'admin@koperasi.local'],
-            ['name' => $adm['name'] ?? 'Administrator', 'password' => Hash::make($adm['password'] ?? \Illuminate\Support\Str::random(16)), 'tenant_id' => $tenant->id]
+            ['name' => $adm['name'] ?? 'Administrator', 'password' => Hash::make($adm['password'] ?? Str::random(16)), 'tenant_id' => $tenant->id]
         );
-        if (class_exists(\Spatie\Permission\Models\Role::class)) {
-            $role = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
+        if (class_exists(Role::class)) {
+            $role = Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
             $user->assignRole($role);
         }
 
-        \Illuminate\Support\Facades\Storage::disk('local')->put(self::LOCK, json_encode([
+        Storage::disk('local')->put(self::LOCK, json_encode([
             'installed_at' => now()->toDateTimeString(),
             'version' => config('product.version'),
         ]));
@@ -189,10 +197,14 @@ class InstallController extends Controller
             'APP_NAME' => 'APP_NAME', 'APP_URL' => 'APP_URL',
         ];
         $path = base_path('.env');
-        if (! file_exists($path)) copy(base_path('.env.example'), $path);
+        if (! file_exists($path)) {
+            copy(base_path('.env.example'), $path);
+        }
         $env = file_get_contents($path);
         foreach ($values as $k => $v) {
-            if (! isset($map[$k])) continue;
+            if (! isset($map[$k])) {
+                continue;
+            }
             $key = $map[$k];
             $val = str_contains((string) $v, ' ') ? '"'.$v.'"' : $v;
             if (preg_match("/^{$key}=.*/m", $env)) {

@@ -17,12 +17,15 @@ class PinjamanRestrukturisasi extends Model
     ];
 
     protected $casts = [
-        'tanggal'  => 'date',
-        'sebelum'  => 'array',
-        'sesudah'  => 'array',
+        'tanggal' => 'date',
+        'sebelum' => 'array',
+        'sesudah' => 'array',
     ];
 
-    public function pinjaman() { return $this->belongsTo(Pinjaman::class); }
+    public function pinjaman()
+    {
+        return $this->belongsTo(Pinjaman::class);
+    }
 
     public function user()
     {

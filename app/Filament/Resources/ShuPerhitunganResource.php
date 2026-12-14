@@ -2,28 +2,37 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Shu\ShuCalculationService;
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\ShuPerhitunganResource\Pages;
 use App\Models\ShuPerhitungan;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Get;
 use Filament\Forms\Set;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class ShuPerhitunganResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'shu';
+
     protected static ?string $model = ShuPerhitungan::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-cake';
+
     protected static ?string $navigationGroup = 'GOVERNANCE';
+
     protected static ?string $navigationLabel = 'Perhitungan SHU';
+
     protected static ?string $modelLabel = 'Perhitungan SHU';
+
     protected static ?string $pluralModelLabel = 'Perhitungan SHU';
+
     protected static ?int $navigationSort = 72;
 
     public static function form(Form $form): Form
@@ -40,9 +49,9 @@ class ShuPerhitunganResource extends Resource
                             ->prefix('Rp')->numeric()->required()->minValue(0)->live(onBlur: true)
                             ->helperText('Diperoleh dari Laba-Rugi setelah pajak'),
                         Forms\Components\Select::make('status')->options([
-                            'draft'        => 'Draft',
-                            'disetujui'    => 'Disetujui (RAT)',
-                            'distribusi'   => 'Selesai Distribusi',
+                            'draft' => 'Draft',
+                            'disetujui' => 'Disetujui (RAT)',
+                            'distribusi' => 'Selesai Distribusi',
                         ])->default('draft')->required(),
                     ]),
                 ]),
@@ -135,7 +144,7 @@ class ShuPerhitunganResource extends Resource
                     ->requiresConfirmation()
                     ->action(function ($record) {
                         $record->update(['status' => 'disetujui', 'approved_at' => now()]);
-                        \Filament\Notifications\Notification::make()->title('SHU disetujui — snapshot dikunci.')->success()->send();
+                        Notification::make()->title('SHU disetujui — snapshot dikunci.')->success()->send();
                     }),
                 Tables\Actions\Action::make('bagikan')
                     ->label('Bagikan')->icon('heroicon-o-banknotes')->color('success')
@@ -143,8 +152,8 @@ class ShuPerhitunganResource extends Resource
                     ->requiresConfirmation()
                     ->modalDescription('Kredit ke simpanan sukarela tiap anggota + jurnal ringkas. Idempotent — aman diulang.')
                     ->action(function ($record) {
-                        $hasil = \App\Domain\Shu\ShuCalculationService::bagikan($record->tahun);
-                        \Filament\Notifications\Notification::make()->title("Dibagikan ke {$hasil['dibayar']} anggota.")->success()->send();
+                        $hasil = ShuCalculationService::bagikan($record->tahun);
+                        Notification::make()->title("Dibagikan ke {$hasil['dibayar']} anggota.")->success()->send();
                     }),
                 Tables\Actions\EditAction::make()->visible(fn ($r) => $r->status === 'draft'),
                 Tables\Actions\DeleteAction::make()->visible(fn ($r) => $r->status === 'draft'),
@@ -155,9 +164,9 @@ class ShuPerhitunganResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListShuPerhitungans::route('/'),
+            'index' => Pages\ListShuPerhitungans::route('/'),
             'create' => Pages\CreateShuPerhitungan::route('/create'),
-            'edit'   => Pages\EditShuPerhitungan::route('/{record}/edit'),
+            'edit' => Pages\EditShuPerhitungan::route('/{record}/edit'),
         ];
     }
 }

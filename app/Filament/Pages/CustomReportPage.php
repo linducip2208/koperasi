@@ -8,8 +8,8 @@ use App\Models\CustomReport;
 use App\Reports\CustomReportRunner;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Form;
@@ -22,29 +22,40 @@ class CustomReportPage extends Page implements HasForms
     use InteractsWithForms;
 
     protected static ?string $permissionModule = 'laporan';
+
     protected static ?string $navKey = 'Custom Report Builder';
+
     protected static ?string $navigationIcon = 'heroicon-o-wrench-screwdriver';
+
     protected static ?string $navigationGroup = 'REPORTS';
+
     protected static ?string $navigationLabel = 'Custom Builder';
+
     protected static ?string $title = 'Custom Report Builder';
+
     protected static ?int $navigationSort = 56;
 
     protected static string $view = 'filament.pages.custom-report';
 
     public ?array $data = [];
+
     public ?int $runId = null;
+
     public array $result = [];
 
     public function mount(): void
     {
         $this->runId = request()->query('run') ? (int) request()->query('run') : null;
         $this->form->fill(['limit' => 500, 'sort_dir' => 'asc']);
-        if ($this->runId) $this->runCustom();
+        if ($this->runId) {
+            $this->runCustom();
+        }
     }
 
     public function form(Form $form): Form
     {
         $sources = collect(CustomReportRunner::SOURCES)->mapWithKeys(fn ($s, $k) => [$k => $s['label']])->all();
+
         return $form->schema([
             Select::make('data_source')->label('Sumber Data (whitelist)')->options($sources)->required()->live(),
             TextInput::make('name')->label('Nama Report')->required()->maxLength(100),
@@ -64,8 +75,11 @@ class CustomReportPage extends Page implements HasForms
 
     protected function fieldsFor(?string $source): array
     {
-        if (! $source || ! isset(CustomReportRunner::SOURCES[$source])) return [];
+        if (! $source || ! isset(CustomReportRunner::SOURCES[$source])) {
+            return [];
+        }
         $fields = CustomReportRunner::SOURCES[$source]['fields'];
+
         return array_combine($fields, array_map(fn ($f) => ucfirst(str_replace('_', ' ', $f)), $fields));
     }
 
@@ -87,7 +101,7 @@ class CustomReportPage extends Page implements HasForms
     public function runCustom(): void
     {
         $rec = CustomReport::findOrFail($this->runId);
-        $runner = new CustomReportRunner();
+        $runner = new CustomReportRunner;
         $this->result = $runner::run($rec)->toArray();
         $this->result['report_name'] = $rec->name;
     }

@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\TokoSupplierResource\Pages;
 use App\Filament\Concerns\HasRoleAccess;
+use App\Filament\Resources\TokoSupplierResource\Pages;
 use App\Models\TokoSupplier;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -14,14 +14,21 @@ use Filament\Tables\Table;
 class TokoSupplierResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'pos';
 
     protected static ?string $model = TokoSupplier::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-truck';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Master Supplier';
+
     protected static ?string $modelLabel = 'Supplier';
+
     protected static ?string $pluralModelLabel = 'Supplier';
+
     protected static ?int $navigationSort = 22;
 
     public static function form(Form $form): Form
@@ -59,9 +66,9 @@ class TokoSupplierResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListTokoSuppliers::route('/'),
+            'index' => Pages\ListTokoSuppliers::route('/'),
             'create' => Pages\CreateTokoSupplier::route('/create'),
-            'edit'   => Pages\EditTokoSupplier::route('/{record}/edit'),
+            'edit' => Pages\EditTokoSupplier::route('/{record}/edit'),
         ];
     }
 }

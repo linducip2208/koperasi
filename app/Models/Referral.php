@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Referral extends Model
 {
     protected $table = 'referral';
+
     protected $guarded = ['id'];
 
     protected $casts = [

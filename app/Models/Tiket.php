@@ -10,7 +10,7 @@ class Tiket extends Model
 
     protected $casts = [
         'tanggal_selesai' => 'datetime',
-        'sla_jam'         => 'integer',
+        'sla_jam' => 'integer',
     ];
 
     public function anggota()

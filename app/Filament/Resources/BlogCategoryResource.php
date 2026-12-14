@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\BlogCategoryResource\Pages;
 use App\Models\BlogCategory;
 use Filament\Forms;
@@ -10,18 +11,25 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
-use App\Filament\Concerns\HasRoleAccess;
 
 class BlogCategoryResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'laporan';
+
     protected static ?string $model = BlogCategory::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-tag';
+
     protected static ?string $navigationGroup = 'SYSTEM';
+
     protected static ?string $navigationLabel = 'Kategori Blog';
+
     protected static ?string $modelLabel = 'Kategori Blog';
+
     protected static ?string $pluralModelLabel = 'Kategori Blog';
+
     protected static ?int $navigationSort = 82;
 
     public static function form(Form $form): Form
@@ -82,9 +90,9 @@ class BlogCategoryResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListBlogCategories::route('/'),
+            'index' => Pages\ListBlogCategories::route('/'),
             'create' => Pages\CreateBlogCategory::route('/create'),
-            'edit'   => Pages\EditBlogCategory::route('/{record}/edit'),
+            'edit' => Pages\EditBlogCategory::route('/{record}/edit'),
         ];
     }
 }

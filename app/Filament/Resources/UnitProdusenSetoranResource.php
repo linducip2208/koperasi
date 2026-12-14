@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\UnitProdusenSetoranResource\Pages;
 use App\Filament\Concerns\HasRoleAccess;
+use App\Filament\Resources\UnitProdusenSetoranResource\Pages;
 use App\Models\Anggota;
 use App\Models\Kas;
 use App\Models\UnitProdusenKomoditi;
@@ -19,15 +19,21 @@ use Filament\Tables\Table;
 class UnitProdusenSetoranResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'produsen';
 
     protected static ?string $model = UnitProdusenSetoran::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-arrow-down-on-square';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Setoran Produsen';
+
     protected static ?string $modelLabel = 'Setoran Produsen';
+
     protected static ?string $pluralModelLabel = 'Setoran Produsen';
+
     protected static ?int $navigationSort = 32;
 
     public static function form(Form $form): Form
@@ -94,12 +100,14 @@ class UnitProdusenSetoranResource extends Resource
                 Tables\Columns\TextColumn::make('anggota.nama')->label('Produsen')->searchable()->limit(25),
                 Tables\Columns\TextColumn::make('komoditi.nama')->label('Komoditi')->badge()->color('success'),
                 Tables\Columns\TextColumn::make('jumlah')->numeric(decimalPlaces: 3)->sortable()
-                    ->suffix(fn ($record) => $record->komoditi ? ' ' . $record->komoditi->satuan : ''),
+                    ->suffix(fn ($record) => $record->komoditi ? ' '.$record->komoditi->satuan : ''),
                 Tables\Columns\TextColumn::make('harga_satuan')->money('IDR')->toggleable(),
                 Tables\Columns\TextColumn::make('total')->money('IDR')->weight('bold')->color('success')->sortable(),
                 Tables\Columns\TextColumn::make('terbayar')->money('IDR')->color('info')->toggleable(),
                 Tables\Columns\TextColumn::make('kualitas')->badge()->placeholder('—')
-                    ->color(fn ($state) => match ($state) { 'A' => 'success', 'B' => 'warning', 'C' => 'danger', default => 'gray' }),
+                    ->color(fn ($state) => match ($state) {
+                        'A' => 'success', 'B' => 'warning', 'C' => 'danger', default => 'gray'
+                    }),
                 Tables\Columns\IconColumn::make('lunas')->label('Lunas')
                     ->getStateUsing(fn ($record) => $record->terbayar >= $record->total)
                     ->boolean(),
@@ -117,9 +125,9 @@ class UnitProdusenSetoranResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListUnitProdusenSetorans::route('/'),
+            'index' => Pages\ListUnitProdusenSetorans::route('/'),
             'create' => Pages\CreateUnitProdusenSetoran::route('/create'),
-            'edit'   => Pages\EditUnitProdusenSetoran::route('/{record}/edit'),
+            'edit' => Pages\EditUnitProdusenSetoran::route('/{record}/edit'),
         ];
     }
 }

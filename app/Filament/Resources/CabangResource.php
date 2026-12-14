@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\CabangResource\Pages;
 use App\Models\Cabang;
 use Filament\Forms;
@@ -9,18 +10,25 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class CabangResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'setting';
+
     protected static ?string $model = Cabang::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-building-storefront';
+
     protected static ?string $navigationGroup = 'SYSTEM';
+
     protected static ?string $navigationLabel = 'Cabang';
+
     protected static ?string $modelLabel = 'Cabang';
+
     protected static ?string $pluralModelLabel = 'Cabang';
+
     protected static ?int $navigationSort = 92;
 
     public static function form(Form $form): Form
@@ -59,9 +67,9 @@ class CabangResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListCabangs::route('/'),
+            'index' => Pages\ListCabangs::route('/'),
             'create' => Pages\CreateCabang::route('/create'),
-            'edit'   => Pages\EditCabang::route('/{record}/edit'),
+            'edit' => Pages\EditCabang::route('/{record}/edit'),
         ];
     }
 }

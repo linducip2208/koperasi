@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Setting;
+use Carbon\Carbon;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -12,13 +14,14 @@ class SetLocale
     public function handle(Request $request, Closure $next): Response
     {
         try {
-            $locale = \App\Models\Setting::get('locale', config('app.locale', 'id'), 'general');
+            $locale = Setting::get('locale', config('app.locale', 'id'), 'general');
             if (in_array($locale, ['id', 'en'], true)) {
                 app()->setLocale($locale);
-                \Carbon\Carbon::setLocale($locale === 'id' ? 'id' : 'en');
+                Carbon::setLocale($locale === 'id' ? 'id' : 'en');
             }
         } catch (\Throwable) {
         }
+
         return $next($request);
     }
 }

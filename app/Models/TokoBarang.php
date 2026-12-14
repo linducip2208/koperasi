@@ -20,16 +20,16 @@ class TokoBarang extends Model
     ];
 
     protected $casts = [
-        'harga_beli'         => 'integer',
-        'harga_jual_umum'    => 'integer',
+        'harga_beli' => 'integer',
+        'harga_jual_umum' => 'integer',
         'harga_jual_anggota' => 'integer',
-        'harga_jual_grosir'  => 'integer',
-        'stok'               => 'integer',
-        'stok_minimum'       => 'integer',
-        'stok_maksimum'      => 'integer',
-        'is_jasa'            => 'boolean',
-        'aktif'              => 'boolean',
-        'meta'               => 'array',
+        'harga_jual_grosir' => 'integer',
+        'stok' => 'integer',
+        'stok_minimum' => 'integer',
+        'stok_maksimum' => 'integer',
+        'is_jasa' => 'boolean',
+        'aktif' => 'boolean',
+        'meta' => 'array',
     ];
 
     public function kategori()

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\KasResource\Pages;
 use App\Models\Coa;
 use App\Models\Kas;
@@ -10,20 +11,25 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class KasResource extends Resource
 {
     use HasRoleAccess;
 
     protected static ?string $permissionModule = 'kas';
+
     protected static ?string $model = Kas::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-currency-dollar';
+
     protected static ?string $navigationGroup = 'ACCOUNTING';
+
     protected static ?string $navigationLabel = 'Kas & Bank';
+
     protected static ?string $modelLabel = 'Kas';
+
     protected static ?string $pluralModelLabel = 'Kas & Bank';
+
     protected static ?int $navigationSort = 40;
 
     public static function form(Form $form): Form
@@ -34,7 +40,7 @@ class KasResource extends Resource
                     Forms\Components\TextInput::make('kode')->label('Kode')->required()->unique(ignoreRecord: true),
                     Forms\Components\TextInput::make('nama')->label('Nama')->required(),
                     Forms\Components\Select::make('tipe')->label('Tipe')->options([
-                        'kas'  => 'Kas (Tunai)',
+                        'kas' => 'Kas (Tunai)',
                         'bank' => 'Rekening Bank',
                     ])->required()->live(),
                     Forms\Components\Select::make('coa_id')->label('Akun COA')
@@ -87,9 +93,9 @@ class KasResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListKas::route('/'),
+            'index' => Pages\ListKas::route('/'),
             'create' => Pages\CreateKas::route('/create'),
-            'edit'   => Pages\EditKas::route('/{record}/edit'),
+            'edit' => Pages\EditKas::route('/{record}/edit'),
         ];
     }
 }

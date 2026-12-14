@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\UnitJasaLayananResource\Pages;
 use App\Filament\Concerns\HasRoleAccess;
+use App\Filament\Resources\UnitJasaLayananResource\Pages;
 use App\Models\UnitJasaLayanan;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -14,15 +14,21 @@ use Filament\Tables\Table;
 class UnitJasaLayananResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'jasa';
 
     protected static ?string $model = UnitJasaLayanan::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-wrench';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Master Layanan Jasa';
+
     protected static ?string $modelLabel = 'Layanan Jasa';
+
     protected static ?string $pluralModelLabel = 'Layanan Jasa';
+
     protected static ?int $navigationSort = 29;
 
     public static function form(Form $form): Form
@@ -85,9 +91,9 @@ class UnitJasaLayananResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListUnitJasaLayanans::route('/'),
+            'index' => Pages\ListUnitJasaLayanans::route('/'),
             'create' => Pages\CreateUnitJasaLayanan::route('/create'),
-            'edit'   => Pages\EditUnitJasaLayanan::route('/{record}/edit'),
+            'edit' => Pages\EditUnitJasaLayanan::route('/{record}/edit'),
         ];
     }
 }

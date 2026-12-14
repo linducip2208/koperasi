@@ -9,6 +9,7 @@ use Illuminate\Console\Command;
 class AutoDebetCommand extends Command
 {
     protected $signature = 'koperasi:auto-debet';
+
     protected $description = 'Auto-debet simpanan anggota untuk membayar angsuran yang jatuh tempo';
 
     public function handle(): int
@@ -25,7 +26,7 @@ class AutoDebetCommand extends Command
             try {
                 $pembayaran = PinjamanService::autoDebetAngsuran($pinjaman);
                 if ($pembayaran) {
-                    $this->info("Auto-debet {$pinjaman->nomor_akad}: Rp " . number_format($pembayaran->total_bayar, 0, ',', '.'));
+                    $this->info("Auto-debet {$pinjaman->nomor_akad}: Rp ".number_format($pembayaran->total_bayar, 0, ',', '.'));
                     $sukses++;
                 }
             } catch (\Throwable $e) {
@@ -34,6 +35,7 @@ class AutoDebetCommand extends Command
         }
 
         $this->info("Auto-debet selesai: {$sukses} berhasil.");
+
         return self::SUCCESS;
     }
 }

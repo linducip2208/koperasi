@@ -1,5 +1,46 @@
 # Progress Log
 
+## 2026-12-14 — Sesi Kepatuhan Syariah & Perbaikan Mesin Finansial
+
+- **Bunga simpanan**: hanya produk konvensional, selalu berjurnal (beban → simpanan/pajak), PPh final 4(2) dipotong, idempotent; jadwal harian diganti bulanan (menghindari double-post).
+- **Bagi hasil mudharabah**: `BagiHasilService` + command `koperasi:bagi-hasil` + halaman Filament; memakai `ProfitSharingCalculator` (sebelumnya tidak terpakai), jurnal 5.1.3 → 2.2.1.06, idempotent per periode.
+- **Ta'zir syariah** masuk Dana Sosial (3.6), dasar pokok terutang + cap satu angsuran; `coa_denda_id` produk dipakai untuk konvensional.
+- **Akad syariah**: parameter `ekspektasi_pendapatan_bulanan`/`ujrah_per_bulan`/`cicil_pokok` disimpan di `meta` dan dipakai saat regenerasi jadwal; mudharabah/musyarakah tidak lagi bermargin 0; kalkulator Rahn/Wakalah/Kafalah ditambahkan.
+- **Ijarah murni/kafalah**: tidak lagi menyisakan piutang menggantung (debit Aset Ijarah 1.2.8, saldo pokok 0).
+- **Kontrak/akad PDF** diperbaiki (nomor akad, akad_type, angsuran, nisbah, klausul ta'zir/dana sosial); `tanggal_akad` diisi saat approval final.
+- **Mode operasi ditegakkan** (form + validasi service) dan akad↔metode divalidasi.
+- **PPAP** (`koperasi:ppap`, jadwal bulanan), **hapus buku/hapus tagih**, **pelunasan dipercepat/ibra**.
+- **Zakat & Infaq** (tabel, model, service, Filament resource, COA 2.3.1/2.3.2), role **DPS**.
+- **DPS sign-off**: kolom `dps_status/dps_user_id/dps_at/dps_catatan`, aksi Review DPS, pencairan syariah diblokir sampai disetujui.
+- **Salam/Istishna**: kalkulator khusus (Salam bullet akhir tenor; Istishna DP + cicilan), migrasi metode produk lama.
+- **Rahn**: validasi jaminan + LTV saat pencairan, aksi eksekusi agunan dengan jurnal ke titipan anggota.
+- **Laporan Keuangan Syariah**: `LaporanSyariahService` + halaman Filament + PDF (dana syirkah temporer, laba rugi, ekuitas, arus kas, zakat); selisih neraca memperhitungkan SHU kumulatif.
+- **Istishna termin**: pola DP atau termin per milestone (`termin_persen`/`termin_bulan`), tanggal jatuh tempo mengikuti bulan termin.
+- **Dokumen akad signed**: tabel `pinjaman_akad_dokumen` + relasi manager + hash SHA-256 + route unduh privat.
+- **Repair jurnal**: `koperasi:repair-jurnal-detail` — 800 jurnal demo dilengkapi 1.600 detail (debit = kredit), laporan live kembali berisi.
+- **Kalkulator Zakat** (maal/fitrah), widget **Menunggu Review DPS**, checklist Syariah di Compliance Center.
+- **Salam serah terima**: COA Piutang Salam 1.1.3.07, aksi Serah Terima Salam (piutang → persediaan) + test.
+- **Murabahah**: aksi Beli Aset (Persediaan → Kas), pencairan mencatat piutang harga jual + **Margin Ditangguhkan 2.1.4**, realisasi margin per angsuran + test.
+- **Konsolidasi Cabang**: report 33 (anggota, simpanan, outstanding, pendapatan, beban, SHU per cabang) + chart.
+- **CALK Syariah**: dasar/kebijakan, rincian dana syirkah per produk, pembiayaan per akad.
+- **PSAK 106 Investasi Terikat**: tabel penyertaan & bagi hasil, service + Filament + report; COA 2.4.1/2.4.2 + 5.1.12.
+- **Tanda tangan akad**: HMAC-SHA256 lokal + status valid/tidak valid di relation manager.
+- **PSAK 109**: report `zakat-dana` (saldo awal, penerimaan, penyaluran, saldo akhir zakat/infaq).
+- **Istishna progres produksi**: tabel `istishna_progres`, aksi Catat Progres; termin otomatis menjadi `jatuh_tempo`.
+- **Signature provider**: lokal HMAC atau HTTP PSrE via Pengaturan; `signature_provider`/`signature_ref` disimpan.
+- **Portal Syariah**: menu portal + API `/api/v1/syariah/*`.
+- **Rate snapshot**: jadwal memakai rate pinjaman saat akad (bukan rate produk yang berubah).
+- Test baru: total **163 test / 656 assertion** hijau.
+- Simpanan Wajib dipetakan ke ekuitas 3.2 (seeder + migration data fix); COA Aset Ijarah & dana sosial ditambahkan.
+- Label bunga produk diperbaiki menjadi **% per tahun** (kalkulator memang tahunan); seeder konvensional 18/24/21,6%.
+- Test baru `SyariahComplianceTest` (15 test) + unit kalkulator Salam/Istishna: total **152 test / 597 assertion** hijau.
+## 2026-10-31 — Sesi Valuasi 100/100: fix SeedDemoData + Pint bersih
+
+- Fix parse error `SeedDemoData.php:580-584` (duplikat `}` + flush ganda jurnal) → `php -l` OK
+- `php vendor/bin/pint` auto-fix seluruh codebase → `pint --test` PASSED
+- Verifikasi: Test 135 OK (535 assertion), `reports:health` 33/33 OK, grep TODO/Coming Soon/CDN/href="#" = NOL
+- Valuasi per modul Rp 662 jt replacement-cost (26 modul, ~336 fitur)
+
 ## 2026-10-07 — Sesi Smoke-hijau: view demo + feed order + SEO regression
 
 - `demo/index.blade.php` dibuat (direktori kosong → /demo 500); tanpa password di tabel akun

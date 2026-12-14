@@ -18,11 +18,11 @@ class Tagihan extends Model
     ];
 
     protected $casts = [
-        'periode'       => 'date',
-        'jatuh_tempo'   => 'date',
+        'periode' => 'date',
+        'jatuh_tempo' => 'date',
         'tanggal_bayar' => 'date',
-        'nominal'       => 'integer',
-        'terbayar'      => 'integer',
+        'nominal' => 'integer',
+        'terbayar' => 'integer',
     ];
 
     public function master()

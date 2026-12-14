@@ -14,7 +14,9 @@ class RatVotingSeeder extends Seeder
             ->orderByDesc('tahun_buku')->first()
             ?? Rat::orderByDesc('tahun_buku')->first();
 
-        if (! $rat) return;
+        if (! $rat) {
+            return;
+        }
 
         $contoh = [
             [
@@ -23,7 +25,7 @@ class RatVotingSeeder extends Seeder
                 'opsi' => ['Setuju', 'Tidak Setuju', 'Abstain'],
             ],
             [
-                'judul' => "Pemilihan Ketua Koperasi Periode Berikutnya",
+                'judul' => 'Pemilihan Ketua Koperasi Periode Berikutnya',
                 'deskripsi' => 'Satu anggota satu suara. Hasil tertinggi ditetapkan sebagai ketua terpilih.',
                 'opsi' => ['Calon 1', 'Calon 2', 'Kotak Kosong'],
             ],

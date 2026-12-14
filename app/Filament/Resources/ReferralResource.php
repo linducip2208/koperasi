@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\ReferralResource\Pages;
 use App\Filament\Concerns\HasRoleAccess;
+use App\Filament\Resources\ReferralResource\Pages;
 use App\Models\Referral;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -14,14 +14,21 @@ use Filament\Tables\Table;
 class ReferralResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'anggota';
 
     protected static ?string $model = Referral::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-user-plus';
+
     protected static ?string $navigationGroup = 'OPERASIONAL';
+
     protected static ?string $navigationLabel = 'Referral';
+
     protected static ?string $modelLabel = 'Referral';
+
     protected static ?string $pluralModelLabel = 'Referral';
+
     protected static ?int $navigationSort = 3;
 
     public static function form(Form $form): Form
@@ -77,7 +84,7 @@ class ReferralResource extends Resource
                     }),
                 Tables\Columns\TextColumn::make('komisi')
                     ->label('Komisi')
-                    ->formatStateUsing(fn ($state) => 'Rp ' . number_format($state, 0, ',', '.')),
+                    ->formatStateUsing(fn ($state) => 'Rp '.number_format($state, 0, ',', '.')),
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Tanggal')
                     ->dateTime('d M Y')
@@ -106,9 +113,9 @@ class ReferralResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListReferrals::route('/'),
+            'index' => Pages\ListReferrals::route('/'),
             'create' => Pages\CreateReferral::route('/create'),
-            'edit'   => Pages\EditReferral::route('/{record}/edit'),
+            'edit' => Pages\EditReferral::route('/{record}/edit'),
         ];
     }
 }

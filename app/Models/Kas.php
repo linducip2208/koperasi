@@ -20,10 +20,10 @@ class Kas extends Model
     ];
 
     protected $casts = [
-        'saldo_awal'    => 'integer',
-        'saldo'         => 'integer',
+        'saldo_awal' => 'integer',
+        'saldo' => 'integer',
         'limit_minimum' => 'integer',
-        'aktif'         => 'boolean',
+        'aktif' => 'boolean',
     ];
 
     public function coa()

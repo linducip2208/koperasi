@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\AsuransiProdukResource\Pages;
 use App\Models\AsuransiProduk;
 use Filament\Forms;
@@ -9,19 +10,25 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class AsuransiProdukResource extends Resource
 {
     use HasRoleAccess;
 
     protected static ?string $permissionModule = 'asuransi';
+
     protected static ?string $model = AsuransiProduk::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-shield-check';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Produk Asuransi';
+
     protected static ?string $modelLabel = 'Produk Asuransi';
+
     protected static ?string $pluralModelLabel = 'Produk Asuransi';
+
     protected static ?int $navigationSort = 61;
 
     public static function form(Form $form): Form
@@ -31,13 +38,13 @@ class AsuransiProdukResource extends Resource
                 Forms\Components\TextInput::make('nama')->required()->maxLength(255)->placeholder('mis. Asuransi Jiwa Anggota'),
                 Forms\Components\TextInput::make('penanggung')->placeholder('Nama perusahaan asuransi'),
                 Forms\Components\Select::make('jenis')->required()->options([
-                    'jiwa'        => 'Asuransi Jiwa',
-                    'kredit'      => 'Asuransi Kredit',
-                    'kesehatan'   => 'Asuransi Kesehatan',
-                    'kebakaran'   => 'Asuransi Kebakaran',
-                    'kendaraan'   => 'Asuransi Kendaraan',
-                    'tabungan'    => 'Asuransi Tabungan',
-                    'mikro'       => 'Asuransi Mikro',
+                    'jiwa' => 'Asuransi Jiwa',
+                    'kredit' => 'Asuransi Kredit',
+                    'kesehatan' => 'Asuransi Kesehatan',
+                    'kebakaran' => 'Asuransi Kebakaran',
+                    'kendaraan' => 'Asuransi Kendaraan',
+                    'tabungan' => 'Asuransi Tabungan',
+                    'mikro' => 'Asuransi Mikro',
                 ]),
                 Forms\Components\TextInput::make('rate_premi')->label('Rate Premi (% dari pertanggungan)')
                     ->numeric()->step(0.0001)->suffix('%')->default(0.5)
@@ -66,9 +73,9 @@ class AsuransiProdukResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListAsuransiProduks::route('/'),
+            'index' => Pages\ListAsuransiProduks::route('/'),
             'create' => Pages\CreateAsuransiProduk::route('/create'),
-            'edit'   => Pages\EditAsuransiProduk::route('/{record}/edit'),
+            'edit' => Pages\EditAsuransiProduk::route('/{record}/edit'),
         ];
     }
 }

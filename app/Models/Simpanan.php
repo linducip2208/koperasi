@@ -11,7 +11,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Simpanan extends Model
 {
-    use BelongsToTenant, SoftDeletes, LogsActivity;
+    use BelongsToTenant, LogsActivity, SoftDeletes;
 
     public function getActivitylogOptions(): LogOptions
     {
@@ -32,13 +32,13 @@ class Simpanan extends Model
     ];
 
     protected $casts = [
-        'saldo'               => 'integer',
-        'saldo_blokir'        => 'integer',
-        'setoran_pokok'       => 'integer',
-        'tanggal_buka'        => 'date',
+        'saldo' => 'integer',
+        'saldo_blokir' => 'integer',
+        'setoran_pokok' => 'integer',
+        'tanggal_buka' => 'date',
         'tanggal_jatuh_tempo' => 'date',
-        'tanggal_tutup'       => 'date',
-        'meta'                => 'array',
+        'tanggal_tutup' => 'date',
+        'meta' => 'array',
     ];
 
     public function anggota()

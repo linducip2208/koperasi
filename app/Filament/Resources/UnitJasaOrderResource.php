@@ -2,15 +2,14 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\UnitJasaOrderResource\Pages;
 use App\Filament\Concerns\HasRoleAccess;
+use App\Filament\Resources\UnitJasaOrderResource\Pages;
 use App\Models\Anggota;
 use App\Models\Kas;
 use App\Models\UnitJasaLayanan;
 use App\Models\UnitJasaOrder;
 use Filament\Forms;
 use Filament\Forms\Form;
-use Filament\Forms\Get;
 use Filament\Forms\Set;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -19,15 +18,21 @@ use Filament\Tables\Table;
 class UnitJasaOrderResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'jasa';
 
     protected static ?string $model = UnitJasaOrder::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-wrench-screwdriver';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Order Jasa';
+
     protected static ?string $modelLabel = 'Order Jasa';
+
     protected static ?string $pluralModelLabel = 'Order Jasa';
+
     protected static ?int $navigationSort = 30;
 
     public static function form(Form $form): Form
@@ -39,10 +44,10 @@ class UnitJasaOrderResource extends Resource
                         ->placeholder('Otomatis kalau kosong')->maxLength(30)->unique(ignoreRecord: true),
                     Forms\Components\DatePicker::make('tanggal')->required()->default(now()),
                     Forms\Components\Select::make('status')->options([
-                        'booking'   => 'Booking',
-                        'proses'    => 'Sedang Diproses',
-                        'selesai'   => 'Selesai',
-                        'batal'     => 'Batal',
+                        'booking' => 'Booking',
+                        'proses' => 'Sedang Diproses',
+                        'selesai' => 'Selesai',
+                        'batal' => 'Batal',
                     ])->default('booking')->required(),
                     Forms\Components\Select::make('layanan_id')->label('Layanan')
                         ->options(UnitJasaLayanan::where('aktif', true)->pluck('nama', 'id'))
@@ -109,9 +114,9 @@ class UnitJasaOrderResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListUnitJasaOrders::route('/'),
+            'index' => Pages\ListUnitJasaOrders::route('/'),
             'create' => Pages\CreateUnitJasaOrder::route('/create'),
-            'edit'   => Pages\EditUnitJasaOrder::route('/{record}/edit'),
+            'edit' => Pages\EditUnitJasaOrder::route('/{record}/edit'),
         ];
     }
 }

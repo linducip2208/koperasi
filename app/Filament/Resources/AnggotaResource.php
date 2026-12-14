@@ -3,26 +3,41 @@
 namespace App\Filament\Resources;
 
 use App\Domain\Numbering\NumberingService;
-use App\Filament\Resources\AnggotaResource\Pages;
 use App\Filament\Concerns\HasRoleAccess;
+use App\Filament\Resources\AnggotaResource\Pages;
+use App\Filament\Resources\AnggotaResource\RelationManagers\AhliWarisRelationManager;
+use App\Filament\Resources\AnggotaResource\RelationManagers\PinjamanRelationManager;
+use App\Filament\Resources\AnggotaResource\RelationManagers\SimpananRelationManager;
 use App\Models\Anggota;
+use App\Models\Tenant;
+use App\Models\User;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AnggotaResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'anggota';
 
     protected static ?string $model = Anggota::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-user-group';
+
     protected static ?string $navigationGroup = 'OPERASIONAL';
+
     protected static ?string $navigationLabel = 'Anggota';
+
     protected static ?string $modelLabel = 'Anggota';
+
     protected static ?string $pluralModelLabel = 'Anggota';
+
     protected static ?int $navigationSort = 1;
 
     public static function form(Form $form): Form
@@ -139,7 +154,7 @@ class AnggotaResource extends Resource
                 Tables\Columns\TextColumn::make('status')->badge()->color(fn (string $state) => match ($state) {
                     'aktif' => 'success', 'calon' => 'info',
                     'tidak_aktif' => 'warning',
-                    default       => 'danger',
+                    default => 'danger',
                 }),
                 Tables\Columns\TextColumn::make('tanggal_masuk')->label('Masuk')->date('d M Y')->sortable(),
             ])
@@ -167,47 +182,52 @@ class AnggotaResource extends Resource
                             ->helperText('Format: nama,nik,email,telp,alamat,jenis_kelamin (semua optional kecuali nama). Header di baris pertama. Maks 1 MB.'),
                     ])
                     ->action(function (array $data) {
-                        $path = storage_path('app/public/' . $data['file']);
-                        if (!file_exists($path)) {
-                            \Filament\Notifications\Notification::make()->title('File tidak ditemukan')->danger()->send();
+                        $path = storage_path('app/public/'.$data['file']);
+                        if (! file_exists($path)) {
+                            Notification::make()->title('File tidak ditemukan')->danger()->send();
+
                             return;
                         }
                         $rows = array_map('str_getcsv', file($path));
                         $header = array_map('trim', array_shift($rows));
                         $created = 0;
                         $skipped = 0;
-                        $tenantId = (int) (\App\Models\Tenant::query()->value('id') ?? 1);
-                        $nextNomorBase = \App\Models\Anggota::max('id') + 1;
+                        $tenantId = (int) (Tenant::query()->value('id') ?? 1);
+                        $nextNomorBase = Anggota::max('id') + 1;
                         foreach ($rows as $idx => $row) {
                             $r = array_combine($header, array_pad($row, count($header), null));
-                            if (empty($r['nama'])) { $skipped++; continue; }
-                            $anggota = \App\Models\Anggota::create([
-                                'tenant_id'     => $tenantId,
-                                'nomor_anggota' => 'AGT-' . str_pad((string) ($nextNomorBase + $idx), 6, '0', STR_PAD_LEFT),
-                                'nama'          => $r['nama'],
-                                'nik'           => $r['nik'] ?? null,
-                                'email'         => $r['email'] ?? null,
-                                'telp'          => $r['telp'] ?? null,
-                                'alamat'        => $r['alamat'] ?? null,
+                            if (empty($r['nama'])) {
+                                $skipped++;
+
+                                continue;
+                            }
+                            $anggota = Anggota::create([
+                                'tenant_id' => $tenantId,
+                                'nomor_anggota' => 'AGT-'.str_pad((string) ($nextNomorBase + $idx), 6, '0', STR_PAD_LEFT),
+                                'nama' => $r['nama'],
+                                'nik' => $r['nik'] ?? null,
+                                'email' => $r['email'] ?? null,
+                                'telp' => $r['telp'] ?? null,
+                                'alamat' => $r['alamat'] ?? null,
                                 'jenis_kelamin' => $r['jenis_kelamin'] ?? 'L',
-                                'status'        => 'aktif',
+                                'status' => 'aktif',
                                 'tanggal_masuk' => now()->toDateString(),
                             ]);
-                            if (!empty($r['email'])) {
-                                $existingUser = \App\Models\User::where('email', $r['email'])->first();
+                            if (! empty($r['email'])) {
+                                $existingUser = User::where('email', $r['email'])->first();
                                 if ($existingUser) {
                                     $anggota->updateQuietly(['user_id' => $existingUser->id]);
-                                    if (!$existingUser->hasRole('anggota')) {
+                                    if (! $existingUser->hasRole('anggota')) {
                                         $existingUser->assignRole('anggota');
                                     }
                                 } else {
-                                    $tempPassword = \Illuminate\Support\Str::random(8);
-                                    $user = \App\Models\User::create([
+                                    $tempPassword = Str::random(8);
+                                    $user = User::create([
                                         'tenant_id' => $tenantId,
-                                        'name'      => $r['nama'],
-                                        'email'     => $r['email'],
-                                        'password'  => \Illuminate\Support\Facades\Hash::make($tempPassword),
-                                        'aktif'     => true,
+                                        'name' => $r['nama'],
+                                        'email' => $r['email'],
+                                        'password' => Hash::make($tempPassword),
+                                        'aktif' => true,
                                     ]);
                                     $user->assignRole('anggota');
                                     $anggota->updateQuietly(['user_id' => $user->id]);
@@ -215,7 +235,7 @@ class AnggotaResource extends Resource
                             }
                             $created++;
                         }
-                        \Filament\Notifications\Notification::make()
+                        Notification::make()
                             ->title("Import selesai: {$created} dibuat, {$skipped} dilewati")
                             ->success()->send();
                     }),
@@ -225,7 +245,7 @@ class AnggotaResource extends Resource
                     ->label('Reset PW')
                     ->icon('heroicon-o-key')
                     ->color('warning')
-                    ->visible(fn (\App\Models\Anggota $record) => $record->user_id !== null)
+                    ->visible(fn (Anggota $record) => $record->user_id !== null)
                     ->form([
                         Forms\Components\TextInput::make('new_password')
                             ->label('Password Baru')
@@ -233,9 +253,9 @@ class AnggotaResource extends Resource
                             ->required()
                             ->minLength(12),
                     ])
-                    ->action(function (\App\Models\Anggota $record, array $data) {
-                        $record->user()->update(['password' => \Illuminate\Support\Facades\Hash::make($data['new_password'])]);
-                        \Filament\Notifications\Notification::make()
+                    ->action(function (Anggota $record, array $data) {
+                        $record->user()->update(['password' => Hash::make($data['new_password'])]);
+                        Notification::make()
                             ->title('Password anggota berhasil direset.')
                             ->success()->send();
                     }),
@@ -243,12 +263,12 @@ class AnggotaResource extends Resource
                     ->label('Kartu QR')
                     ->icon('heroicon-o-qr-code')
                     ->color('info')
-                    ->url(fn (\App\Models\Anggota $record) => route('anggota.kartu', $record->id))
+                    ->url(fn (Anggota $record) => route('anggota.kartu', $record->id))
                     ->openUrlInNewTab(),
                 Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make()
-                    ->visible(fn (\App\Models\Anggota $record) => ! $record->simpanan()->exists() && ! $record->pinjaman()->exists())
+                    ->visible(fn (Anggota $record) => ! $record->simpanan()->exists() && ! $record->pinjaman()->exists())
                     ->modalHeading('Arsipkan anggota?')
                     ->modalDescription('Anggota dengan riwayat transaksi finansial TIDAK bisa dihapus — gunakan status Keluar/Dikeluarkan.'),
             ])
@@ -263,19 +283,19 @@ class AnggotaResource extends Resource
     public static function getRelations(): array
     {
         return [
-            \App\Filament\Resources\AnggotaResource\RelationManagers\AhliWarisRelationManager::class,
-            \App\Filament\Resources\AnggotaResource\RelationManagers\SimpananRelationManager::class,
-            \App\Filament\Resources\AnggotaResource\RelationManagers\PinjamanRelationManager::class,
+            AhliWarisRelationManager::class,
+            SimpananRelationManager::class,
+            PinjamanRelationManager::class,
         ];
     }
 
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListAnggotas::route('/'),
+            'index' => Pages\ListAnggotas::route('/'),
             'create' => Pages\CreateAnggota::route('/create'),
-            'edit'   => Pages\EditAnggota::route('/{record}/edit'),
-            'view'   => Pages\ViewAnggota::route('/{record}'),
+            'edit' => Pages\EditAnggota::route('/{record}/edit'),
+            'view' => Pages\ViewAnggota::route('/{record}'),
         ];
     }
 }

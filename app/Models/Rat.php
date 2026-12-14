@@ -30,9 +30,9 @@ class Rat extends Model
     ];
 
     protected $casts = [
-        'tanggal'         => 'date',
-        'agenda'          => 'array',
-        'keputusan'       => 'array',
+        'tanggal' => 'date',
+        'agenda' => 'array',
+        'keputusan' => 'array',
         'quorum_tercapai' => 'boolean',
     ];
 
@@ -70,7 +70,10 @@ class Rat extends Model
 
     public function quorumAktualPersen(): float
     {
-        if ($this->jumlah_anggota_terdaftar <= 0) return 0;
+        if ($this->jumlah_anggota_terdaftar <= 0) {
+            return 0;
+        }
+
         return round($this->jumlah_hadir * 100 / $this->jumlah_anggota_terdaftar, 1);
     }
 }

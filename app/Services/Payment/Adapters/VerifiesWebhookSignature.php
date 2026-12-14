@@ -23,22 +23,29 @@ trait VerifiesWebhookSignature
     protected function webhookSecret(PaymentProvider $provider): ?string
     {
         $extra = (array) ($provider->extra_headers ?? []);
-        if (! empty($extra['webhook_secret'])) return (string) $extra['webhook_secret'];
+        if (! empty($extra['webhook_secret'])) {
+            return (string) $extra['webhook_secret'];
+        }
+
         return $provider->api_key ?: null;
     }
 
     protected function signatureValid(PaymentProvider $provider, string $orderId, string $status, int $amount, ?string $given, array $callback): bool
     {
-        if ($given === null || $given === '') return false;
+        if ($given === null || $given === '') {
+            return false;
+        }
 
         $secret = $this->webhookSecret($provider);
         if (! $secret) {
             // Tanpa secret, hanya sandbox yang boleh lewat (itupun dicatat).
             if ($provider->is_sandbox) {
                 Log::warning("Webhook tanpa secret diterima (sandbox): provider={$provider->id}");
+
                 return true;
             }
             Log::warning("Webhook ditolak: provider {$provider->id} belum set webhook_secret dan bukan sandbox");
+
             return false;
         }
 
@@ -53,7 +60,9 @@ trait VerifiesWebhookSignature
         }
 
         foreach ($candidates as $expected) {
-            if (hash_equals($expected, strtolower($given))) return true;
+            if (hash_equals($expected, strtolower($given))) {
+                return true;
+            }
         }
 
         return false;

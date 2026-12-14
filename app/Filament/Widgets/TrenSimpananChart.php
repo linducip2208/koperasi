@@ -2,8 +2,8 @@
 
 namespace App\Filament\Widgets;
 
+use App\Models\Pinjaman;
 use App\Models\SimpananTransaksi;
-use App\Filament\Widgets\DashboardWidgetFilter;
 use Filament\Widgets\ChartWidget;
 
 class TrenSimpananChart extends ChartWidget
@@ -11,8 +11,11 @@ class TrenSimpananChart extends ChartWidget
     use DashboardWidgetFilter;
 
     protected static ?string $heading = '📈 Tren Simpanan vs Pinjaman (12 bulan)';
+
     protected static ?int $sort = 2;
+
     protected int|string|array $columnSpan = 'full';
+
     protected static ?string $maxHeight = '300px';
 
     protected function getData(): array
@@ -31,7 +34,7 @@ class TrenSimpananChart extends ChartWidget
                 ->sum('jumlah');
             $simpananData->push($setor);
 
-            $cair = (int) \App\Models\Pinjaman::whereYear('tanggal_pencairan', $date->year)
+            $cair = (int) Pinjaman::whereYear('tanggal_pencairan', $date->year)
                 ->whereMonth('tanggal_pencairan', $date->month)
                 ->sum('plafon');
             $pinjamanData->push($cair);

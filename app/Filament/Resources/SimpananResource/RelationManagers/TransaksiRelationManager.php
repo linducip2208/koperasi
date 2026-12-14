@@ -11,6 +11,7 @@ use Filament\Tables\Table;
 class TransaksiRelationManager extends RelationManager
 {
     protected static string $relationship = 'transaksi';
+
     protected static ?string $title = 'Mutasi Transaksi';
 
     public function form(Form $form): Form
@@ -25,7 +26,7 @@ class TransaksiRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('tanggal')->date('d M Y H:i'),
                 Tables\Columns\TextColumn::make('nomor')->copyable(),
                 Tables\Columns\TextColumn::make('jenis')->badge()->color(fn ($state) => match ($state) {
-                    'setor', 'bunga', 'bagi_hasil' => 'success',
+                    'setor', 'bunga', 'bagi_hasil', 'bonus_wadiah' => 'success',
                     'tarik', 'pajak', 'denda', 'admin' => 'warning',
                     'blokir', 'tutup' => 'danger',
                     default => 'gray',

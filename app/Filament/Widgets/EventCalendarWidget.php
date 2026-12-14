@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Anggota;
+use App\Models\PinjamanJadwal;
 use App\Models\Rat;
 use Carbon\Carbon;
 use Filament\Widgets\Widget;
@@ -10,7 +11,9 @@ use Filament\Widgets\Widget;
 class EventCalendarWidget extends Widget
 {
     protected static string $view = 'filament.widgets.event-calendar';
+
     protected static ?int $sort = 12;
+
     protected int|string|array $columnSpan = 'full';
 
     public function getEvents(): array
@@ -29,9 +32,9 @@ class EventCalendarWidget extends Widget
             $tgl = Carbon::parse($a->tanggal_lahir);
             $events[] = [
                 'tanggal' => $tgl->format('d M'),
-                'judul'   => "🎂 {$a->nama}",
-                'kategori'=> 'birthday',
-                'hari'    => $tgl->day,
+                'judul' => "🎂 {$a->nama}",
+                'kategori' => 'birthday',
+                'hari' => $tgl->day,
             ];
         }
 
@@ -41,14 +44,14 @@ class EventCalendarWidget extends Widget
             $diff = Carbon::parse($r->tanggal)->diffInDays(now(), false);
             $events[] = [
                 'tanggal' => Carbon::parse($r->tanggal)->format('d M Y'),
-                'judul'   => "📋 RAT: {$r->nama}",
-                'kategori'=> 'rat',
-                'hari'    => (int) $diff,
+                'judul' => "📋 RAT: {$r->nama}",
+                'kategori' => 'rat',
+                'hari' => (int) $diff,
             ];
         }
 
         // Jatuh tempo pinjaman (hari ini)
-        $jatuhTempo = \App\Models\PinjamanJadwal::where('tanggal_jatuh_tempo', now()->toDateString())
+        $jatuhTempo = PinjamanJadwal::where('tanggal_jatuh_tempo', now()->toDateString())
             ->where('status_bayar', 'belum')
             ->with('pinjaman.anggota')
             ->limit(5)
@@ -57,9 +60,9 @@ class EventCalendarWidget extends Widget
         foreach ($jatuhTempo as $jt) {
             $events[] = [
                 'tanggal' => 'Hari ini',
-                'judul'   => "💳 {$jt->pinjaman->anggota->nama} — Rp " . number_format($jt->total, 0, ',', '.'),
-                'kategori'=> 'jatuh_tempo',
-                'hari'    => 0,
+                'judul' => "💳 {$jt->pinjaman->anggota->nama} — Rp ".number_format($jt->total, 0, ',', '.'),
+                'kategori' => 'jatuh_tempo',
+                'hari' => 0,
             ];
         }
 

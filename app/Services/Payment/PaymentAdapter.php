@@ -13,7 +13,6 @@ interface PaymentAdapter
      *   amount:int, order_id:string, customer_name:string, customer_phone:string,
      *   description:string, callback_url:string, redirect_url:string
      * } $payload
-     *
      * @return array{payment_url:string, payment_id:string, raw:array}
      */
     public function createSession(PaymentProvider $provider, array $payload): array;

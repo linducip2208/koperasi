@@ -4,6 +4,8 @@ namespace App\Filament\Pages;
 
 use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Concerns\HasTranslatedNav;
+use App\Filament\Resources\AnggotaResource;
+use App\Filament\Resources\PinjamanResource;
 use App\Models\Anggota;
 use App\Models\Coa;
 use App\Models\Jurnal;
@@ -24,11 +26,17 @@ class UniversalSearchPage extends Page implements HasForms
     use InteractsWithForms;
 
     protected static ?string $permissionModule = 'anggota';
+
     protected static ?string $navKey = 'Pencarian Universal';
+
     protected static ?string $navigationIcon = 'heroicon-o-magnifying-glass';
+
     protected static ?string $navigationGroup = 'DASHBOARD';
+
     protected static ?string $navigationLabel = 'Cari Universal';
+
     protected static ?string $title = 'Pencarian Universal';
+
     protected static ?int $navigationSort = 1;
 
     protected static string $view = 'filament.pages.universal-search';
@@ -45,7 +53,9 @@ class UniversalSearchPage extends Page implements HasForms
     public function getViewData(): array
     {
         $q = trim($this->data['q'] ?? request()->query('q', ''));
-        if (strlen($q) < 3) return ['q' => $q, 'groups' => []];
+        if (strlen($q) < 3) {
+            return ['q' => $q, 'groups' => []];
+        }
 
         $like = '%'.str_replace(['%', '_'], '', $q).'%';
         $u = auth()->user();
@@ -53,7 +63,7 @@ class UniversalSearchPage extends Page implements HasForms
 
         if ($u->can('anggota.view')) {
             $groups['Anggota'] = Anggota::where(fn ($w) => $w->where('nama', 'like', $like)->orWhere('nomor_anggota', 'like', $like))
-                ->limit(10)->get()->map(fn ($a) => ['label' => "{$a->nomor_anggota} — {$a->nama}", 'url' => \App\Filament\Resources\AnggotaResource::getUrl('edit', ['record' => $a])])->all();
+                ->limit(10)->get()->map(fn ($a) => ['label' => "{$a->nomor_anggota} — {$a->nama}", 'url' => AnggotaResource::getUrl('edit', ['record' => $a])])->all();
         }
         if ($u->can('simpanan.view')) {
             $groups['Simpanan'] = Simpanan::where('nomor_rekening', 'like', $like)->limit(10)->get()
@@ -61,7 +71,7 @@ class UniversalSearchPage extends Page implements HasForms
         }
         if ($u->can('pinjaman.view')) {
             $groups['Pinjaman'] = Pinjaman::where(fn ($w) => $w->where('nomor_akad', 'like', $like))->limit(10)->get()
-                ->map(fn ($p) => ['label' => "{$p->nomor_akad} — ".($p->anggota->nama ?? ''), 'url' => \App\Filament\Resources\PinjamanResource::getUrl('view', ['record' => $p])])->all();
+                ->map(fn ($p) => ['label' => "{$p->nomor_akad} — ".($p->anggota->nama ?? ''), 'url' => PinjamanResource::getUrl('view', ['record' => $p])])->all();
         }
         if ($u->can('jurnal.view')) {
             $groups['Jurnal'] = Jurnal::where(fn ($w) => $w->where('nomor', 'like', $like)->orWhere('keterangan', 'like', $like))->limit(10)->get()

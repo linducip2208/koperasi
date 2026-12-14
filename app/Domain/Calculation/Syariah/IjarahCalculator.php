@@ -14,7 +14,7 @@ class IjarahCalculator implements InterestCalculator
     public function generate(int $pokok, float $rate, int $tenor, array $opts = []): array
     {
         $ujrah = (int) ($opts['ujrah_per_bulan'] ?? round($pokok * ($rate / 100) / 12));
-        $isMb  = (bool) ($opts['mb'] ?? false); // muntahiya bittamlik
+        $isMb = (bool) ($opts['mb'] ?? false); // muntahiya bittamlik
 
         $pokokPerBulan = $isMb ? (int) round($pokok / $tenor) : 0;
 
@@ -29,20 +29,20 @@ class IjarahCalculator implements InterestCalculator
 
             $schedule[] = [
                 'angsuran_ke' => $i,
-                'pokok'       => $thisPokok,
-                'margin'      => $ujrah,
-                'total'       => $thisPokok + $ujrah,
+                'pokok' => $thisPokok,
+                'margin' => $ujrah,
+                'total' => $thisPokok + $ujrah,
                 'saldo_pokok' => max(0, $sisa),
             ];
-            $totalPokok  += $thisPokok;
+            $totalPokok += $thisPokok;
             $totalMargin += $ujrah;
         }
 
         return [
-            'total_pokok'  => $totalPokok,
+            'total_pokok' => $totalPokok,
             'total_margin' => $totalMargin,
-            'total_bayar'  => $totalPokok + $totalMargin,
-            'schedule'     => $schedule,
+            'total_bayar' => $totalPokok + $totalMargin,
+            'schedule' => $schedule,
         ];
     }
 

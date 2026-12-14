@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\SurveyResource\Pages;
 use App\Filament\Resources\SurveyResource\RelationManagers;
 use App\Models\Survey;
@@ -10,18 +11,25 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class SurveyResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'laporan';
+
     protected static ?string $model = Survey::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-chat-bubble-bottom-center-text';
+
     protected static ?string $navigationGroup = 'SYSTEM';
+
     protected static ?string $navigationLabel = 'Survey';
+
     protected static ?string $modelLabel = 'Survey';
+
     protected static ?string $pluralModelLabel = 'Survey';
+
     protected static ?int $navigationSort = 83;
 
     public static function form(Form $form): Form
@@ -69,9 +77,9 @@ class SurveyResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListSurveys::route('/'),
+            'index' => Pages\ListSurveys::route('/'),
             'create' => Pages\CreateSurvey::route('/create'),
-            'edit'   => Pages\EditSurvey::route('/{record}/edit'),
+            'edit' => Pages\EditSurvey::route('/{record}/edit'),
         ];
     }
 }

@@ -20,11 +20,17 @@ class Pengaturan extends Page implements HasForms
     use InteractsWithForms;
 
     protected static ?string $permissionModule = 'setting';
+
     protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
+
     protected static ?string $navigationGroup = 'SYSTEM';
+
     protected static ?string $navigationLabel = 'Pengaturan Sistem';
+
     protected static ?string $title = 'Pengaturan Sistem';
+
     protected static ?int $navigationSort = 99;
+
     protected static string $view = 'filament.pages.pengaturan';
 
     public ?array $data = [];
@@ -32,24 +38,27 @@ class Pengaturan extends Page implements HasForms
     public function mount(): void
     {
         $this->form->fill([
-            'wa_provider'  => Setting::get('wa_provider', 'fonnte', 'notifikasi'),
-            'wa_api_key'   => Setting::get('wa_api_key', '', 'notifikasi'),
-            'wa_api_url'   => Setting::get('wa_api_url', '', 'notifikasi'),
-            'reminder_h'   => Setting::get('reminder_h', '3', 'notifikasi'),
-            'shu_jasa_modal'   => Setting::get('shu_jasa_modal', '25', 'shu'),
+            'wa_provider' => Setting::get('wa_provider', 'fonnte', 'notifikasi'),
+            'wa_api_key' => Setting::get('wa_api_key', '', 'notifikasi'),
+            'wa_api_url' => Setting::get('wa_api_url', '', 'notifikasi'),
+            'reminder_h' => Setting::get('reminder_h', '3', 'notifikasi'),
+            'shu_jasa_modal' => Setting::get('shu_jasa_modal', '25', 'shu'),
             'shu_jasa_anggota' => Setting::get('shu_jasa_anggota', '25', 'shu'),
-            'shu_cadangan'     => Setting::get('shu_cadangan', '25', 'shu'),
-            'shu_pendidikan'   => Setting::get('shu_pendidikan', '5', 'shu'),
-            'shu_sosial'       => Setting::get('shu_sosial', '5', 'shu'),
-            'shu_pengurus'     => Setting::get('shu_pengurus', '10', 'shu'),
-            'shu_karyawan'     => Setting::get('shu_karyawan', '5', 'shu'),
+            'shu_cadangan' => Setting::get('shu_cadangan', '25', 'shu'),
+            'shu_pendidikan' => Setting::get('shu_pendidikan', '5', 'shu'),
+            'shu_sosial' => Setting::get('shu_sosial', '5', 'shu'),
+            'shu_pengurus' => Setting::get('shu_pengurus', '10', 'shu'),
+            'shu_karyawan' => Setting::get('shu_karyawan', '5', 'shu'),
             'pos_diskon_anggota' => Setting::get('pos_diskon_anggota', '5', 'pos'),
-            'pos_print_struk'    => Setting::get('pos_print_struk', '1', 'pos'),
-            'ai_provider'  => Setting::get('ai_provider', 'local-heuristic', 'ai'),
-            'ai_endpoint'  => Setting::get('ai_endpoint', '', 'ai'),
-            'ai_model'     => Setting::get('ai_model', '', 'ai'),
-            'ai_api_key'   => Setting::get('ai_api_key', '', 'ai'),
-            'locale'       => Setting::get('locale', config('app.locale'), 'general'),
+            'pos_print_struk' => Setting::get('pos_print_struk', '1', 'pos'),
+            'ai_provider' => Setting::get('ai_provider', 'local-heuristic', 'ai'),
+            'ai_endpoint' => Setting::get('ai_endpoint', '', 'ai'),
+            'ai_model' => Setting::get('ai_model', '', 'ai'),
+            'ai_api_key' => Setting::get('ai_api_key', '', 'ai'),
+            'signature_provider' => Setting::get('signature_provider', 'local', 'signature'),
+            'signature_endpoint' => Setting::get('signature_endpoint', '', 'signature'),
+            'signature_api_key' => Setting::get('signature_api_key', '', 'signature'),
+            'locale' => Setting::get('locale', config('app.locale'), 'general'),
         ]);
     }
 
@@ -92,6 +101,16 @@ class Pengaturan extends Page implements HasForms
                     TextInput::make('ai_api_key')->label('API Key (opsional)')->password()->revealable(),
                 ])->columns(2),
 
+            Section::make('Tanda Tangan / e-Meterai')->description('Lokal HMAC untuk integritas internal, atau HTTP generik ke PSrE/e-Meterai.')
+                ->schema([
+                    Select::make('signature_provider')->label('Provider')->options([
+                        'local' => 'Lokal HMAC (tanpa layanan luar)',
+                        'http' => 'HTTP / PSrE (endpoint)',
+                    ]),
+                    TextInput::make('signature_endpoint')->label('Endpoint')->placeholder('https://pse.example.com/sign'),
+                    TextInput::make('signature_api_key')->label('API Key')->password()->revealable(),
+                ])->columns(2),
+
             Section::make('Bahasa / Locale')->schema([
                 Select::make('locale')->label('Bahasa Aplikasi')->options(['id' => 'Indonesia', 'en' => 'English']),
             ]),
@@ -104,10 +123,11 @@ class Pengaturan extends Page implements HasForms
 
         $groups = [
             'notifikasi' => ['wa_provider', 'wa_api_key', 'wa_api_url', 'reminder_h'],
-            'shu'        => ['shu_jasa_modal', 'shu_jasa_anggota', 'shu_cadangan', 'shu_pendidikan', 'shu_sosial', 'shu_pengurus', 'shu_karyawan'],
-            'pos'        => ['pos_diskon_anggota', 'pos_print_struk'],
-            'ai'         => ['ai_provider', 'ai_endpoint', 'ai_model', 'ai_api_key'],
-            'general'    => ['locale'],
+            'shu' => ['shu_jasa_modal', 'shu_jasa_anggota', 'shu_cadangan', 'shu_pendidikan', 'shu_sosial', 'shu_pengurus', 'shu_karyawan'],
+            'pos' => ['pos_diskon_anggota', 'pos_print_struk'],
+            'ai' => ['ai_provider', 'ai_endpoint', 'ai_model', 'ai_api_key'],
+            'signature' => ['signature_provider', 'signature_endpoint', 'signature_api_key'],
+            'general' => ['locale'],
         ];
 
         foreach ($groups as $group => $keys) {

@@ -21,11 +21,17 @@ class Member360Page extends Page implements HasForms
     use InteractsWithForms;
 
     protected static ?string $permissionModule = 'anggota';
+
     protected static ?string $navKey = 'Member 360';
+
     protected static ?string $navigationIcon = 'heroicon-o-user-circle';
+
     protected static ?string $navigationGroup = 'REPORTS';
+
     protected static ?string $navigationLabel = 'Anggota 360';
+
     protected static ?string $title = 'Anggota 360';
+
     protected static ?int $navigationSort = 52;
 
     protected static string $view = 'filament.pages.member-360';
@@ -44,13 +50,17 @@ class Member360Page extends Page implements HasForms
     public function getViewData(): array
     {
         $id = $this->data['anggota_id'] ?? request()->query('anggota_id');
-        if (! $id) return ['anggota' => null];
+        if (! $id) {
+            return ['anggota' => null];
+        }
         $a = Anggota::with([
             'simpanan.produk', 'simpanan.transaksi' => fn ($q) => $q->latest('tanggal')->limit(10),
             'pinjaman.produk', 'pinjaman.jadwal' => fn ($q) => $q->orderBy('angsuran_ke'),
             'ahliWaris',
         ])->find($id);
-        if (! $a) return ['anggota' => null];
+        if (! $a) {
+            return ['anggota' => null];
+        }
 
         return ['anggota' => [
             'model' => $a,

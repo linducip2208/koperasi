@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class LoyaltyPoint extends Model
 {
     protected $table = 'loyalty_points';
+
     protected $guarded = ['id'];
 
     protected $casts = [

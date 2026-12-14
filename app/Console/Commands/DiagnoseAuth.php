@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Route;
 class DiagnoseAuth extends Command
 {
     protected $signature = 'koperasi:diagnose-auth';
+
     protected $description = 'Deep diagnostic untuk masalah login admin/portal';
 
     public function handle(Kernel $kernel): int
@@ -40,9 +42,10 @@ class DiagnoseAuth extends Command
             $version = DB::select('SELECT VERSION() as v')[0]->v ?? '?';
             $check('MySQL connection working', true, "Version: {$version}");
             $dbName = DB::connection()->getDatabaseName();
-            $check('Database name', !empty($dbName), "DB: {$dbName}");
+            $check('Database name', ! empty($dbName), "DB: {$dbName}");
         } catch (\Throwable $e) {
             $check('MySQL connection working', false, $e->getMessage());
+
             return $this->summary($errors, 1);
         }
 
@@ -67,12 +70,13 @@ class DiagnoseAuth extends Command
         $admin = User::where('email', 'admin@koperasi.local')->first();
         $check('Admin user exists', $admin !== null, $admin ? "ID: {$admin->id}, Name: {$admin->name}" : 'NOT FOUND');
 
-        if (!$admin) {
+        if (! $admin) {
             $this->error('  → CRITICAL: Run `php artisan db:seed --class=AdminUserSeeder` to recreate admin user.');
+
             return $this->summary($errors, 3);
         }
 
-        $check('Admin is aktif', (bool) $admin->aktif, "aktif: " . ($admin->aktif ? 'true' : 'false'));
+        $check('Admin is aktif', (bool) $admin->aktif, 'aktif: '.($admin->aktif ? 'true' : 'false'));
         $check('Admin email verified or null', true, "email: {$admin->email}");
 
         /* === 4. PASSWORD HASH === */
@@ -81,7 +85,7 @@ class DiagnoseAuth extends Command
         $passwordCheck = Hash::check('admin123', $admin->password);
         $check('Hash::check("admin123") works', $passwordCheck, $passwordCheck ? 'Password "admin123" matches stored hash' : 'Password DOES NOT match — admin123 invalid');
 
-        if (!$passwordCheck) {
+        if (! $passwordCheck) {
             $this->warn('  → Resetting admin password to "admin123"...');
             $admin->update(['password' => Hash::make('admin123')]);
             $admin->refresh();
@@ -94,7 +98,7 @@ class DiagnoseAuth extends Command
         $this->line('  <fg=cyan;options=bold>[5] Role & Permissions</>');
         $hasRole = $admin->hasRole('super-admin');
         $check('Admin has super-admin role', $hasRole, $hasRole ? 'role: super-admin' : 'NO super-admin role');
-        if (!$hasRole) {
+        if (! $hasRole) {
             $this->warn('  → Assigning super-admin role...');
             $admin->assignRole('super-admin');
         }
@@ -110,14 +114,14 @@ class DiagnoseAuth extends Command
 
         if ($attemptResult) {
             $authedUser = Auth::user();
-            $check('Auth::user() returns admin', $authedUser?->email === 'admin@koperasi.local', "Authed: " . ($authedUser?->email ?? 'null'));
+            $check('Auth::user() returns admin', $authedUser?->email === 'admin@koperasi.local', 'Authed: '.($authedUser?->email ?? 'null'));
         }
 
         /* === 7. CAN ACCESS PANEL === */
         $this->newLine();
         $this->line('  <fg=cyan;options=bold>[7] Filament Panel Access</>');
         try {
-            $panel = \Filament\Facades\Filament::getPanel('admin');
+            $panel = Filament::getPanel('admin');
             $check('Admin panel registered', $panel !== null);
             $canAccess = $admin->canAccessPanel($panel);
             $check('Admin can access panel', $canAccess);
@@ -128,7 +132,7 @@ class DiagnoseAuth extends Command
         /* === 8. ROUTES === */
         $this->newLine();
         $this->line('  <fg=cyan;options=bold>[8] Critical Routes</>');
-        $routes = collect(Route::getRoutes())->mapWithKeys(fn ($r) => [$r->methods()[0] . ' /' . $r->uri() => true])->all();
+        $routes = collect(Route::getRoutes())->mapWithKeys(fn ($r) => [$r->methods()[0].' /'.$r->uri() => true])->all();
         $check('GET /admin/login exists', isset($routes['GET /admin/login']));
         $check('POST /admin/login exists', isset($routes['POST /admin/login']));
         $check('GET /admin exists', isset($routes['GET /admin']));
@@ -143,7 +147,7 @@ class DiagnoseAuth extends Command
         try {
             $req = Request::create('/admin/login', 'GET');
             $res = $kernel->handle($req);
-            $check('GET /admin/login returns 200', $res->getStatusCode() === 200, "Status: {$res->getStatusCode()}, Size: " . strlen($res->getContent()) . 'b');
+            $check('GET /admin/login returns 200', $res->getStatusCode() === 200, "Status: {$res->getStatusCode()}, Size: ".strlen($res->getContent()).'b');
             $hasForm = str_contains($res->getContent(), 'wire:submit') || str_contains($res->getContent(), '<form');
             $check('Login form rendered', $hasForm);
             $hasCsrfMeta = preg_match('/csrf-token" content="[^"]+"/', $res->getContent()) === 1;
@@ -162,7 +166,7 @@ class DiagnoseAuth extends Command
             ]);
             $res = $kernel->handle($req);
             $status = $res->getStatusCode();
-            $check('POST /admin/login returns 302', $status === 302, "Status: {$status}, Location: " . $res->headers->get('Location', '?'));
+            $check('POST /admin/login returns 302', $status === 302, "Status: {$status}, Location: ".$res->headers->get('Location', '?'));
         } catch (\Throwable $e) {
             $check('POST /admin/login works', false, $e->getMessage());
         }
@@ -177,7 +181,7 @@ class DiagnoseAuth extends Command
             $res = $kernel->handle($req);
             $body = $res->getContent();
             $status = $res->getStatusCode();
-            $check('GET /admin returns 200', $status === 200, "Status: {$status}, Size: " . strlen($body) . 'b');
+            $check('GET /admin returns 200', $status === 200, "Status: {$status}, Size: ".strlen($body).'b');
 
             $hasSidebar = substr_count($body, 'fi-sidebar-item-label');
             $check('Sidebar items rendered', $hasSidebar >= 10, "Items: {$hasSidebar}");
@@ -199,7 +203,7 @@ class DiagnoseAuth extends Command
         foreach ($assets as $a) {
             $path = base_path($a);
             $exists = file_exists($path);
-            $size = $exists ? round(filesize($path) / 1024) . 'KB' : '?';
+            $size = $exists ? round(filesize($path) / 1024).'KB' : '?';
             $check("File exists: {$a}", $exists, $size);
         }
 
@@ -209,9 +213,9 @@ class DiagnoseAuth extends Command
     private function showCheck(string $name, bool $ok, string $detail, array &$errors): void
     {
         $marker = $ok ? '<fg=green;options=bold>✓</>' : '<fg=red;options=bold>✗</>';
-        $line = "    {$marker} " . str_pad($name, 50) . ($detail ? "<fg=gray>  ({$detail})</>" : '');
+        $line = "    {$marker} ".str_pad($name, 50).($detail ? "<fg=gray>  ({$detail})</>" : '');
         $this->line($line);
-        if (!$ok) {
+        if (! $ok) {
             $errors[] = "{$name}: {$detail}";
         }
     }
@@ -229,14 +233,16 @@ class DiagnoseAuth extends Command
             $this->line('    2. Old service worker → DevTools > Application > Clear storage');
             $this->line('    3. Browser extension blocking → coba Incognito mode');
             $this->line('    4. Cached old JS bundle → DevTools > Network > Disable cache');
+
             return self::SUCCESS;
         }
 
-        $this->error("  ❌ FOUND " . count($errors) . " ISSUE(S):");
+        $this->error('  ❌ FOUND '.count($errors).' ISSUE(S):');
         foreach ($errors as $i => $e) {
-            $this->line('    ' . ($i + 1) . '. ' . $e);
+            $this->line('    '.($i + 1).'. '.$e);
         }
         $this->info('═════════════════════════════════════════════════════════');
+
         return self::FAILURE;
     }
 }

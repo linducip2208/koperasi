@@ -3,8 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Anggota;
-use App\Models\ProdukSimpanan;
+use App\Models\Pinjaman;
 use App\Models\ProdukPinjaman;
+use App\Models\ProdukSimpanan;
 use App\Models\Simpanan;
 use App\Models\Tenant;
 use App\Models\User;
@@ -16,9 +17,13 @@ class SimpanPinjamTest extends TestCase
     use RefreshDatabase;
 
     private Tenant $tenant;
+
     private User $user;
+
     private Anggota $anggota;
+
     private ProdukSimpanan $produkSimpanan;
+
     private ProdukPinjaman $produkPinjaman;
 
     protected function setUp(): void
@@ -26,44 +31,44 @@ class SimpanPinjamTest extends TestCase
         parent::setUp();
 
         $this->tenant = Tenant::create([
-            'nama'   => 'Test Koperasi',
-            'email'  => 'test@koperasi.local',
+            'nama' => 'Test Koperasi',
+            'email' => 'test@koperasi.local',
             'status' => 'aktif',
         ]);
 
         $this->user = User::create([
             'tenant_id' => $this->tenant->id,
-            'name'      => 'Test User',
-            'email'     => 'user@koperasi.local',
-            'password'  => bcrypt('secret123'),
+            'name' => 'Test User',
+            'email' => 'user@koperasi.local',
+            'password' => bcrypt('secret123'),
         ]);
 
         $this->anggota = Anggota::create([
-            'tenant_id'     => $this->tenant->id,
+            'tenant_id' => $this->tenant->id,
             'nomor_anggota' => 'AGT-001',
-            'nama'          => 'Test Anggota',
-            'status'        => 'aktif',
+            'nama' => 'Test Anggota',
+            'status' => 'aktif',
             'tanggal_masuk' => now(),
         ]);
 
         $this->produkSimpanan = ProdukSimpanan::create([
             'tenant_id' => $this->tenant->id,
-            'kode'      => 'SP01',
-            'nama'      => 'Simpanan Pokok',
-            'jenis'     => 'pokok',
+            'kode' => 'SP01',
+            'nama' => 'Simpanan Pokok',
+            'jenis' => 'pokok',
         ]);
 
         $this->produkPinjaman = ProdukPinjaman::create([
-            'tenant_id'          => $this->tenant->id,
-            'kode'               => 'PJ01',
-            'nama'               => 'Pinjaman Reguler',
-            'akad_type'          => 'flat',
+            'tenant_id' => $this->tenant->id,
+            'kode' => 'PJ01',
+            'nama' => 'Pinjaman Reguler',
+            'akad_type' => 'flat',
             'metode_perhitungan' => 'flat',
-            'bunga_persen'       => 12,
-            'tenor_minimum'      => 1,
-            'tenor_maksimum'     => 36,
-            'plafon_minimum'     => 100_000,
-            'plafon_maksimum'    => 50_000_000,
+            'bunga_persen' => 12,
+            'tenor_minimum' => 1,
+            'tenor_maksimum' => 36,
+            'plafon_minimum' => 100_000,
+            'plafon_maksimum' => 50_000_000,
         ]);
     }
 
@@ -72,32 +77,32 @@ class SimpanPinjamTest extends TestCase
     public function test_create_simpanan(): void
     {
         $simpanan = Simpanan::create([
-            'tenant_id'     => $this->tenant->id,
-            'anggota_id'    => $this->anggota->id,
-            'produk_id'     => $this->produkSimpanan->id,
+            'tenant_id' => $this->tenant->id,
+            'anggota_id' => $this->anggota->id,
+            'produk_id' => $this->produkSimpanan->id,
             'nomor_rekening' => 'REK-001',
-            'saldo'         => 100_000,
-            'tanggal_buka'  => now(),
-            'status'        => 'aktif',
+            'saldo' => 100_000,
+            'tanggal_buka' => now(),
+            'status' => 'aktif',
         ]);
 
         $this->assertDatabaseHas('simpanan', [
-            'id'           => $simpanan->id,
-            'saldo'        => 100_000,
-            'status'       => 'aktif',
+            'id' => $simpanan->id,
+            'saldo' => 100_000,
+            'status' => 'aktif',
         ]);
     }
 
     public function test_simpanan_has_correct_relationships(): void
     {
         $simpanan = Simpanan::create([
-            'tenant_id'     => $this->tenant->id,
-            'anggota_id'    => $this->anggota->id,
-            'produk_id'     => $this->produkSimpanan->id,
+            'tenant_id' => $this->tenant->id,
+            'anggota_id' => $this->anggota->id,
+            'produk_id' => $this->produkSimpanan->id,
             'nomor_rekening' => 'REK-002',
-            'saldo'         => 50_000,
-            'tanggal_buka'  => now(),
-            'status'        => 'aktif',
+            'saldo' => 50_000,
+            'tanggal_buka' => now(),
+            'status' => 'aktif',
         ]);
 
         $this->assertEquals($this->anggota->id, $simpanan->anggota->id);
@@ -108,23 +113,23 @@ class SimpanPinjamTest extends TestCase
 
     public function test_create_pinjaman(): void
     {
-        $pinjaman = \App\Models\Pinjaman::create([
-            'tenant_id'          => $this->tenant->id,
-            'anggota_id'         => $this->anggota->id,
-            'produk_id'          => $this->produkPinjaman->id,
-            'nomor_akad'         => 'PJ-2026-001',
-            'tanggal_pengajuan'  => now(),
-            'plafon'             => 5_000_000,
-            'pokok'              => 5_000_000,
-            'bunga_persen'       => 12,
-            'tenor'              => 12,
-            'tanggal_akad'       => now(),
+        $pinjaman = Pinjaman::create([
+            'tenant_id' => $this->tenant->id,
+            'anggota_id' => $this->anggota->id,
+            'produk_id' => $this->produkPinjaman->id,
+            'nomor_akad' => 'PJ-2026-001',
+            'tanggal_pengajuan' => now(),
+            'plafon' => 5_000_000,
+            'pokok' => 5_000_000,
+            'bunga_persen' => 12,
+            'tenor' => 12,
+            'tanggal_akad' => now(),
             'tanggal_jatuh_tempo' => now()->addMonths(12),
-            'status'             => 'aktif',
+            'status' => 'aktif',
         ]);
 
         $this->assertDatabaseHas('pinjaman', [
-            'id'     => $pinjaman->id,
+            'id' => $pinjaman->id,
             'plafon' => 5_000_000,
             'status' => 'aktif',
         ]);
@@ -132,19 +137,19 @@ class SimpanPinjamTest extends TestCase
 
     public function test_pinjaman_has_correct_relationships(): void
     {
-        $pinjaman = \App\Models\Pinjaman::create([
-            'tenant_id'          => $this->tenant->id,
-            'anggota_id'         => $this->anggota->id,
-            'produk_id'          => $this->produkPinjaman->id,
-            'nomor_akad'         => 'PJ-2026-002',
-            'tanggal_pengajuan'  => now(),
-            'plafon'             => 2_000_000,
-            'pokok'              => 2_000_000,
-            'bunga_persen'       => 12,
-            'tenor'              => 12,
-            'tanggal_akad'       => now(),
+        $pinjaman = Pinjaman::create([
+            'tenant_id' => $this->tenant->id,
+            'anggota_id' => $this->anggota->id,
+            'produk_id' => $this->produkPinjaman->id,
+            'nomor_akad' => 'PJ-2026-002',
+            'tanggal_pengajuan' => now(),
+            'plafon' => 2_000_000,
+            'pokok' => 2_000_000,
+            'bunga_persen' => 12,
+            'tenor' => 12,
+            'tanggal_akad' => now(),
             'tanggal_jatuh_tempo' => now()->addMonths(12),
-            'status'             => 'aktif',
+            'status' => 'aktif',
         ]);
 
         $this->assertEquals($this->anggota->id, $pinjaman->anggota->id);
@@ -160,9 +165,9 @@ class SimpanPinjamTest extends TestCase
         foreach ($tipe as $t) {
             $p = ProdukSimpanan::create([
                 'tenant_id' => $this->tenant->id,
-                'kode'      => 'SP-' . strtoupper(substr($t, 0, 3)),
-                'nama'      => 'Simpanan ' . ucfirst($t),
-                'jenis'     => $t,
+                'kode' => 'SP-'.strtoupper(substr($t, 0, 3)),
+                'nama' => 'Simpanan '.ucfirst($t),
+                'jenis' => $t,
             ]);
             $this->assertEquals($t, $p->jenis);
         }
@@ -174,16 +179,16 @@ class SimpanPinjamTest extends TestCase
 
         foreach ($akadTypes as $akad) {
             $p = ProdukPinjaman::create([
-                'tenant_id'          => $this->tenant->id,
-                'kode'               => 'PJ-' . strtoupper(substr($akad, 0, 4)),
-                'nama'               => 'Pinjaman ' . ucfirst($akad),
-                'akad_type'          => $akad,
+                'tenant_id' => $this->tenant->id,
+                'kode' => 'PJ-'.strtoupper(substr($akad, 0, 4)),
+                'nama' => 'Pinjaman '.ucfirst($akad),
+                'akad_type' => $akad,
                 'metode_perhitungan' => $akad,
-                'bunga_persen'       => 12,
-                'tenor_minimum'      => 1,
-                'tenor_maksimum'     => 12,
-                'plafon_minimum'     => 100_000,
-                'plafon_maksimum'    => 10_000_000,
+                'bunga_persen' => 12,
+                'tenor_minimum' => 1,
+                'tenor_maksimum' => 12,
+                'plafon_minimum' => 100_000,
+                'plafon_maksimum' => 10_000_000,
             ]);
             $this->assertEquals($akad, $p->akad_type);
         }

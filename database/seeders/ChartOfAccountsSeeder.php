@@ -29,6 +29,7 @@ class ChartOfAccountsSeeder extends Seeder
             ['1.1.3.04', 'Piutang Musyarakah', 'aset', 'aset_lancar', 'debit', '1.1.3', true],
             ['1.1.3.05', 'Piutang Ijarah', 'aset', 'aset_lancar', 'debit', '1.1.3', true],
             ['1.1.3.06', 'Piutang Dagang', 'aset', 'aset_lancar', 'debit', '1.1.3', true],
+            ['1.1.3.07', 'Piutang Salam', 'aset', 'aset_lancar', 'debit', '1.1.3', true],
             ['1.1.3.99', 'Piutang Lain-lain', 'aset', 'aset_lancar', 'debit', '1.1.3', true],
             ['1.1.4', 'Persediaan Barang Dagang', 'aset', 'aset_lancar', 'debit', '1.1', true],
             ['1.1.5', 'Biaya Dibayar di Muka', 'aset', 'aset_lancar', 'debit', '1.1', true],
@@ -41,6 +42,7 @@ class ChartOfAccountsSeeder extends Seeder
             ['1.2.5', 'Akumulasi Penyusutan Bangunan', 'aset', 'aset_tetap', 'kredit', '1.2', true],
             ['1.2.6', 'Akumulasi Penyusutan Kendaraan', 'aset', 'aset_tetap', 'kredit', '1.2', true],
             ['1.2.7', 'Akumulasi Penyusutan Peralatan', 'aset', 'aset_tetap', 'kredit', '1.2', true],
+            ['1.2.8', 'Aset Ijarah', 'aset', 'aset_tetap', 'debit', '1.2', true],
 
             // KEWAJIBAN (2.x)
             ['2', 'KEWAJIBAN', 'kewajiban', 'kewajiban_jangka_pendek', 'kredit', null, false],
@@ -52,6 +54,8 @@ class ChartOfAccountsSeeder extends Seeder
             ['2.1.1.04', 'Hutang Dagang', 'kewajiban', 'kewajiban_jangka_pendek', 'kredit', '2.1.1', true],
             ['2.1.2', 'Titipan', 'kewajiban', 'kewajiban_jangka_pendek', 'kredit', '2.1', false],
             ['2.1.2.01', 'Titipan Anggota', 'kewajiban', 'kewajiban_jangka_pendek', 'kredit', '2.1.2', true],
+            ['2.1.4', 'Margin Murabahah Ditangguhkan', 'kewajiban', 'kewajiban_jangka_pendek', 'kredit', '2.1', true],
+            ['2.1.5', 'Hutang Bagi Hasil Investasi Terikat', 'kewajiban', 'kewajiban_jangka_pendek', 'kredit', '2.1', true],
             ['2.2', 'Simpanan Anggota', 'kewajiban', 'kewajiban_jangka_panjang', 'kredit', '2', false],
             ['2.2.1', 'Simpanan', 'kewajiban', 'kewajiban_jangka_panjang', 'kredit', '2.2', false],
             ['2.2.1.01', 'Simpanan Wajib', 'kewajiban', 'kewajiban_jangka_panjang', 'kredit', '2.2.1', true],
@@ -60,6 +64,12 @@ class ChartOfAccountsSeeder extends Seeder
             ['2.2.1.04', 'Simpanan Khusus', 'kewajiban', 'kewajiban_jangka_panjang', 'kredit', '2.2.1', true],
             ['2.2.1.05', 'Simpanan Wadiah', 'kewajiban', 'kewajiban_jangka_panjang', 'kredit', '2.2.1', true],
             ['2.2.1.06', 'Simpanan Mudharabah', 'kewajiban', 'kewajiban_jangka_panjang', 'kredit', '2.2.1', true],
+            ['2.3', 'Dana Sosial & Titipan', 'kewajiban', 'kewajiban_jangka_pendek', 'kredit', '2', false],
+            ['2.3.1', 'Dana Zakat', 'kewajiban', 'kewajiban_jangka_pendek', 'kredit', '2.3', true],
+            ['2.3.2', 'Dana Infaq & Sedekah', 'kewajiban', 'kewajiban_jangka_pendek', 'kredit', '2.3', true],
+            ['2.4', 'Dana Investasi Terikat', 'kewajiban', 'kewajiban_jangka_panjang', 'kredit', '2', false],
+            ['2.4.1', 'Dana Investasi Terikat — Mudharabah', 'kewajiban', 'kewajiban_jangka_panjang', 'kredit', '2.4', true],
+            ['2.4.2', 'Dana Investasi Terikat — Musyarakah', 'kewajiban', 'kewajiban_jangka_panjang', 'kredit', '2.4', true],
 
             // EKUITAS (3.x)
             ['3', 'EKUITAS', 'ekuitas', 'modal', 'kredit', null, false],
@@ -110,6 +120,7 @@ class ChartOfAccountsSeeder extends Seeder
             ['5.1.9', 'Beban Transportasi', 'beban', 'beban_operasional', 'debit', '5.1', true],
             ['5.1.10', 'Beban Pemeliharaan', 'beban', 'beban_operasional', 'debit', '5.1', true],
             ['5.1.11', 'HPP Toko', 'beban', 'beban_operasional', 'debit', '5.1', true],
+            ['5.1.12', 'Beban Bagi Hasil Investasi Terikat', 'beban', 'beban_operasional', 'debit', '5.1', true],
             ['5.1.99', 'Beban Lain-lain', 'beban', 'beban_operasional', 'debit', '5.1', true],
         ];
 
@@ -126,14 +137,14 @@ class ChartOfAccountsSeeder extends Seeder
             Coa::firstOrCreate(
                 ['kode' => $kode],
                 array_merge([
-                    'tenant_id'    => 1,
-                    'nama'         => $nama,
-                    'tipe'         => $tipe,
-                    'kelompok'     => $kelompok,
+                    'tenant_id' => 1,
+                    'nama' => $nama,
+                    'tipe' => $tipe,
+                    'kelompok' => $kelompok,
                     'saldo_normal' => $saldoNormal,
-                    'parent_id'    => $parentId,
-                    'is_postable'  => $isPostable,
-                    'is_aktif'     => true,
+                    'parent_id' => $parentId,
+                    'is_postable' => $isPostable,
+                    'is_aktif' => true,
                 ], $extra)
             );
         }

@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\PpobProdukResource\Pages;
 use App\Filament\Concerns\HasRoleAccess;
+use App\Filament\Resources\PpobProdukResource\Pages;
 use App\Models\PpobProduk;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -14,14 +14,21 @@ use Filament\Tables\Table;
 class PpobProdukResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'pos';
 
     protected static ?string $model = PpobProduk::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-bolt';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Produk PPOB';
+
     protected static ?string $modelLabel = 'Produk PPOB';
+
     protected static ?string $pluralModelLabel = 'Produk PPOB';
+
     protected static ?int $navigationSort = 27;
 
     public static function form(Form $form): Form

@@ -19,12 +19,12 @@ class ShuDistribusi extends Model
     ];
 
     protected $casts = [
-        'total_simpanan'  => 'integer',
+        'total_simpanan' => 'integer',
         'total_transaksi' => 'integer',
-        'jasa_modal'      => 'integer',
-        'jasa_anggota'    => 'integer',
-        'total_shu'       => 'integer',
-        'distributed_at'  => 'datetime',
+        'jasa_modal' => 'integer',
+        'jasa_anggota' => 'integer',
+        'total_shu' => 'integer',
+        'distributed_at' => 'datetime',
     ];
 
     public function anggota()

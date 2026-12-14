@@ -20,16 +20,23 @@ class AiInsightPage extends Page implements HasForms
     use InteractsWithForms;
 
     protected static ?string $permissionModule = 'laporan';
+
     protected static ?string $navKey = 'AI Insights';
+
     protected static ?string $navigationIcon = 'heroicon-o-sparkles';
+
     protected static ?string $navigationGroup = 'REPORTS';
+
     protected static ?string $navigationLabel = 'AI Insights';
+
     protected static ?string $title = 'AI Insights';
+
     protected static ?int $navigationSort = 58;
 
     protected static string $view = 'filament.pages.ai-insight';
 
     public ?array $data = [];
+
     public ?string $answer = null;
 
     public function mount(): void

@@ -5,7 +5,6 @@ namespace App\Filament\Pages;
 use App\Filament\Concerns\HasRoleAccess;
 use App\Services\PajakService;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -19,17 +18,25 @@ class LaporanPajak extends Page implements HasForms
     use InteractsWithForms;
 
     protected static ?string $permissionModule = 'laporan';
+
     protected static ?string $navigationIcon = 'heroicon-o-calculator';
+
     protected static ?string $navigationGroup = 'REPORTS';
+
     protected static ?string $navigationLabel = 'Laporan Pajak';
+
     protected static ?string $title = 'Laporan Pajak';
+
     protected static ?int $navigationSort = 61;
 
     protected static string $view = 'filament.pages.laporan-pajak';
 
     public ?array $data = [];
+
     public array $pph21 = [];
+
     public array $pphBunga = [];
+
     public bool $loaded = false;
 
     public function mount(): void
@@ -73,15 +80,17 @@ class LaporanPajak extends Page implements HasForms
     public function downloadPdf(): void
     {
         $this->validate();
-        if (!$this->loaded) $this->loadData();
+        if (! $this->loaded) {
+            $this->loadData();
+        }
 
         $pdf = Pdf::loadView('filament.pages.laporan-pajak-pdf', [
-            'pph21'    => $this->pph21,
+            'pph21' => $this->pph21,
             'pphBunga' => $this->pphBunga,
-            'periode'  => $this->data['bulan'] . '/' . $this->data['tahun'],
+            'periode' => $this->data['bulan'].'/'.$this->data['tahun'],
         ])->setPaper('a4');
 
-        response()->streamDownload(fn () => print($pdf->output()), "laporan-pajak-{$this->data['bulan']}-{$this->data['tahun']}.pdf")->send();
+        response()->streamDownload(fn () => print ($pdf->output()), "laporan-pajak-{$this->data['bulan']}-{$this->data['tahun']}.pdf")->send();
         exit;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\PaymentProviderResource\Pages;
 use App\Models\PaymentProvider;
 use App\Services\Payment\PaymentManager;
@@ -10,18 +11,24 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
+use Illuminate\Support\Str;
 
 class PaymentProviderResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'setting';
+
     protected static ?string $model = PaymentProvider::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-credit-card';
+
     protected static ?string $navigationGroup = 'ACCOUNTING';
+
     protected static ?string $navigationLabel = 'Payment Gateway';
+
     protected static ?string $modelLabel = 'Payment Provider';
+
     protected static ?int $navigationSort = 37;
 
     public static function form(Form $form): Form
@@ -34,7 +41,7 @@ class PaymentProviderResource extends Resource
                         Forms\Components\TextInput::make('nama')->label('Nama Provider')->required()
                             ->placeholder('mis. Midtrans Production, Xendit Test, BCA QRIS')
                             ->live(onBlur: true)
-                            ->afterStateUpdated(fn ($state, callable $set, $get) => empty($get('kode')) && $set('kode', \Illuminate\Support\Str::slug($state ?? ''))),
+                            ->afterStateUpdated(fn ($state, callable $set, $get) => empty($get('kode')) && $set('kode', Str::slug($state ?? ''))),
                         Forms\Components\TextInput::make('kode')->label('Kode Webhook')
                             ->required()->unique(ignoreRecord: true)->alphaDash()->maxLength(50)
                             ->helperText('Dipakai di URL webhook: /webhooks/payment/{kode}. Huruf kecil, tanpa spasi.')
@@ -81,7 +88,9 @@ class PaymentProviderResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('nama')->searchable()->weight('bold'),
                 Tables\Columns\TextColumn::make('api_format')->label('Format')->badge()
-                    ->color(fn ($state) => match ($state) { 'redirect' => 'success', 'qris' => 'info', 'virtual_account' => 'warning', default => 'gray' }),
+                    ->color(fn ($state) => match ($state) {
+                        'redirect' => 'success', 'qris' => 'info', 'virtual_account' => 'warning', default => 'gray'
+                    }),
                 Tables\Columns\TextColumn::make('base_url')->limit(40)->copyable(),
                 Tables\Columns\IconColumn::make('is_sandbox')->label('Sandbox')->boolean(),
                 Tables\Columns\IconColumn::make('aktif')->boolean(),
@@ -98,9 +107,9 @@ class PaymentProviderResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListPaymentProviders::route('/'),
+            'index' => Pages\ListPaymentProviders::route('/'),
             'create' => Pages\CreatePaymentProvider::route('/create'),
-            'edit'   => Pages\EditPaymentProvider::route('/{record}/edit'),
+            'edit' => Pages\EditPaymentProvider::route('/{record}/edit'),
         ];
     }
 }

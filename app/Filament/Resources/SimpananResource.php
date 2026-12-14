@@ -3,12 +3,15 @@
 namespace App\Filament\Resources;
 
 use App\Domain\Simpanan\SimpananService;
+use App\Domain\Syariah\WadiahBonusService;
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\SimpananResource\Pages;
+use App\Filament\Resources\SimpananResource\RelationManagers\TransaksiRelationManager;
 use App\Models\Anggota;
 use App\Models\Kas;
 use App\Models\ProdukSimpanan;
-use App\Filament\Concerns\HasRoleAccess;
 use App\Models\Simpanan;
+use App\Support\CooperativeContext;
 use Carbon\Carbon;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -20,14 +23,21 @@ use Filament\Tables\Table;
 class SimpananResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'simpanan';
 
     protected static ?string $model = Simpanan::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-wallet';
+
     protected static ?string $navigationGroup = 'OPERASIONAL';
+
     protected static ?string $navigationLabel = 'Simpanan';
+
     protected static ?string $modelLabel = 'Simpanan';
+
     protected static ?string $pluralModelLabel = 'Simpanan';
+
     protected static ?int $navigationSort = 12;
 
     public static function form(Form $form): Form
@@ -40,7 +50,15 @@ class SimpananResource extends Resource
                         ->options(Anggota::where('status', 'aktif')->pluck('nama', 'id'))
                         ->searchable()->preload()->required(),
                     Forms\Components\Select::make('produk_id')->label('Produk Simpanan')
-                        ->options(ProdukSimpanan::where('aktif', true)->pluck('nama', 'id'))
+                        ->options(function () {
+                            $q = ProdukSimpanan::where('aktif', true);
+
+                            return match (CooperativeContext::operationMode()) {
+                                'syariah' => $q->whereIn('akad_type', ['wadiah', 'mudharabah'])->pluck('nama', 'id'),
+                                'konvensional' => $q->where('akad_type', 'konvensional')->pluck('nama', 'id'),
+                                default => $q->pluck('nama', 'id'),
+                            };
+                        })
                         ->required(),
                     Forms\Components\TextInput::make('nomor_rekening')->label('Nomor Rekening')
                         ->placeholder('Otomatis jika kosong'),
@@ -109,6 +127,18 @@ class SimpananResource extends Resource
                         SimpananService::tarik($r, (int) $data['jumlah'], (int) $data['kas_id'], Carbon::parse($data['tanggal']), $data['metode'] ?? 'cash', $data['keterangan'] ?? null);
                         Notification::make()->title('Penarikan berhasil')->success()->send();
                     }),
+                Tables\Actions\Action::make('bonus_wadiah')->label('Bonus Wadiah')
+                    ->icon('heroicon-o-gift')->color('info')
+                    ->visible(fn (Simpanan $r) => $r->produk?->akad_type === 'wadiah' && $r->status === 'aktif')
+                    ->form([
+                        Forms\Components\TextInput::make('jumlah')->label('Bonus (Rp)')->numeric()->prefix('Rp')->required()->minValue(1),
+                        Forms\Components\DatePicker::make('tanggal')->label('Tanggal')->default(now())->required(),
+                        Forms\Components\Textarea::make('keterangan')->label('Keterangan')->rows(2),
+                    ])
+                    ->action(function (Simpanan $r, array $data) {
+                        WadiahBonusService::post($r, (int) $data['jumlah'], Carbon::parse($data['tanggal']), $data['keterangan'] ?? null);
+                        Notification::make()->title('Bonus wadiah diposting')->success()->send();
+                    }),
                 Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
             ])
@@ -118,17 +148,17 @@ class SimpananResource extends Resource
     public static function getRelations(): array
     {
         return [
-            \App\Filament\Resources\SimpananResource\RelationManagers\TransaksiRelationManager::class,
+            TransaksiRelationManager::class,
         ];
     }
 
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListSimpanans::route('/'),
+            'index' => Pages\ListSimpanans::route('/'),
             'create' => Pages\CreateSimpanan::route('/create'),
-            'edit'   => Pages\EditSimpanan::route('/{record}/edit'),
-            'view'   => Pages\ViewSimpanan::route('/{record}'),
+            'edit' => Pages\EditSimpanan::route('/{record}/edit'),
+            'view' => Pages\ViewSimpanan::route('/{record}'),
         ];
     }
 }

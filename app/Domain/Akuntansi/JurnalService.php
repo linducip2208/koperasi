@@ -5,6 +5,7 @@ namespace App\Domain\Akuntansi;
 use App\Domain\Numbering\NumberingService;
 use App\Models\Jurnal;
 use App\Models\JurnalDetail;
+use App\Models\PeriodeAkuntansi;
 use App\Support\Tenant\CurrentTenant;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -14,8 +15,7 @@ class JurnalService
     /**
      * Buat jurnal otomatis dari transaksi.
      *
-     * @param string $keterangan
-     * @param array<int, array{coa_id:int, debit?:int, kredit?:int, keterangan?:string}> $details
+     * @param  array<int, array{coa_id:int, debit?:int, kredit?:int, keterangan?:string}>  $details
      * @param array{
      *   tanggal?: string,
      *   tipe?: string,
@@ -31,7 +31,7 @@ class JurnalService
             throw new InvalidArgumentException('Jurnal minimal 2 baris (debit & kredit).');
         }
 
-        $totalDebit  = (int) array_sum(array_column($details, 'debit'));
+        $totalDebit = (int) array_sum(array_column($details, 'debit'));
         $totalKredit = (int) array_sum(array_column($details, 'kredit'));
 
         if ($totalDebit !== $totalKredit) {
@@ -40,31 +40,32 @@ class JurnalService
 
         $tanggal = $opts['tanggal'] ?? now()->toDateString();
         self::assertPeriodOpen($tanggal);
+
         return DB::transaction(function () use ($keterangan, $details, $opts, $totalDebit, $totalKredit) {
             $jurnal = Jurnal::create([
-                'tenant_id'      => CurrentTenant::id(),
-                'cabang_id'      => $opts['cabang_id'] ?? auth()->user()?->cabang_id,
-                'nomor'          => NumberingService::next('jurnal', 'JU-', '{prefix}{ymd}-{seq:5}'),
-                'tanggal'        => $opts['tanggal'] ?? now()->toDateString(),
-                'tipe'           => $opts['tipe'] ?? 'otomatis',
+                'tenant_id' => CurrentTenant::id(),
+                'cabang_id' => $opts['cabang_id'] ?? auth()->user()?->cabang_id,
+                'nomor' => NumberingService::next('jurnal', 'JU-', '{prefix}{ymd}-{seq:5}'),
+                'tanggal' => $opts['tanggal'] ?? now()->toDateString(),
+                'tipe' => $opts['tipe'] ?? 'otomatis',
                 'referensi_type' => $opts['referensi_type'] ?? null,
-                'referensi_id'   => $opts['referensi_id'] ?? null,
-                'keterangan'     => $keterangan,
-                'total_debit'    => $totalDebit,
-                'total_kredit'   => $totalKredit,
-                'is_posted'      => $opts['auto_post'] ?? true,
-                'posted_at'      => ($opts['auto_post'] ?? true) ? now() : null,
-                'posted_by'      => ($opts['auto_post'] ?? true) ? auth()->id() : null,
-                'created_by'     => auth()->id(),
+                'referensi_id' => $opts['referensi_id'] ?? null,
+                'keterangan' => $keterangan,
+                'total_debit' => $totalDebit,
+                'total_kredit' => $totalKredit,
+                'is_posted' => $opts['auto_post'] ?? true,
+                'posted_at' => ($opts['auto_post'] ?? true) ? now() : null,
+                'posted_by' => ($opts['auto_post'] ?? true) ? auth()->id() : null,
+                'created_by' => auth()->id(),
             ]);
 
             foreach ($details as $d) {
                 JurnalDetail::create([
-                    'tenant_id'  => CurrentTenant::id(),
-                    'jurnal_id'  => $jurnal->id,
-                    'coa_id'     => $d['coa_id'],
-                    'debit'      => $d['debit']  ?? 0,
-                    'kredit'     => $d['kredit'] ?? 0,
+                    'tenant_id' => CurrentTenant::id(),
+                    'jurnal_id' => $jurnal->id,
+                    'coa_id' => $d['coa_id'],
+                    'debit' => $d['debit'] ?? 0,
+                    'kredit' => $d['kredit'] ?? 0,
                     'keterangan' => $d['keterangan'] ?? null,
                 ]);
             }
@@ -138,7 +139,7 @@ class JurnalService
     /** Periode akuntansi closed → tolak tulis/posting. */
     public static function isPeriodClosed(string $tanggal): bool
     {
-        return \App\Models\PeriodeAkuntansi::where('status', 'closed')
+        return PeriodeAkuntansi::where('status', 'closed')
             ->whereDate('tanggal_mulai', '<=', $tanggal)
             ->whereDate('tanggal_akhir', '>=', $tanggal)
             ->exists();

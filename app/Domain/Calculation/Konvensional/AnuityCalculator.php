@@ -31,20 +31,20 @@ class AnuityCalculator implements InterestCalculator
 
             $schedule[] = [
                 'angsuran_ke' => $i,
-                'pokok'       => $thisPokok,
-                'margin'      => $bunga,
-                'total'       => $thisTotal,
+                'pokok' => $thisPokok,
+                'margin' => $bunga,
+                'total' => $thisTotal,
                 'saldo_pokok' => max(0, $sisa),
             ];
-            $totalPokok  += $thisPokok;
+            $totalPokok += $thisPokok;
             $totalMargin += $bunga;
         }
 
         return [
-            'total_pokok'  => $totalPokok,
+            'total_pokok' => $totalPokok,
             'total_margin' => $totalMargin,
-            'total_bayar'  => $totalPokok + $totalMargin,
-            'schedule'     => $schedule,
+            'total_bayar' => $totalPokok + $totalMargin,
+            'schedule' => $schedule,
         ];
     }
 

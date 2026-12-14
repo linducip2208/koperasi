@@ -13,7 +13,7 @@ class PaymentManager
     /**
      * Buat sesi pembayaran via provider yang user pilih.
      *
-     * @param array{amount:int, order_id:string, customer_name:string, customer_phone:string, description:string, callback_url:string, redirect_url:string} $payload
+     * @param  array{amount:int, order_id:string, customer_name:string, customer_phone:string, description:string, callback_url:string, redirect_url:string}  $payload
      * @return array{payment_url:string, payment_id:string, raw:array}
      */
     public function createSession(PaymentProvider $provider, array $payload): array
@@ -29,8 +29,8 @@ class PaymentManager
     public static function availableFormats(): array
     {
         return [
-            'redirect'        => 'Redirect-based (Midtrans Snap, Xendit, DOKU, Tripay, iPaymu, Faspay, …)',
-            'qris'            => 'QRIS / Dynamic QR (LinkAja, Dana, OVO QRIS, NobuPay, …)',
+            'redirect' => 'Redirect-based (Midtrans Snap, Xendit, DOKU, Tripay, iPaymu, Faspay, …)',
+            'qris' => 'QRIS / Dynamic QR (LinkAja, Dana, OVO QRIS, NobuPay, …)',
             'virtual_account' => 'Virtual Account Bank (BCA/Mandiri/BNI/BRI/Permata via gateway)',
         ];
     }
@@ -38,8 +38,8 @@ class PaymentManager
     private function adapterFor(string $format): PaymentAdapter
     {
         return match ($format) {
-            'redirect'        => new RedirectFormatAdapter,
-            'qris'            => new QrFormatAdapter,
+            'redirect' => new RedirectFormatAdapter,
+            'qris' => new QrFormatAdapter,
             'virtual_account' => new VirtualAccountFormatAdapter,
             default => throw new InvalidArgumentException("Format '{$format}' tidak didukung."),
         };

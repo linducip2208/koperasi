@@ -23,6 +23,6 @@ class TenantScope implements Scope
 {
     public function apply(Builder $builder, $model): void
     {
-        $builder->where($model->getTable() . '.tenant_id', CurrentTenant::id());
+        $builder->where($model->getTable().'.tenant_id', CurrentTenant::id());
     }
 }

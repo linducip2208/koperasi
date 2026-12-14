@@ -17,11 +17,18 @@ class TagihanMaster extends Model
     ];
 
     protected $casts = [
-        'nominal'              => 'integer',
+        'nominal' => 'integer',
         'auto_potong_simpanan' => 'boolean',
-        'aktif'                => 'boolean',
+        'aktif' => 'boolean',
     ];
 
-    public function coa()     { return $this->belongsTo(Coa::class); }
-    public function tagihan() { return $this->hasMany(Tagihan::class, 'master_id'); }
+    public function coa()
+    {
+        return $this->belongsTo(Coa::class);
+    }
+
+    public function tagihan()
+    {
+        return $this->hasMany(Tagihan::class, 'master_id');
+    }
 }

@@ -19,12 +19,12 @@ class Coa extends Model
     ];
 
     protected $casts = [
-        'is_kas'      => 'boolean',
-        'is_bank'     => 'boolean',
+        'is_kas' => 'boolean',
+        'is_bank' => 'boolean',
         'is_postable' => 'boolean',
-        'is_aktif'    => 'boolean',
-        'saldo_awal'  => 'integer',
-        'meta'        => 'array',
+        'is_aktif' => 'boolean',
+        'saldo_awal' => 'integer',
+        'meta' => 'array',
     ];
 
     public function parent()
@@ -52,7 +52,7 @@ class Coa extends Model
                 }
             });
 
-        $debit  = (int) $query->sum('debit');
+        $debit = (int) $query->sum('debit');
         $kredit = (int) $query->sum('kredit');
 
         return $this->saldo_normal === 'debit'

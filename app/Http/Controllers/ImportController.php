@@ -75,16 +75,19 @@ class ImportController extends Controller
         if (count($result['valid']) > 1000) {
             $batch->update(['status' => 'importing']);
             ProcessImport::dispatch($batch->id);
+
             return back()->with('success', 'Import besar dijalankan via queue. Pantau di history.');
         }
 
         ImportEngine::import($batch, $result['valid']);
+
         return back()->with('success', "Import selesai: {$batch->imported_rows} baris masuk.");
     }
 
     public function errorFile(ImportBatch $batch)
     {
         abort_unless($batch->error_file && Storage::disk('local')->exists($batch->error_file), 404);
+
         return Storage::disk('local')->download($batch->error_file);
     }
 
@@ -92,6 +95,8 @@ class ImportController extends Controller
     {
         $financial = in_array($batch->tipe, ['simpanan_awal', 'pinjaman_awal'], true);
         $need = $financial ? 'reports.import_financial' : 'reports.import';
-        if (! auth()->user()->can($need)) abort(403, 'Tidak berhak import tipe ini.');
+        if (! auth()->user()->can($need)) {
+            abort(403, 'Tidak berhak import tipe ini.');
+        }
     }
 }

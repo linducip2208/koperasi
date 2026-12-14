@@ -8,7 +8,7 @@ use App\Models\Rat;
 use App\Models\RatKehadiran;
 use App\Models\RatVotingSuara;
 use App\Models\ShuPerhitungan;
-use App\Models\Tenant;
+use App\Support\CooperativeContext;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
@@ -90,7 +90,7 @@ class RatController extends Controller
         $data = [
             'rat' => $rat,
             'tahun' => $tahun,
-            'tenant' => \App\Support\CooperativeContext::current(),
+            'tenant' => CooperativeContext::current(),
             'cabang' => null,
             'neraca' => $neraca,
             'labaRugi' => $labaRugi,

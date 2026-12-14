@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Numbering\NumberingService;
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\ProcurementResource\Pages;
 use App\Models\Procurement;
 use App\Models\TokoSupplier;
@@ -12,17 +14,21 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class ProcurementResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'procurement';
 
     protected static ?string $model = Procurement::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-shopping-cart';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Pengadaan';
+
     protected static ?int $navigationSort = 40;
 
     public static function form(Form $form): Form
@@ -30,7 +36,7 @@ class ProcurementResource extends Resource
         return $form->schema([
             Forms\Components\Grid::make(2)->schema([
                 Forms\Components\TextInput::make('nomor')->label('Nomor PR')
-                    ->default(fn () => \App\Domain\Numbering\NumberingService::next('procurement', 'PR-', '{prefix}{ymd}-{seq:4}'))
+                    ->default(fn () => NumberingService::next('procurement', 'PR-', '{prefix}{ymd}-{seq:4}'))
                     ->required()->unique(ignoreRecord: true),
                 Forms\Components\TextInput::make('judul')->label('Judul')->required()->columnSpanFull(),
                 Forms\Components\Textarea::make('deskripsi')->label('Deskripsi')->rows(2)->columnSpanFull(),

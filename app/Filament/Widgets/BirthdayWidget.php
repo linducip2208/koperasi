@@ -3,14 +3,16 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Anggota;
-use App\Filament\Widgets\DashboardWidgetFilter;
 use Filament\Widgets\Widget;
 
 class BirthdayWidget extends Widget
 {
     use DashboardWidgetFilter;
+
     protected static ?int $sort = 7;
+
     protected int|string|array $columnSpan = 1;
+
     protected static string $view = 'filament.widgets.birthday';
 
     public function getViewData(): array
@@ -30,7 +32,7 @@ class BirthdayWidget extends Widget
             ->count();
 
         return [
-            'birthdays'  => $birthdays,
+            'birthdays' => $birthdays,
             'totalMonth' => Anggota::where('status', 'aktif')
                 ->whereNotNull('tanggal_lahir')
                 ->whereMonth('tanggal_lahir', $month)

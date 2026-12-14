@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\HtmlSanitizer;
 use App\Support\Tenant\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,6 +22,6 @@ class NotifikasiTemplate extends Model
     protected static function booted(): void
     {
         // Body template dirender {!! !!} di email — sanitasi saat simpan.
-        static::saving(fn ($m) => $m->body = \App\Support\HtmlSanitizer::clean($m->body));
+        static::saving(fn ($m) => $m->body = HtmlSanitizer::clean($m->body));
     }
 }

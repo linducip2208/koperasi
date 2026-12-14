@@ -5,8 +5,8 @@ namespace App\Filament\Resources\TokoPenjualanResource\Pages;
 use App\Domain\Numbering\NumberingService;
 use App\Domain\Toko\PosService;
 use App\Filament\Resources\TokoPenjualanResource;
-use Filament\Resources\Pages\CreateRecord;
 use Filament\Notifications\Notification;
+use Filament\Resources\Pages\CreateRecord;
 
 class CreateTokoPenjualan extends CreateRecord
 {

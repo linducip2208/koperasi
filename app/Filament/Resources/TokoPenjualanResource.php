@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\TokoPenjualanResource\Pages;
 use App\Filament\Concerns\HasRoleAccess;
+use App\Filament\Resources\TokoPenjualanResource\Pages;
 use App\Models\Anggota;
 use App\Models\Cabang;
 use App\Models\Kas;
@@ -21,15 +21,21 @@ use Filament\Tables\Table;
 class TokoPenjualanResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'pos';
 
     protected static ?string $model = TokoPenjualan::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-shopping-cart';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Penjualan (POS)';
+
     protected static ?string $modelLabel = 'Transaksi Penjualan';
+
     protected static ?string $pluralModelLabel = 'Transaksi Penjualan';
+
     protected static ?int $navigationSort = 25;
 
     public static function form(Form $form): Form

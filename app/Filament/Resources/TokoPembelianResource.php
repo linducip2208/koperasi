@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\TokoPembelianResource\Pages;
 use App\Filament\Concerns\HasRoleAccess;
+use App\Filament\Resources\TokoPembelianResource\Pages;
 use App\Models\Cabang;
 use App\Models\TokoPembelian;
 use App\Models\TokoSupplier;
@@ -18,14 +18,21 @@ use Filament\Tables\Table;
 class TokoPembelianResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'pos';
 
     protected static ?string $model = TokoPembelian::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-archive-box-arrow-down';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Pembelian Barang';
+
     protected static ?string $modelLabel = 'Pembelian';
+
     protected static ?string $pluralModelLabel = 'Pembelian';
+
     protected static ?int $navigationSort = 26;
 
     public static function form(Form $form): Form
@@ -89,9 +96,9 @@ class TokoPembelianResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListTokoPembelians::route('/'),
+            'index' => Pages\ListTokoPembelians::route('/'),
             'create' => Pages\CreateTokoPembelian::route('/create'),
-            'edit'   => Pages\EditTokoPembelian::route('/{record}/edit'),
+            'edit' => Pages\EditTokoPembelian::route('/{record}/edit'),
         ];
     }
 }

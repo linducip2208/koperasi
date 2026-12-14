@@ -5,11 +5,11 @@ namespace App\Console\Commands;
 use App\Domain\Pinjaman\PinjamanService;
 use App\Models\Pinjaman;
 use Illuminate\Console\Command;
-use Illuminate\Support\Carbon;
 
 class GenerateDenda extends Command
 {
     protected $signature = 'koperasi:generate-denda';
+
     protected $description = 'Hitung & generate denda pinjaman terlambat (alias konsisten ke PinjamanService)';
 
     public function handle(): int
@@ -29,6 +29,7 @@ class GenerateDenda extends Command
         }
 
         $this->info("Updated denda untuk {$count} pinjaman.");
+
         return self::SUCCESS;
     }
 }

@@ -17,7 +17,10 @@ class RatVotingSuara extends Model
             ->logOnly(['voting_id', 'anggota_id'])
             ->dontSubmitEmptyLogs()
             ->useLogName('rat_suara');
-    }    protected $table = 'rat_voting_suara';
+    }
+
+    protected $table = 'rat_voting_suara';
+
     protected $guarded = ['id'];
 
     public function voting()

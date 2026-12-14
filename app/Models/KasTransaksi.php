@@ -21,7 +21,7 @@ class KasTransaksi extends Model
 
     protected $casts = [
         'tanggal' => 'date',
-        'jumlah'  => 'integer',
+        'jumlah' => 'integer',
     ];
 
     public function kas()

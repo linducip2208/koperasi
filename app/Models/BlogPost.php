@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\HtmlSanitizer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -17,7 +18,7 @@ class BlogPost extends Model
     protected static function booted(): void
     {
         // Anti stored-XSS: konten blog dirender dengan {!! !!} di show.blade.php.
-        static::saving(fn ($m) => $m->content = \App\Support\HtmlSanitizer::clean($m->content));
+        static::saving(fn ($m) => $m->content = HtmlSanitizer::clean($m->content));
     }
 
     public function category()

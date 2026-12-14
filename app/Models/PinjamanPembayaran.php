@@ -22,14 +22,14 @@ class PinjamanPembayaran extends Model
     ];
 
     protected $casts = [
-        'tanggal'         => 'date',
-        'total_bayar'     => 'integer',
-        'alokasi_pokok'   => 'integer',
-        'alokasi_margin'  => 'integer',
-        'alokasi_denda'   => 'integer',
-        'alokasi_admin'   => 'integer',
+        'tanggal' => 'date',
+        'total_bayar' => 'integer',
+        'alokasi_pokok' => 'integer',
+        'alokasi_margin' => 'integer',
+        'alokasi_denda' => 'integer',
+        'alokasi_admin' => 'integer',
         'alokasi_titipan' => 'integer',
-        'verified_at'     => 'datetime',
+        'verified_at' => 'datetime',
     ];
 
     protected static function booted(): void

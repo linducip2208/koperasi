@@ -2,7 +2,9 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 return new class extends Migration
 {
@@ -16,15 +18,15 @@ return new class extends Migration
             });
 
             // Backfill: slug dari nama untuk provider yang sudah ada.
-            $providers = \Illuminate\Support\Facades\DB::table('payment_providers')->get(['id', 'nama']);
+            $providers = DB::table('payment_providers')->get(['id', 'nama']);
             foreach ($providers as $p) {
-                $kode = \Illuminate\Support\Str::slug($p->nama ?: ('provider-'.$p->id), '-');
+                $kode = Str::slug($p->nama ?: ('provider-'.$p->id), '-');
                 $i = 0;
                 $candidate = $kode;
-                while (\Illuminate\Support\Facades\DB::table('payment_providers')->where('kode', $candidate)->exists()) {
+                while (DB::table('payment_providers')->where('kode', $candidate)->exists()) {
                     $candidate = $kode.'-'.(++$i);
                 }
-                \Illuminate\Support\Facades\DB::table('payment_providers')->where('id', $p->id)->update(['kode' => $candidate]);
+                DB::table('payment_providers')->where('id', $p->id)->update(['kode' => $candidate]);
             }
         }
 

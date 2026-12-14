@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Concerns\HasTranslatedNav;
+use App\Models\SavedReport;
 use App\Reports\ReportRegistry;
 use Filament\Pages\Page;
 
@@ -13,16 +14,23 @@ class ReportCenterPage extends Page
     use HasTranslatedNav;
 
     protected static ?string $permissionModule = 'laporan';
+
     protected static ?string $navKey = 'Report Center';
+
     protected static ?string $navigationIcon = 'heroicon-o-chart-bar-square';
+
     protected static ?string $navigationGroup = 'REPORTS';
+
     protected static ?string $navigationLabel = 'Report Center';
+
     protected static ?string $title = 'Report Center';
+
     protected static ?int $navigationSort = 50;
 
     protected static string $view = 'filament.pages.report-center';
 
     public string $q = '';
+
     public string $cat = '';
 
     public function getViewData(): array
@@ -30,12 +38,17 @@ class ReportCenterPage extends Page
         $defs = ReportRegistry::all();
         $q = strtolower(trim($this->q));
         $filtered = array_filter($defs, function ($d) use ($q) {
-            if ($this->cat && $d->category() !== $this->cat) return false;
-            if (! $q) return true;
+            if ($this->cat && $d->category() !== $this->cat) {
+                return false;
+            }
+            if (! $q) {
+                return true;
+            }
+
             return str_contains(strtolower($d->name().' '.$d->description().' '.$d->key()), $q);
         });
-        $favorites = \App\Models\SavedReport::where('user_id', auth()->id())->where('is_favorite', true)->pluck('report_key')->all();
-        $recent = \App\Models\SavedReport::where('user_id', auth()->id())->orderByDesc('last_run_at')->limit(5)->get();
+        $favorites = SavedReport::where('user_id', auth()->id())->where('is_favorite', true)->pluck('report_key')->all();
+        $recent = SavedReport::where('user_id', auth()->id())->orderByDesc('last_run_at')->limit(5)->get();
 
         return [
             'categories' => ReportRegistry::categories(),
@@ -48,7 +61,7 @@ class ReportCenterPage extends Page
 
     public function toggleFavorite(string $key): void
     {
-        $rec = \App\Models\SavedReport::firstOrCreate(
+        $rec = SavedReport::firstOrCreate(
             ['user_id' => auth()->id(), 'report_key' => $key],
             ['name' => ReportRegistry::find($key)?->name() ?? $key, 'params' => []]
         );

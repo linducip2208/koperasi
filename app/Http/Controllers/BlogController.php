@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\BlogCategory;
 use App\Models\BlogPost;
+use Illuminate\Support\Str;
 
 class BlogController extends Controller
 {
@@ -22,14 +23,14 @@ class BlogController extends Controller
 
         $jsonLd = json_encode([
             '@context' => 'https://schema.org',
-            '@type'    => 'Blog',
-            'name'     => 'Blog KoperasiApp',
-            'url'      => url('/blog'),
+            '@type' => 'Blog',
+            'name' => 'Blog KoperasiApp',
+            'url' => url('/blog'),
             'description' => $seoDescription,
             'blogPost' => $posts->map(fn ($p) => [
                 '@type' => 'BlogPosting',
                 'headline' => $p->title,
-                'url' => url('/blog/' . $p->slug),
+                'url' => url('/blog/'.$p->slug),
                 'datePublished' => optional($p->published_at)->toIso8601String(),
                 'dateModified' => $p->updated_at->toIso8601String(),
             ])->toArray(),
@@ -53,18 +54,18 @@ class BlogController extends Controller
             ->get();
 
         $seoTitle = $post->meta_title ?: $post->title;
-        $seoDescription = $post->meta_description ?: ($post->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($post->content ?? ''), 155));
+        $seoDescription = $post->meta_description ?: ($post->excerpt ?: Str::limit(strip_tags($post->content ?? ''), 155));
 
         $jsonLd = json_encode([
-            '@context'      => 'https://schema.org',
-            '@type'         => 'Article',
-            'headline'      => $post->title,
-            'description'   => strip_tags($post->excerpt ?? ''),
-            'image'         => $post->featured_image ? asset('storage/' . $post->featured_image) : null,
+            '@context' => 'https://schema.org',
+            '@type' => 'Article',
+            'headline' => $post->title,
+            'description' => strip_tags($post->excerpt ?? ''),
+            'image' => $post->featured_image ? asset('storage/'.$post->featured_image) : null,
             'datePublished' => optional($post->published_at)->toIso8601String(),
-            'dateModified'  => $post->updated_at->toIso8601String(),
-            'author'        => ['@type' => 'Person', 'name' => $post->author?->name ?? 'KoperasiApp'],
-            'publisher'     => ['@type' => 'Organization', 'name' => 'KoperasiApp'],
+            'dateModified' => $post->updated_at->toIso8601String(),
+            'author' => ['@type' => 'Person', 'name' => $post->author?->name ?? 'KoperasiApp'],
+            'publisher' => ['@type' => 'Organization', 'name' => 'KoperasiApp'],
             'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => url()->current()],
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
@@ -90,9 +91,9 @@ class BlogController extends Controller
 
         $jsonLd = json_encode([
             '@context' => 'https://schema.org',
-            '@type'    => 'Blog',
-            'name'     => "Blog KoperasiApp — {$category->name}",
-            'url'      => url('/blog/category/' . $slug),
+            '@type' => 'Blog',
+            'name' => "Blog KoperasiApp — {$category->name}",
+            'url' => url('/blog/category/'.$slug),
             'description' => $seoDescription,
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 

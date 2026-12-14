@@ -20,16 +20,23 @@ class CreditScoringPage extends Page implements HasForms
     use InteractsWithForms;
 
     protected static ?string $permissionModule = 'pinjaman';
+
     protected static ?string $navKey = 'Credit Scoring';
+
     protected static ?string $navigationIcon = 'heroicon-o-star';
+
     protected static ?string $navigationGroup = 'OPERASIONAL';
+
     protected static ?string $navigationLabel = 'Credit Scoring';
+
     protected static ?string $title = 'Credit Scoring';
+
     protected static ?int $navigationSort = 21;
 
     protected static string $view = 'filament.pages.credit-scoring';
 
     public ?array $data = [];
+
     public ?array $hasil = null;
 
     public function mount(): void

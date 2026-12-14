@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\NotifikasiTemplateResource\Pages;
 use App\Models\NotifikasiTemplate;
 use Filament\Forms;
@@ -9,18 +10,25 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class NotifikasiTemplateResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'setting';
+
     protected static ?string $model = NotifikasiTemplate::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-envelope-open';
+
     protected static ?string $navigationGroup = 'SYSTEM';
+
     protected static ?string $navigationLabel = 'Template Notifikasi';
+
     protected static ?string $modelLabel = 'Template';
+
     protected static ?string $pluralModelLabel = 'Template Notifikasi';
+
     protected static ?int $navigationSort = 92;
 
     public static function form(Form $form): Form
@@ -31,15 +39,15 @@ class NotifikasiTemplateResource extends Resource
                     Forms\Components\TextInput::make('kode')->required()->maxLength(50)->placeholder('mis. setoran_berhasil'),
                     Forms\Components\TextInput::make('nama')->required()->maxLength(255)->placeholder('Setoran Berhasil'),
                     Forms\Components\Select::make('event')->required()->options([
-                        'setoran_simpanan'   => 'Setoran Simpanan',
+                        'setoran_simpanan' => 'Setoran Simpanan',
                         'penarikan_simpanan' => 'Penarikan Simpanan',
                         'pencairan_pinjaman' => 'Pencairan Pinjaman',
-                        'cicilan_diterima'   => 'Cicilan Diterima',
-                        'cicilan_jatuh_tempo'=> 'Reminder Cicilan Jatuh Tempo',
-                        'undangan_rat'       => 'Undangan RAT',
-                        'pengumuman'         => 'Pengumuman Umum',
-                        'shu_distribusi'     => 'Pembagian SHU',
-                        'ulang_tahun'        => 'Ucapan Ulang Tahun',
+                        'cicilan_diterima' => 'Cicilan Diterima',
+                        'cicilan_jatuh_tempo' => 'Reminder Cicilan Jatuh Tempo',
+                        'undangan_rat' => 'Undangan RAT',
+                        'pengumuman' => 'Pengumuman Umum',
+                        'shu_distribusi' => 'Pembagian SHU',
+                        'ulang_tahun' => 'Ucapan Ulang Tahun',
                     ]),
                     Forms\Components\Select::make('channel')->required()->options([
                         'whatsapp' => 'WhatsApp', 'email' => 'Email', 'sms' => 'SMS', 'push' => 'Push Notification',
@@ -82,9 +90,9 @@ class NotifikasiTemplateResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListNotifikasiTemplates::route('/'),
+            'index' => Pages\ListNotifikasiTemplates::route('/'),
             'create' => Pages\CreateNotifikasiTemplate::route('/create'),
-            'edit'   => Pages\EditNotifikasiTemplate::route('/{record}/edit'),
+            'edit' => Pages\EditNotifikasiTemplate::route('/{record}/edit'),
         ];
     }
 }

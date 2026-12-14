@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Domain\Notifikasi\NotifikasiService;
 use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Concerns\HasTranslatedNav;
 use App\Models\CollectionFollowup;
@@ -15,8 +16,8 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Tables;
-use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 
 class CollectionCenterPage extends Page implements HasTable
@@ -26,11 +27,17 @@ class CollectionCenterPage extends Page implements HasTable
     use InteractsWithTable;
 
     protected static ?string $permissionModule = 'pinjaman';
+
     protected static ?string $navKey = 'Collection Center';
+
     protected static ?string $navigationIcon = 'heroicon-o-phone';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Collection Center';
+
     protected static ?string $title = 'Collection Center';
+
     protected static ?int $navigationSort = 30;
 
     protected static string $view = 'filament.pages.collection-center';
@@ -96,7 +103,7 @@ class CollectionCenterPage extends Page implements HasTable
                     ->requiresConfirmation()
                     ->action(function ($record) {
                         $jadwal = $record->jadwal()->whereIn('status', ['jatuh_tempo', 'telat'])->orderBy('angsuran_ke')->first();
-                        \App\Domain\Notifikasi\NotifikasiService::reminderAngsuran($record->anggota, [
+                        NotifikasiService::reminderAngsuran($record->anggota, [
                             'nomor_akad' => $record->nomor_akad,
                             'jumlah' => $jadwal?->total_angsuran ?? 0,
                             'jatuh_tempo' => $jadwal?->tanggal_jatuh_tempo?->format('d M Y') ?? '-',
@@ -114,16 +121,21 @@ class CollectionCenterPage extends Page implements HasTable
 
     protected function applyBucket($q, ?string $bucket)
     {
-        if (! $bucket || $bucket === 'all') return $q;
+        if (! $bucket || $bucket === 'all') {
+            return $q;
+        }
         if ($bucket === 'today') {
             return $q->whereHas('jadwal', fn ($j) => $j->whereDate('tanggal_jatuh_tempo', now()->toDateString())->whereIn('status', ['belum_jatuh_tempo', 'jatuh_tempo']));
         }
-        if ($bucket === 'overdue') return $q->where('tunggakan_hari', '>', 0);
+        if ($bucket === 'overdue') {
+            return $q->where('tunggakan_hari', '>', 0);
+        }
         [$min, $max] = match ($bucket) {
             'd1_7' => [1, 7], 'd8_30' => [8, 30], 'd31_60' => [31, 60],
             'd61_90' => [61, 90], 'd91_180' => [91, 180], 'd180' => [181, 99999],
             default => [0, 0],
         };
+
         return $q->whereBetween('tunggakan_hari', [$min, $max]);
     }
 
@@ -132,6 +144,7 @@ class CollectionCenterPage extends Page implements HasTable
         $perf = User::role('kolektor')->withCount(['followups' => fn ($q) => $q->whereMonth('created_at', now()->month)])->get()
             ->map(fn ($u) => ['nama' => $u->name, 'followup' => $u->followups_count,
                 'assigned' => Pinjaman::where('kolektor_id', $u->id)->whereIn('status', ['aktif', 'macet'])->count()])->all();
+
         return ['performance' => $perf];
     }
 }

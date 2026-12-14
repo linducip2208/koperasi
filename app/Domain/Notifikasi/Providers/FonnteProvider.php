@@ -9,7 +9,10 @@ class FonnteProvider implements WhatsAppProviderInterface
 {
     public function __construct(private string $token) {}
 
-    public function name(): string { return 'fonnte'; }
+    public function name(): string
+    {
+        return 'fonnte';
+    }
 
     public function send(string $phone, string $message): bool
     {

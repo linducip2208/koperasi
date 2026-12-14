@@ -3,7 +3,6 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Pinjaman;
-use App\Filament\Widgets\DashboardWidgetFilter;
 use Filament\Widgets\Widget;
 
 class PendingApprovalsWidget extends Widget
@@ -11,7 +10,9 @@ class PendingApprovalsWidget extends Widget
     use DashboardWidgetFilter;
 
     protected static ?int $sort = 4;
+
     protected int|string|array $columnSpan = 1;
+
     protected static string $view = 'filament.widgets.pending-approvals';
 
     public function getViewData(): array
@@ -23,7 +24,7 @@ class PendingApprovalsWidget extends Widget
             ->get();
 
         return [
-            'pengajuan'  => $pengajuan,
+            'pengajuan' => $pengajuan,
             'totalCount' => Pinjaman::where('status', 'pengajuan')->count(),
             'totalNilai' => (int) Pinjaman::where('status', 'pengajuan')->sum('plafon'),
         ];

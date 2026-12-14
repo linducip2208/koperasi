@@ -14,15 +14,15 @@ class DefaultTenantSeeder extends Seeder
         $tenant = Tenant::firstOrCreate(
             ['id' => 1],
             [
-                'nama'           => 'Koperasi Default',
+                'nama' => 'Koperasi Default',
                 'operation_mode' => 'dual',
-                'mata_uang'      => 'IDR',
-                'tahun_buku'     => (int) date('Y'),
-                'status'         => 'aktif',
-                'plan'           => 'enterprise',
-                'alamat'         => 'Jl. Contoh No. 1, Jakarta',
-                'telp'           => '021-1234567',
-                'email'          => 'admin@koperasi.local',
+                'mata_uang' => 'IDR',
+                'tahun_buku' => (int) date('Y'),
+                'status' => 'aktif',
+                'plan' => 'enterprise',
+                'alamat' => 'Jl. Contoh No. 1, Jakarta',
+                'telp' => '021-1234567',
+                'email' => 'admin@koperasi.local',
             ]
         );
 
@@ -32,9 +32,9 @@ class DefaultTenantSeeder extends Seeder
             ['kode' => 'KP01'],
             [
                 'tenant_id' => $tenant->id,
-                'nama'      => 'Kantor Pusat',
-                'tipe'      => 'kantor_pusat',
-                'aktif'     => true,
+                'nama' => 'Kantor Pusat',
+                'tipe' => 'kantor_pusat',
+                'aktif' => true,
             ]
         );
     }

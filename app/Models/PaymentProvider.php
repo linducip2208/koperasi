@@ -15,8 +15,8 @@ class PaymentProvider extends Model
 
     protected $casts = [
         'extra_headers' => 'array',
-        'is_sandbox'    => 'boolean',
-        'aktif'         => 'boolean',
+        'is_sandbox' => 'boolean',
+        'aktif' => 'boolean',
     ];
 
     /** Virtual attribute — never persisted to DB column. */
@@ -27,9 +27,14 @@ class PaymentProvider extends Model
 
     public function getApiKeyAttribute(): ?string
     {
-        if (empty($this->api_key_encrypted)) return null;
-        try { return Crypt::decryptString($this->api_key_encrypted); }
-        catch (\Throwable) { return null; }
+        if (empty($this->api_key_encrypted)) {
+            return null;
+        }
+        try {
+            return Crypt::decryptString($this->api_key_encrypted);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /** Hide raw encrypted blob from JSON output. */

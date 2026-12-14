@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\BlogCategory;
+use App\Models\BlogPost;
+use Illuminate\Support\Facades\Cache;
 
 class LandingController extends Controller
 {
@@ -12,7 +14,7 @@ class LandingController extends Controller
     }
 
     /* ------------------------------------------------------------------ */
-    /*  Sitemap Engine                                                     */
+    /*  Sitemap Engine */
     /* ------------------------------------------------------------------ */
 
     private function buildAllUrls(): array
@@ -50,7 +52,9 @@ class LandingController extends Controller
         // Alternatives & Compare
         $brandSlug = 'koperasi-app';
         foreach (config('pseo.competitors', []) as $v) {
-            if ($v['slug'] === $brandSlug) continue;
+            if ($v['slug'] === $brandSlug) {
+                continue;
+            }
             $add("{$base}/alternatif-{$v['slug']}", 'monthly', '0.6');
             $add("{$base}/bandingkan/{$brandSlug}-vs-{$v['slug']}", 'monthly', '0.6');
         }
@@ -69,10 +73,10 @@ class LandingController extends Controller
 
         // Blog
         $add("{$base}/blog", 'weekly', '0.8');
-        foreach (\App\Models\BlogCategory::all() as $cat) {
+        foreach (BlogCategory::all() as $cat) {
             $add("{$base}/blog/category/{$cat->slug}", 'weekly', '0.6');
         }
-        foreach (\App\Models\BlogPost::where('is_published', true)->where('published_at', '<=', now())->get() as $post) {
+        foreach (BlogPost::where('is_published', true)->where('published_at', '<=', now())->get() as $post) {
             $add("{$base}/blog/{$post->slug}", 'monthly', '0.7');
         }
 
@@ -94,7 +98,7 @@ class LandingController extends Controller
         foreach (config('pseo.pseo-source-features', []) as $f) {
             $add("{$base}/aplikasi-koperasi-{$f}", 'monthly', '0.6');
         }
-        foreach (array_keys(\App\Http\Controllers\SourceCodeSeoController::crossSellApps()) as $app) {
+        foreach (array_keys(SourceCodeSeoController::crossSellApps()) as $app) {
             $add("{$base}/beli-aplikasi-{$app}", 'monthly', '0.5');
         }
         foreach (config('pseo.kota', []) as $kota) {
@@ -141,12 +145,13 @@ class LandingController extends Controller
     private function renderSitemapXml(array $urls): string
     {
         $now = now()->toIso8601String();
-        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
         foreach ($urls as $u) {
             $xml .= "  <url>\n    <loc>{$u['loc']}</loc>\n    <lastmod>{$now}</lastmod>\n    <changefreq>{$u['changefreq']}</changefreq>\n    <priority>{$u['priority']}</priority>\n  </url>\n";
         }
         $xml .= '</urlset>';
+
         return $xml;
     }
 
@@ -154,24 +159,25 @@ class LandingController extends Controller
     {
         $now = now()->toIso8601String();
         $base = rtrim(config('app.url'), '/');
-        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-        $xml .= '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
+        $xml .= '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
         foreach ($chunks as $i => $chunk) {
             $n = $i + 1;
             $xml .= "  <sitemap>\n    <loc>{$base}/sitemap{$n}.xml</loc>\n    <lastmod>{$now}</lastmod>\n  </sitemap>\n";
         }
         $xml .= '</sitemapindex>';
+
         return $xml;
     }
 
     /* ------------------------------------------------------------------ */
-    /*  Sitemap Routes                                                     */
+    /*  Sitemap Routes */
     /* ------------------------------------------------------------------ */
 
     public function sitemap()
     {
         $cacheKey = 'sitemap-index';
-        $cached = \Illuminate\Support\Facades\Cache::get($cacheKey);
+        $cached = Cache::get($cacheKey);
         if ($cached) {
             return response($cached, 200, ['Content-Type' => 'application/xml; charset=utf-8']);
         }
@@ -181,7 +187,7 @@ class LandingController extends Controller
         $chunks = array_chunk($allUrls, 35000);
 
         $xml = $this->renderSitemapIndex($chunks, count($allUrls));
-        \Illuminate\Support\Facades\Cache::put($cacheKey, $xml, now()->addHours(24));
+        Cache::put($cacheKey, $xml, now()->addHours(24));
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=utf-8']);
     }
@@ -190,7 +196,7 @@ class LandingController extends Controller
     {
         $n = (int) $id;
         $cacheKey = "sitemap-chunk-{$n}";
-        $cached = \Illuminate\Support\Facades\Cache::get($cacheKey);
+        $cached = Cache::get($cacheKey);
         if ($cached) {
             return response($cached, 200, ['Content-Type' => 'application/xml; charset=utf-8']);
         }
@@ -200,18 +206,18 @@ class LandingController extends Controller
         $chunks = array_chunk($allUrls, 35000);
         $index = $n - 1;
 
-        if (!isset($chunks[$index])) {
+        if (! isset($chunks[$index])) {
             abort(404);
         }
 
         $xml = $this->renderSitemapXml($chunks[$index]);
-        \Illuminate\Support\Facades\Cache::put($cacheKey, $xml, now()->addHours(12));
+        Cache::put($cacheKey, $xml, now()->addHours(12));
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=utf-8']);
     }
 
     /* ------------------------------------------------------------------ */
-    /*  Robots.txt                                                         */
+    /*  Robots.txt */
     /* ------------------------------------------------------------------ */
 
     public function robots()

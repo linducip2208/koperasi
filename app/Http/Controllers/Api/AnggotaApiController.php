@@ -4,8 +4,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Anggota;
+use App\Models\Pengumuman;
 use App\Models\Pinjaman;
+use App\Models\PinjamanPembayaran;
 use App\Models\Simpanan;
+use App\Models\SimpananTransaksi;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -19,12 +23,12 @@ class AnggotaApiController extends Controller
         return response()->json([
             'data' => [
                 'nomor_anggota' => $anggota->nomor_anggota,
-                'nama'          => $anggota->nama,
-                'email'         => $anggota->email,
-                'telp'          => $anggota->telp,
-                'foto'          => $anggota->foto_path,
-                'status'        => $anggota->status,
-                'kategori'      => $anggota->kategori,
+                'nama' => $anggota->nama,
+                'email' => $anggota->email,
+                'telp' => $anggota->telp,
+                'foto' => $anggota->foto_path,
+                'status' => $anggota->status,
+                'kategori' => $anggota->kategori,
                 'total_simpanan' => $anggota->totalSimpanan(),
             ],
         ]);
@@ -37,16 +41,16 @@ class AnggotaApiController extends Controller
 
         $simpanan = Simpanan::with('produk')->where('anggota_id', $anggota->id)->get()
             ->map(fn ($s) => [
-                'id'             => $s->id,
+                'id' => $s->id,
                 'nomor_rekening' => $s->nomor_rekening,
-                'produk'         => $s->produk?->nama,
-                'saldo'          => $s->saldo,
-                'saldo_blokir'   => $s->saldo_blokir,
-                'status'         => $s->status,
+                'produk' => $s->produk?->nama,
+                'saldo' => $s->saldo,
+                'saldo_blokir' => $s->saldo_blokir,
+                'status' => $s->status,
             ]);
 
         return response()->json([
-            'data'  => $simpanan,
+            'data' => $simpanan,
             'total' => $simpanan->sum('saldo'),
         ]);
     }
@@ -60,20 +64,20 @@ class AnggotaApiController extends Controller
             ->where('status', 'aktif')
             ->get()
             ->map(fn ($p) => [
-                'id'              => $p->id,
-                'nomor_akad'      => $p->nomor_akad,
-                'produk'          => $p->produk?->nama,
-                'plafon'          => $p->plafon,
-                'tenor'           => $p->tenor,
-                'saldo_pokok'     => $p->saldo_pokok,
-                'saldo_margin'    => $p->saldo_margin,
-                'tunggakan_hari'  => $p->tunggakan_hari,
-                'kolektabilitas'  => $p->kolektabilitas,
+                'id' => $p->id,
+                'nomor_akad' => $p->nomor_akad,
+                'produk' => $p->produk?->nama,
+                'plafon' => $p->plafon,
+                'tenor' => $p->tenor,
+                'saldo_pokok' => $p->saldo_pokok,
+                'saldo_margin' => $p->saldo_margin,
+                'tunggakan_hari' => $p->tunggakan_hari,
+                'kolektabilitas' => $p->kolektabilitas,
                 'jadwal_terdekat' => $p->jadwal->map(fn ($j) => [
-                    'angsuran_ke'         => $j->angsuran_ke,
+                    'angsuran_ke' => $j->angsuran_ke,
                     'tanggal_jatuh_tempo' => $j->tanggal_jatuh_tempo->format('Y-m-d'),
-                    'total_angsuran'      => $j->total_angsuran,
-                    'sisa'                => $j->sisa(),
+                    'total_angsuran' => $j->total_angsuran,
+                    'sisa' => $j->sisa(),
                 ]),
             ]);
 
@@ -86,12 +90,12 @@ class AnggotaApiController extends Controller
         $user = $request->user();
         $anggota = Anggota::where('user_id', $user->id)->firstOrFail();
 
-        $pengumuman = \App\Models\Pengumuman::published()->orderByDesc('published_at')->limit(10)->get()
+        $pengumuman = Pengumuman::published()->orderByDesc('published_at')->limit(10)->get()
             ->map(fn ($p) => ['tipe' => 'pengumuman', 'judul' => $p->judul, 'isi' => $p->isi, 'waktu' => $p->published_at]);
 
         $jatuhTempo = Pinjaman::with('jadwal')->where('anggota_id', $anggota->id)->where('status', 'aktif')->get()
             ->flatMap(fn ($p) => $p->jadwal->whereIn('status', ['belum_jatuh_tempo', 'jatuh_tempo'])
-                ->filter(fn ($j) => \Carbon\Carbon::parse($j->tanggal_jatuh_tempo)->between(now(), now()->addDays(7)))
+                ->filter(fn ($j) => Carbon::parse($j->tanggal_jatuh_tempo)->between(now(), now()->addDays(7)))
                 ->map(fn ($j) => ['tipe' => 'angsuran', 'judul' => "Angsuran {$p->nomor_akad} jatuh tempo",
                     'isi' => 'Rp '.number_format($j->total_angsuran, 0, ',', '.').' pada '.$j->tanggal_jatuh_tempo->format('d M Y'),
                     'waktu' => $j->tanggal_jatuh_tempo]));
@@ -106,13 +110,13 @@ class AnggotaApiController extends Controller
         $anggota = Anggota::where('user_id', $user->id)->firstOrFail();
         $perPage = min(100, max(10, (int) $request->input('per_page', 20)));
 
-        $simpananIds = \App\Models\Simpanan::where('anggota_id', $anggota->id)->pluck('id');
+        $simpananIds = Simpanan::where('anggota_id', $anggota->id)->pluck('id');
         $pinjamanIds = Pinjaman::where('anggota_id', $anggota->id)->pluck('id');
 
-        $simpananTrx = \App\Models\SimpananTransaksi::whereIn('simpanan_id', $simpananIds)
+        $simpananTrx = SimpananTransaksi::whereIn('simpanan_id', $simpananIds)
             ->select('id', 'tanggal', 'jenis', 'jumlah', 'keterangan')
             ->selectRaw("'simpanan' as kategori");
-        $pinjamanTrx = \App\Models\PinjamanPembayaran::whereIn('pinjaman_id', $pinjamanIds)
+        $pinjamanTrx = PinjamanPembayaran::whereIn('pinjaman_id', $pinjamanIds)
             ->where('status', 'disetujui')
             ->select('id', 'tanggal', 'jenis', 'total_bayar as jumlah', 'keterangan')
             ->selectRaw("'pinjaman' as kategori");

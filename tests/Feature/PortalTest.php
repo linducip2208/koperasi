@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Anggota;
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -16,19 +17,19 @@ class PortalTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->tenantId = \App\Models\Tenant::create([
-            'nama'       => 'Test Koperasi',
-            'email'      => 'test@koperasi.local',
-            'status'     => 'aktif',
+        $this->tenantId = Tenant::create([
+            'nama' => 'Test Koperasi',
+            'email' => 'test@koperasi.local',
+            'status' => 'aktif',
         ])->id;
     }
 
     private function createUser(string $email = 'anggota@test.local'): User
     {
         return User::factory()->create([
-            'email'     => $email,
-            'password'  => bcrypt('secret123'),
-            'name'      => 'Anggota Test',
+            'email' => $email,
+            'password' => bcrypt('secret123'),
+            'name' => 'Anggota Test',
             'tenant_id' => $this->tenantId,
         ]);
     }
@@ -38,13 +39,14 @@ class PortalTest extends TestCase
     private function createAnggotaForUser(User $user): Anggota
     {
         $this->anggotaCounter++;
+
         return Anggota::create([
-            'tenant_id'     => $this->tenantId,
+            'tenant_id' => $this->tenantId,
             'nomor_anggota' => sprintf('AGT-%03d', $this->anggotaCounter),
-            'nama'          => $user->name,
-            'email'         => $user->email,
-            'user_id'       => $user->id,
-            'status'        => 'aktif',
+            'nama' => $user->name,
+            'email' => $user->email,
+            'user_id' => $user->id,
+            'status' => 'aktif',
             'tanggal_masuk' => now(),
         ]);
     }

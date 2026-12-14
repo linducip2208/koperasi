@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\AnggaranResource\Pages;
 use App\Filament\Concerns\HasRoleAccess;
+use App\Filament\Resources\AnggaranResource\Pages;
 use App\Models\Anggaran;
 use App\Models\Coa;
 use Filament\Forms;
@@ -15,14 +15,21 @@ use Filament\Tables\Table;
 class AnggaranResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'jurnal';
 
     protected static ?string $model = Anggaran::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-chart-pie';
+
     protected static ?string $navigationGroup = 'ACCOUNTING';
+
     protected static ?string $navigationLabel = 'Anggaran (Budget)';
+
     protected static ?string $modelLabel = 'Anggaran';
+
     protected static ?string $pluralModelLabel = 'Anggaran';
+
     protected static ?int $navigationSort = 33;
 
     public static function form(Form $form): Form
@@ -90,9 +97,9 @@ class AnggaranResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListAnggarans::route('/'),
+            'index' => Pages\ListAnggarans::route('/'),
             'create' => Pages\CreateAnggaran::route('/create'),
-            'edit'   => Pages\EditAnggaran::route('/{record}/edit'),
+            'edit' => Pages\EditAnggaran::route('/{record}/edit'),
         ];
     }
 }

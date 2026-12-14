@@ -22,17 +22,17 @@ class ProdukSimpanan extends Model
     ];
 
     protected $casts = [
-        'setoran_minimum'    => 'integer',
-        'setoran_wajib'      => 'integer',
-        'saldo_minimum'      => 'integer',
+        'setoran_minimum' => 'integer',
+        'setoran_wajib' => 'integer',
+        'saldo_minimum' => 'integer',
         'bunga_persen_tahun' => 'decimal:4',
-        'nisbah_anggota'     => 'decimal:2',
-        'nisbah_koperasi'    => 'decimal:2',
-        'boleh_tarik'        => 'boolean',
-        'berjangka'          => 'boolean',
-        'auto_potong_shu'    => 'boolean',
-        'aktif'              => 'boolean',
-        'meta'               => 'array',
+        'nisbah_anggota' => 'decimal:2',
+        'nisbah_koperasi' => 'decimal:2',
+        'boleh_tarik' => 'boolean',
+        'berjangka' => 'boolean',
+        'auto_potong_shu' => 'boolean',
+        'aktif' => 'boolean',
+        'meta' => 'array',
     ];
 
     public function isSyariah(): bool

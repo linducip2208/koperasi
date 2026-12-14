@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 class AppLicenseStatus extends Command
 {
     protected $signature = 'app:license-status';
+
     protected $description = 'Tampilkan status lisensi instalasi ini';
 
     public function handle(LicenseClient $client): int

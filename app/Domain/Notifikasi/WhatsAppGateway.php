@@ -23,7 +23,7 @@ class WhatsAppGateway
         return match ($provider) {
             'fonnte' => new FonnteProvider($apiKey),
             'wablas' => new WablasProvider($apiKey, $apiUrl),
-            default => new LogProvider(),
+            default => new LogProvider,
         };
     }
 
@@ -32,6 +32,7 @@ class WhatsAppGateway
         $apiKey = Setting::get('wa_api_key', '', 'notifikasi');
         if (empty($apiKey)) {
             Log::warning('WhatsApp API key kosong — skip kirim');
+
             return false;
         }
 
@@ -41,6 +42,7 @@ class WhatsAppGateway
             return self::driver()->send($phone, $message);
         } catch (\Throwable $e) {
             Log::error('WA send error: '.class_basename($e));
+
             return false;
         }
     }
@@ -49,11 +51,12 @@ class WhatsAppGateway
     {
         $phone = preg_replace('/\D/', '', $phone);
         if (str_starts_with($phone, '0')) {
-            return '62' . substr($phone, 1);
+            return '62'.substr($phone, 1);
         }
         if (! str_starts_with($phone, '62')) {
-            return '62' . $phone;
+            return '62'.$phone;
         }
+
         return $phone;
     }
 }

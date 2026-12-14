@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\TiketResource\Pages;
 use App\Models\Tiket;
 use Filament\Forms;
@@ -9,18 +10,25 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class TiketResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'setting';
+
     protected static ?string $model = Tiket::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-ticket';
+
     protected static ?string $navigationGroup = 'SYSTEM';
+
     protected static ?string $navigationLabel = 'Tiket Support';
+
     protected static ?string $modelLabel = 'Tiket';
+
     protected static ?string $pluralModelLabel = 'Tiket Support';
+
     protected static ?int $navigationSort = 95;
 
     public static function form(Form $form): Form
@@ -82,9 +90,9 @@ class TiketResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListTikets::route('/'),
+            'index' => Pages\ListTikets::route('/'),
             'create' => Pages\CreateTiket::route('/create'),
-            'edit'   => Pages\EditTiket::route('/{record}/edit'),
+            'edit' => Pages\EditTiket::route('/{record}/edit'),
         ];
     }
 }

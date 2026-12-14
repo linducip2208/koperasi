@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\AsuransiKlaimResource\Pages;
 use App\Models\AsuransiKlaim;
 use App\Models\AsuransiPolis;
@@ -10,19 +11,25 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class AsuransiKlaimResource extends Resource
 {
     use HasRoleAccess;
 
     protected static ?string $permissionModule = 'asuransi';
+
     protected static ?string $model = AsuransiKlaim::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-check';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Klaim Asuransi';
+
     protected static ?string $modelLabel = 'Klaim Asuransi';
+
     protected static ?string $pluralModelLabel = 'Klaim Asuransi';
+
     protected static ?int $navigationSort = 63;
 
     public static function form(Form $form): Form
@@ -31,14 +38,14 @@ class AsuransiKlaimResource extends Resource
             Forms\Components\Section::make('Identitas Klaim')->schema([
                 Forms\Components\Grid::make(2)->schema([
                     Forms\Components\Select::make('polis_id')->label('Polis')
-                        ->options(fn () => AsuransiPolis::with('anggota')->where('status', 'aktif')->limit(100)->get()->mapWithKeys(fn ($p) => [$p->id => $p->nomor_polis . ' — ' . ($p->anggota->nama ?? '')]))
+                        ->options(fn () => AsuransiPolis::with('anggota')->where('status', 'aktif')->limit(100)->get()->mapWithKeys(fn ($p) => [$p->id => $p->nomor_polis.' — '.($p->anggota->nama ?? '')]))
                         ->searchable()->required(),
                     Forms\Components\Select::make('status')->options([
-                        'pengajuan'  => 'Pengajuan',
+                        'pengajuan' => 'Pengajuan',
                         'verifikasi' => 'Verifikasi',
-                        'disetujui'  => 'Disetujui',
-                        'dibayar'    => 'Sudah Dibayar',
-                        'ditolak'    => 'Ditolak',
+                        'disetujui' => 'Disetujui',
+                        'dibayar' => 'Sudah Dibayar',
+                        'ditolak' => 'Ditolak',
                     ])->default('pengajuan')->required(),
                     Forms\Components\DatePicker::make('tanggal_kejadian')->required(),
                     Forms\Components\DatePicker::make('tanggal_pengajuan')->required()->default(now()),
@@ -79,9 +86,9 @@ class AsuransiKlaimResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListAsuransiKlaims::route('/'),
+            'index' => Pages\ListAsuransiKlaims::route('/'),
             'create' => Pages\CreateAsuransiKlaim::route('/create'),
-            'edit'   => Pages\EditAsuransiKlaim::route('/{record}/edit'),
+            'edit' => Pages\EditAsuransiKlaim::route('/{record}/edit'),
         ];
     }
 }

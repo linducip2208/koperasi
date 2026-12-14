@@ -4,7 +4,6 @@ namespace App\Filament\Widgets;
 
 use App\Models\Pinjaman;
 use App\Models\Simpanan;
-use App\Filament\Widgets\DashboardWidgetFilter;
 use Filament\Widgets\Widget;
 
 class FinancialHealthWidget extends Widget
@@ -12,7 +11,9 @@ class FinancialHealthWidget extends Widget
     use DashboardWidgetFilter;
 
     protected static ?int $sort = 6;
+
     protected int|string|array $columnSpan = 1;
+
     protected static string $view = 'filament.widgets.financial-health';
 
     public function getViewData(): array
@@ -50,15 +51,15 @@ class FinancialHealthWidget extends Widget
             $healthScore >= 70 => ['grade' => 'B', 'label' => 'Sehat', 'color' => 'blue'],
             $healthScore >= 55 => ['grade' => 'C', 'label' => 'Cukup', 'color' => 'amber'],
             $healthScore >= 40 => ['grade' => 'D', 'label' => 'Perlu Perhatian', 'color' => 'orange'],
-            default            => ['grade' => 'E', 'label' => 'Tidak Sehat', 'color' => 'rose'],
+            default => ['grade' => 'E', 'label' => 'Tidak Sehat', 'color' => 'rose'],
         };
 
         return [
             'healthScore' => $healthScore,
-            'grade'       => $grade,
-            'npl'         => $npl,
-            'ldr'         => $ldr,
-            'totalAset'   => $totalSimpanan + $totalPinjaman,
+            'grade' => $grade,
+            'npl' => $npl,
+            'ldr' => $ldr,
+            'totalAset' => $totalSimpanan + $totalPinjaman,
         ];
     }
 

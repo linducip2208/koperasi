@@ -18,11 +18,17 @@ class YearEndClosingPage extends Page
     use HasTranslatedNav;
 
     protected static ?string $permissionModule = 'jurnal';
+
     protected static ?string $navKey = 'Tutup Tahun Buku';
+
     protected static ?string $navigationIcon = 'heroicon-o-lock-closed';
+
     protected static ?string $navigationGroup = 'ACCOUNTING';
+
     protected static ?string $navigationLabel = 'Tutup Tahun Buku';
+
     protected static ?string $title = 'Tutup Tahun Buku';
+
     protected static ?int $navigationSort = 45;
 
     protected static string $view = 'filament.pages.year-end-closing';

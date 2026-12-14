@@ -31,7 +31,10 @@ class MemberDocument extends Model
             ->useLogName('documents');
     }
 
-    public function anggota() { return $this->belongsTo(Anggota::class); }
+    public function anggota()
+    {
+        return $this->belongsTo(Anggota::class);
+    }
 
     public function isExpired(): bool
     {

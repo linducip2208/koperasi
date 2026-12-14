@@ -4,7 +4,10 @@ namespace App\Domain\Akuntansi;
 
 use App\Models\Coa;
 use App\Models\JurnalDetail;
+use App\Models\Pinjaman;
+use App\Models\Simpanan;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class LaporanKeuanganService
 {
@@ -23,19 +26,27 @@ class LaporanKeuanganService
     public static function ledgerMap(?string $dari, string $sampai, ?int $cabangId = null, bool $periodOnly = false): array
     {
         $key = ($periodOnly ? 'P' : 'B')."|{$dari}|{$sampai}|{$cabangId}";
-        if (isset(self::$ledgerCache[$key])) return self::$ledgerCache[$key];
+        if (isset(self::$ledgerCache[$key])) {
+            return self::$ledgerCache[$key];
+        }
 
         $rows = JurnalDetail::query()
             ->selectRaw('coa_id, COALESCE(SUM(debit),0) as d, COALESCE(SUM(kredit),0) as k')
             ->whereHas('jurnal', function ($q) use ($dari, $sampai, $periodOnly, $cabangId) {
                 $q->where('is_posted', true)->whereDate('tanggal', '<=', $sampai);
-                if ($periodOnly && $dari) $q->whereDate('tanggal', '>=', $dari);
-                if ($cabangId) $q->where('cabang_id', $cabangId);
+                if ($periodOnly && $dari) {
+                    $q->whereDate('tanggal', '>=', $dari);
+                }
+                if ($cabangId) {
+                    $q->where('cabang_id', $cabangId);
+                }
             })
             ->groupBy('coa_id')->get();
 
         $map = [];
-        foreach ($rows as $r) $map[$r->coa_id] = ['debit' => (int) $r->d, 'kredit' => (int) $r->k];
+        foreach ($rows as $r) {
+            $map[$r->coa_id] = ['debit' => (int) $r->d, 'kredit' => (int) $r->k];
+        }
 
         return self::$ledgerCache[$key] = $map;
     }
@@ -61,29 +72,29 @@ class LaporanKeuanganService
     public static function neraca(string $sampai, ?int $cabangId = null): array
     {
         return [
-            'tanggal'   => $sampai,
+            'tanggal' => $sampai,
             'cabang_id' => $cabangId,
-            'aset'      => self::groupSaldo('aset', null, $sampai, $cabangId),
+            'aset' => self::groupSaldo('aset', null, $sampai, $cabangId),
             'kewajiban' => self::groupSaldo('kewajiban', null, $sampai, $cabangId),
-            'ekuitas'   => self::groupSaldo('ekuitas', null, $sampai, $cabangId),
+            'ekuitas' => self::groupSaldo('ekuitas', null, $sampai, $cabangId),
         ];
     }
 
     public static function labaRugi(string $dari, string $sampai, ?int $cabangId = null): array
     {
         $pendapatan = self::groupSaldo('pendapatan', $dari, $sampai, $cabangId);
-        $beban      = self::groupSaldo('beban', $dari, $sampai, $cabangId);
+        $beban = self::groupSaldo('beban', $dari, $sampai, $cabangId);
 
         $totalPendapatan = collect($pendapatan)->sum('saldo');
-        $totalBeban      = collect($beban)->sum('saldo');
+        $totalBeban = collect($beban)->sum('saldo');
 
         return [
-            'periode'         => "{$dari} s/d {$sampai}",
-            'pendapatan'      => $pendapatan,
-            'beban'           => $beban,
-            'total_pendapatan'=> $totalPendapatan,
-            'total_beban'     => $totalBeban,
-            'shu'             => $totalPendapatan - $totalBeban,
+            'periode' => "{$dari} s/d {$sampai}",
+            'pendapatan' => $pendapatan,
+            'beban' => $beban,
+            'total_pendapatan' => $totalPendapatan,
+            'total_beban' => $totalBeban,
+            'shu' => $totalPendapatan - $totalBeban,
         ];
     }
 
@@ -106,10 +117,10 @@ class LaporanKeuanganService
             ->sum('kredit');
 
         return [
-            'periode'   => "{$dari} s/d {$sampai}",
-            'masuk'     => $masuk,
-            'keluar'    => $keluar,
-            'net'       => $masuk - $keluar,
+            'periode' => "{$dari} s/d {$sampai}",
+            'masuk' => $masuk,
+            'keluar' => $keluar,
+            'net' => $masuk - $keluar,
         ];
     }
 
@@ -187,11 +198,11 @@ class LaporanKeuanganService
         };
 
         // Segmen unit usaha (ringkas, tanpa filter cabang ganda)
-        $simpanan = \App\Models\Simpanan::query()
+        $simpanan = Simpanan::query()
             ->selectRaw('COUNT(*) as jml, COALESCE(SUM(saldo),0) as total')
             ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
             ->first();
-        $pinjaman = \App\Models\Pinjaman::query()
+        $pinjaman = Pinjaman::query()
             ->selectRaw('COUNT(*) as jml, COALESCE(SUM(saldo_pokok),0) as outstanding')
             ->where('status', 'aktif')
             ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
@@ -251,7 +262,9 @@ class LaporanKeuanganService
         $lines = JurnalDetail::where('coa_id', $coa->id)
             ->whereHas('jurnal', function ($q) use ($dari, $sampai, $cabangId) {
                 $q->where('is_posted', true)->whereDate('tanggal', '>=', $dari)->whereDate('tanggal', '<=', $sampai);
-                if ($cabangId) $q->where('cabang_id', $cabangId);
+                if ($cabangId) {
+                    $q->where('cabang_id', $cabangId);
+                }
             })
             ->with('jurnal')
             ->orderBy('id')
@@ -292,6 +305,7 @@ class LaporanKeuanganService
                 } elseif ($saldo < 0) {
                     $c->saldo_normal === 'debit' ? $kredit = -$saldo : $debit = -$saldo;
                 }
+
                 return ['kode' => $c->kode, 'nama' => $c->nama, 'debit' => $debit, 'kredit' => $kredit];
             })->filter(fn ($r) => $r['debit'] != 0 || $r['kredit'] != 0)->values()->all();
 
@@ -307,10 +321,10 @@ class LaporanKeuanganService
      */
     public static function agingPiutang(string $sampai, ?int $cabangId = null): array
     {
-        $diffExpr = \Illuminate\Support\Facades\DB::getDriverName() === 'sqlite'
-            ? "CAST(julianday(?) - julianday(tanggal_jatuh_tempo) AS INTEGER)"
+        $diffExpr = DB::getDriverName() === 'sqlite'
+            ? 'CAST(julianday(?) - julianday(tanggal_jatuh_tempo) AS INTEGER)'
             : 'DATEDIFF(?, tanggal_jatuh_tempo)';
-        $rows = \App\Models\Pinjaman::with(['anggota', 'produk'])
+        $rows = Pinjaman::with(['anggota', 'produk'])
             ->whereIn('status', ['aktif', 'macet'])
             ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
             ->get()->map(function ($p) use ($sampai, $diffExpr) {
@@ -327,6 +341,7 @@ class LaporanKeuanganService
                     $maxTelat <= 90 => 'diragukan_61_90',
                     default => 'macet_90_plus',
                 };
+
                 return [
                     'nomor_akad' => $p->nomor_akad,
                     'anggota' => $p->anggota->nama ?? '—',
@@ -366,6 +381,7 @@ class LaporanKeuanganService
             foreach ($all->where('parent_id', $id) as $child) {
                 $total += $rollup($child->id);
             }
+
             return $total;
         };
 

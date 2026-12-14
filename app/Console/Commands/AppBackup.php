@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Artisan;
 class AppBackup extends Command
 {
     protected $signature = 'app:backup {--full : Backup penuh (DB + files), default hanya DB}';
+
     protected $description = 'Backup manual aman (dipakai sebelum update / operasi destruktif)';
 
     public function handle(): int
@@ -21,10 +22,12 @@ class AppBackup extends Command
 
         if ($code !== 0) {
             $this->error('Backup GAGAL. Jangan lanjutkan update.');
+
             return self::FAILURE;
         }
 
         $this->info('Backup selesai OK.');
+
         return self::SUCCESS;
     }
 }

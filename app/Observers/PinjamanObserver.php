@@ -12,12 +12,12 @@ class PinjamanObserver
 
     public function updated(Pinjaman $pinjaman): void
     {
-        if (!$pinjaman->wasChanged('tanggal_pencairan') || empty($pinjaman->tanggal_pencairan)) {
+        if (! $pinjaman->wasChanged('tanggal_pencairan') || empty($pinjaman->tanggal_pencairan)) {
             return;
         }
 
         $anggota = $pinjaman->anggota;
-        if (!$anggota || empty($anggota->telp)) {
+        if (! $anggota || empty($anggota->telp)) {
             return;
         }
 
@@ -29,7 +29,7 @@ class PinjamanObserver
                 (int) $pinjaman->tenor,
             );
         } catch (\Throwable $e) {
-            Log::warning('[WhatsApp Notif Pencairan] gagal: ' . $e->getMessage());
+            Log::warning('[WhatsApp Notif Pencairan] gagal: '.$e->getMessage());
         }
     }
 }

@@ -20,8 +20,8 @@ class SimpananTransaksi extends Model
     ];
 
     protected $casts = [
-        'tanggal'       => 'date',
-        'jumlah'        => 'integer',
+        'tanggal' => 'date',
+        'jumlah' => 'integer',
         'saldo_sebelum' => 'integer',
         'saldo_sesudah' => 'integer',
     ];

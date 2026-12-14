@@ -6,5 +6,6 @@ namespace App\Domain\Notifikasi;
 interface WhatsAppProviderInterface
 {
     public function name(): string;
+
     public function send(string $phone, string $message): bool;
 }

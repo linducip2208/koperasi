@@ -4,31 +4,46 @@ use App\Http\Controllers\ActivationController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\DocsController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\ImportController;
+use App\Http\Controllers\InstallController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PaymentWebhookController;
+use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\ProgrammaticSeoController;
 use App\Http\Controllers\RatController;
+use App\Http\Controllers\ReportExportController;
+use App\Http\Controllers\SimulatorController;
 use App\Http\Controllers\SourceCodeSeoController;
+use App\Models\Anggota;
+use App\Models\BlogPost;
+use App\Models\TokoPenjualan;
+use App\Support\CooperativeContext;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('landing');
-Route::get('/demo', [\App\Http\Controllers\DemoController::class, 'index'])->name('demo');
+Route::get('/demo', [DemoController::class, 'index'])->name('demo');
 Route::get('/docs', [DocsController::class, 'index'])->name('docs');
 
 /* ===== Installer standalone (terkunci otomatis setelah selesai) ===== */
 Route::prefix('install')->name('install.')->group(function () {
-    Route::get('/{step?}', [\App\Http\Controllers\InstallController::class, 'show'])
+    Route::get('/{step?}', [InstallController::class, 'show'])
         ->where('step', '[a-z]+')->name('show');
-    Route::post('/{step}', [\App\Http\Controllers\InstallController::class, 'store'])
+    Route::post('/{step}', [InstallController::class, 'store'])
         ->where('step', '[a-z]+')->name('store');
 });
 
 // Blog — feed.xml HARUS sebelum {slug} agar tidak tertangkap sebagai slug artikel.
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/feed.xml', function () {
-    $posts = \App\Models\BlogPost::with('category')->published()->latest('published_at')->limit(20)->get();
+    $posts = BlogPost::with('category')->published()->latest('published_at')->limit(20)->get();
+
     return response()->view('blog.feed', ['posts' => $posts])->header('Content-Type', 'application/xml');
 })->name('blog.feed');
 Route::get('/blog/category/{slug}', [BlogController::class, 'category'])->name('blog.category');
@@ -45,68 +60,72 @@ Route::redirect('/login', '/portal/login')->name('login');
 
 /* Kartu anggota dengan QR Code (printable) — pemilik atau staf berizin. */
 Route::get('/anggota/{id}/kartu', function ($id) {
-    $anggota = \App\Models\Anggota::findOrFail($id);
-    $user = \Illuminate\Support\Facades\Auth::user();
-    $milikSendiri = $user && \App\Models\Anggota::where('user_id', $user->id)->where('id', $anggota->id)->exists();
+    $anggota = Anggota::findOrFail($id);
+    $user = Auth::user();
+    $milikSendiri = $user && Anggota::where('user_id', $user->id)->where('id', $anggota->id)->exists();
     if (! $milikSendiri && ! $user->can('anggota.view')) {
         abort(403, 'Tidak berhak melihat kartu anggota ini.');
     }
+
     return view('anggota.kartu', ['anggota' => $anggota]);
 })->middleware('auth')->name('anggota.kartu');
 
 /* Theme switcher — simpan pilihan tampilan admin di session */
-Route::get('/admin/theme/{name}', function (string $name, \Illuminate\Http\Request $request) {
+Route::get('/admin/theme/{name}', function (string $name, Request $request) {
     $themes = array_keys(config('koperasi-theme.themes'));
     if (in_array($name, $themes, true)) {
         $request->session()->put('koperasi_theme', $name);
     }
+
     return back();
 })->middleware('web')->name('admin.theme.switch');
 
-
 /* ===== Document PDF (kuitansi, kontrak, slip, invoice) ===== */
 Route::middleware(['auth'])->prefix('dokumen')->name('dokumen.')->group(function () {
-    Route::get('/anggota-doc/{id}', [\App\Http\Controllers\DocumentController::class, 'memberDoc'])->name('anggota');
-    Route::get('/kuitansi-setoran/{tx}', [\App\Http\Controllers\DocumentController::class, 'kuitansiSetoran'])->name('kuitansi');
-    Route::get('/kontrak-pinjaman/{p}', [\App\Http\Controllers\DocumentController::class, 'kontrakPinjaman'])->name('kontrak');
-    Route::get('/slip-cicilan/{bayar}', [\App\Http\Controllers\DocumentController::class, 'slipCicilan'])->name('slip');
-    Route::get('/invoice-penjualan/{jual}', [\App\Http\Controllers\DocumentController::class, 'invoicePenjualan'])->name('invoice');
+    Route::get('/anggota-doc/{id}', [DocumentController::class, 'memberDoc'])->name('anggota');
+    Route::get('/kuitansi-setoran/{tx}', [DocumentController::class, 'kuitansiSetoran'])->name('kuitansi');
+    Route::get('/kontrak-pinjaman/{p}', [DocumentController::class, 'kontrakPinjaman'])->name('kontrak');
+    Route::get('/slip-cicilan/{bayar}', [DocumentController::class, 'slipCicilan'])->name('slip');
+    Route::get('/invoice-penjualan/{jual}', [DocumentController::class, 'invoicePenjualan'])->name('invoice');
+    Route::get('/akad-pinjaman/{id}', [DocumentController::class, 'akadDokumen'])->name('akad');
 });
 
 /* ===== Struk thermal POS — auto-print 58mm/80mm (pemilik atau kasir) ===== */
 Route::get('/struk/penjualan/{id}/{size?}', function ($id, $size = '58') {
-    $jual = \App\Models\TokoPenjualan::with(['anggota', 'detail.barang'])->findOrFail($id);
-    $user = \Illuminate\Support\Facades\Auth::user();
-    $anggotaId = $user ? \App\Models\Anggota::where('user_id', $user->id)->value('id') : null;
+    $jual = TokoPenjualan::with(['anggota', 'detail.barang'])->findOrFail($id);
+    $user = Auth::user();
+    $anggotaId = $user ? Anggota::where('user_id', $user->id)->value('id') : null;
     $milikSendiri = $anggotaId && (int) $jual->anggota_id === (int) $anggotaId;
     if (! $milikSendiri && ! $user->can('pos.view')) {
         abort(403, 'Tidak berhak melihat struk ini.');
     }
-    $width = in_array($size, ['58','80']) ? (int)$size : 58;
-    return view('struk.thermal', ['jual' => $jual, 'tenant' => \App\Support\CooperativeContext::current(), 'width' => $width]);
+    $width = in_array($size, ['58', '80']) ? (int) $size : 58;
+
+    return view('struk.thermal', ['jual' => $jual, 'tenant' => CooperativeContext::current(), 'width' => $width]);
 })->middleware('auth')->name('struk.penjualan');
 
 /* Diagnostic page — hanya admin berizin (berisi info sensitif environment). */
 Route::get('/diagnose', function () {
-    if (! \Illuminate\Support\Facades\Auth::user()->can('setting.view')) {
+    if (! Auth::user()->can('setting.view')) {
         abort(403, 'Hanya administrator.');
     }
-    \Illuminate\Support\Facades\Artisan::call('koperasi:diagnose-auth');
-    $output = \Illuminate\Support\Facades\Artisan::output();
+    Artisan::call('koperasi:diagnose-auth');
+    $output = Artisan::output();
     // Strip ANSI color codes
     $clean = preg_replace('/\x1b\[[0-9;]*m/', '', $output);
-    return response('<!DOCTYPE html><html><head><title>Diagnostic — Koperasi App</title>' .
-        '<style>body{font-family:Consolas,monospace;background:#0f172a;color:#e2e8f0;padding:2rem;line-height:1.6}' .
-        'pre{white-space:pre-wrap;word-break:break-word}.ok{color:#10b981}.fail{color:#ef4444}.section{color:#06b6d4;font-weight:bold}' .
-        'a{color:#10b981;text-decoration:none;font-weight:bold}a:hover{text-decoration:underline}</style></head><body>' .
-        '<h1>🔬 Auth Diagnostic Report</h1><pre>' . htmlspecialchars($clean) . '</pre>' .
-        '<hr><p><a href="/admin/login">→ Coba login Filament</a> · <a href="/login-admin">→ Coba login simple</a></p>' .
+
+    return response('<!DOCTYPE html><html><head><title>Diagnostic — Koperasi App</title>'.
+        '<style>body{font-family:Consolas,monospace;background:#0f172a;color:#e2e8f0;padding:2rem;line-height:1.6}'.
+        'pre{white-space:pre-wrap;word-break:break-word}.ok{color:#10b981}.fail{color:#ef4444}.section{color:#06b6d4;font-weight:bold}'.
+        'a{color:#10b981;text-decoration:none;font-weight:bold}a:hover{text-decoration:underline}</style></head><body>'.
+        '<h1>🔬 Auth Diagnostic Report</h1><pre>'.htmlspecialchars($clean).'</pre>'.
+        '<hr><p><a href="/admin/login">→ Coba login Filament</a> · <a href="/login-admin">→ Coba login simple</a></p>'.
         '</body></html>');
 })->middleware(['auth'])->name('diagnose');
 
 /* Reset session sendiri (POST + auth + CSRF). Dipakai saat ada masalah login di browser. */
-Route::post('/clear-session', function (\Illuminate\Http\Request $request) {
-    \Illuminate\Support\Facades\Auth::logout();
+Route::post('/clear-session', function (Request $request) {
+    Auth::logout();
     $request->session()->invalidate();
     $request->session()->regenerateToken();
 
@@ -116,36 +135,40 @@ Route::post('/clear-session', function (\Illuminate\Http\Request $request) {
 /* Login admin alternatif (super-simple, plain HTML, no Filament/Livewire dep)
    — fallback kalau Filament login broken di sisi user. */
 Route::get('/login-admin', function () {
-    if (\Illuminate\Support\Facades\Auth::check()) {
+    if (Auth::check()) {
         return redirect('/admin');
     }
+
     return view('auth.simple-login');
 })->name('admin.simple-login');
 
 /* Filament admin/login fallback (non-JS) — form menyertakan @csrf normal.
    CSRF tetap aktif: login-CSRF dicegah, brute force dibatasi rate limiter. */
-Route::post('/admin/login', function (\Illuminate\Http\Request $request) {
+Route::post('/admin/login', function (Request $request) {
     $request->validate([
-        'email'    => ['required', 'email'],
+        'email' => ['required', 'email'],
         'password' => ['required'],
     ]);
 
-    $key = 'login.' . $request->ip();
-    if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($key, 5)) {
-        $seconds = \Illuminate\Support\Facades\RateLimiter::availableIn($key);
+    $key = 'login.'.$request->ip();
+    if (RateLimiter::tooManyAttempts($key, 5)) {
+        $seconds = RateLimiter::availableIn($key);
+
         return back()->withErrors(['email' => "Terlalu banyak percobaan login. Coba lagi dalam {$seconds} detik."]);
     }
 
-    if (\Illuminate\Support\Facades\Auth::attempt(
+    if (Auth::attempt(
         $request->only('email', 'password'),
         (bool) $request->boolean('remember')
     )) {
-        \Illuminate\Support\Facades\RateLimiter::clear($key);
+        RateLimiter::clear($key);
         $request->session()->regenerate();
+
         return redirect()->intended('/admin');
     }
 
-    \Illuminate\Support\Facades\RateLimiter::hit($key, 60);
+    RateLimiter::hit($key, 60);
+
     return back()->withErrors(['email' => 'Email atau password salah.'])->withInput($request->only('email'));
 })
     ->middleware('throttle:10,1')
@@ -186,7 +209,7 @@ Route::get('/akad-syariah/{akad}/di/{kota}', [ProgrammaticSeoController::class, 
 Route::get('/panduan/{slug}/di-{kota}', [ProgrammaticSeoController::class, 'panduanKota'])
     ->where('slug', '[a-z0-9-]+')->where('kota', '[a-z0-9-]+')->name('seo.panduan-kota');
 
-Route::get('/simulasi-pinjaman', [\App\Http\Controllers\SimulatorController::class, 'show'])->name('seo.simulator');
+Route::get('/simulasi-pinjaman', [SimulatorController::class, 'show'])->name('seo.simulator');
 
 // ===== SOURCE CODE MARKETING PSEO (30% = ~300K pages) =====
 Route::get('/beli-aplikasi-koperasi', [SourceCodeSeoController::class, 'landing'])->name('seo.source-landing');
@@ -208,8 +231,8 @@ Route::get('/aplikasi-koperasi/kecamatan/{kecamatan}/{jenis}/{akad}', [Programma
 Route::get('/{kota}/koperasi-{jenis}-{akad}', [ProgrammaticSeoController::class, 'kotaJenisAkad'])
     ->where('kota', '[a-z0-9-]+')->where('jenis', '[a-z0-9-]+')->where('akad', '[a-z0-9-]+')->name('seo.kota-jenis-akad');
 
-Route::get('/daftar', [\App\Http\Controllers\PendaftaranController::class, 'show'])->name('pendaftaran.show');
-Route::post('/daftar', [\App\Http\Controllers\PendaftaranController::class, 'submit'])->name('pendaftaran.submit');
+Route::get('/daftar', [PendaftaranController::class, 'show'])->name('pendaftaran.show');
+Route::post('/daftar', [PendaftaranController::class, 'submit'])->name('pendaftaran.submit');
 
 Route::prefix('activation')->name('activation.')->group(function () {
     Route::get('/', [ActivationController::class, 'show'])->name('show');
@@ -230,6 +253,7 @@ Route::prefix('portal')->name('portal.')->group(function () {
         Route::get('/simpanan', [PortalController::class, 'simpanan'])->name('simpanan');
         Route::get('/statement', [PortalController::class, 'statement'])->name('statement');
         Route::get('/pinjaman', [PortalController::class, 'pinjaman'])->name('pinjaman');
+        Route::get('/syariah', [PortalController::class, 'syariah'])->name('syariah');
         Route::get('/transaksi', [PortalController::class, 'transaksi'])->name('transaksi');
         Route::get('/profil', [PortalController::class, 'profil'])->name('profil');
         Route::post('/profil', [PortalController::class, 'updateProfil'])->name('profil.update');
@@ -266,17 +290,17 @@ Route::middleware('auth')->prefix('laporan')->name('laporan.')->group(function (
 
 /* ===== Report Center export (otorisasi granular di ReportRunner) ===== */
 Route::middleware('auth')->prefix('reports')->name('reports.')->group(function () {
-    Route::get('/export/{key}/{format}', [\App\Http\Controllers\ReportExportController::class, 'export'])
+    Route::get('/export/{key}/{format}', [ReportExportController::class, 'export'])
         ->where('format', 'pdf|excel|csv')
         ->name('export');
 });
 
 /* ===== Import Center (otorisasi di controller; finansial perlu reports.import_financial) ===== */
 Route::middleware('auth')->prefix('imports')->name('imports.')->group(function () {
-    Route::get('/template/{tipe}', [\App\Http\Controllers\ImportController::class, 'template'])->name('template');
-    Route::post('/upload/{tipe}', [\App\Http\Controllers\ImportController::class, 'upload'])->name('upload');
-    Route::post('/confirm/{batch}', [\App\Http\Controllers\ImportController::class, 'confirm'])->name('confirm');
-    Route::get('/errors/{batch}', [\App\Http\Controllers\ImportController::class, 'errorFile'])->name('errors');
+    Route::get('/template/{tipe}', [ImportController::class, 'template'])->name('template');
+    Route::post('/upload/{tipe}', [ImportController::class, 'upload'])->name('upload');
+    Route::post('/confirm/{batch}', [ImportController::class, 'confirm'])->name('confirm');
+    Route::get('/errors/{batch}', [ImportController::class, 'errorFile'])->name('errors');
 });
 /* ===== E-RAT: QR check-in + Buku Tahunan =====
    Check-in memakai signed URL (dibuat dari admin, kedaluwarsa 30 hari) + throttle.

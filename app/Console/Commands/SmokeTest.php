@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Http\Request;
@@ -21,9 +22,13 @@ class SmokeTest extends Command
     protected $description = 'Crawl semua route GET, deteksi 4xx/5xx, follow link di HTML, report status & error';
 
     private array $results = [];
+
     private array $errorLog = [];
+
     private int $totalTested = 0;
+
     private int $totalPassed = 0;
+
     private int $totalFailed = 0;
 
     public function handle(HttpKernel $kernel): int
@@ -40,13 +45,13 @@ class SmokeTest extends Command
         $max = (int) $this->option('max');
 
         if ($filter) {
-            $needle = '/' . ltrim($filter, '/');
+            $needle = '/'.ltrim($filter, '/');
             $routes = array_filter($routes, fn ($r) => Str::startsWith($r['uri'], $needle));
-            $this->line("   Filter: <fg=yellow>{$needle}</> · Routes match: " . count($routes));
+            $this->line("   Filter: <fg=yellow>{$needle}</> · Routes match: ".count($routes));
         }
 
         $routes = array_slice($routes, 0, $max);
-        $this->line("   Akan test " . count($routes) . " routes");
+        $this->line('   Akan test '.count($routes).' routes');
         $this->newLine();
 
         $bar = $this->output->createProgressBar(count($routes));
@@ -73,9 +78,10 @@ class SmokeTest extends Command
 
     private function loginAsAdmin(): void
     {
-        $user = \App\Models\User::where('email', 'admin@koperasi.local')->first();
-        if (!$user) {
+        $user = User::where('email', 'admin@koperasi.local')->first();
+        if (! $user) {
             $this->warn('⚠ User admin@koperasi.local tidak ditemukan, skip login.');
+
             return;
         }
         Auth::login($user);
@@ -90,7 +96,9 @@ class SmokeTest extends Command
         foreach (Route::getRoutes() as $r) {
             $methods = $r->methods();
             // Skip non-GET routes (smoke test only follows GET)
-            if (!in_array('GET', $methods)) continue;
+            if (! in_array('GET', $methods)) {
+                continue;
+            }
 
             $uri = $r->uri();
             // Skip routes with required params we can't fill (mis. {record}, {filename})
@@ -98,13 +106,20 @@ class SmokeTest extends Command
                 $skipParams = ['record', 'filename', 'tenant', 'token', 'invite', 'pair'];
                 $hasUnfillable = false;
                 foreach ($skipParams as $sp) {
-                    if (str_contains($uri, '{' . $sp . '}')) { $hasUnfillable = true; break; }
+                    if (str_contains($uri, '{'.$sp.'}')) {
+                        $hasUnfillable = true;
+                        break;
+                    }
                 }
-                if ($hasUnfillable) continue;
+                if ($hasUnfillable) {
+                    continue;
+                }
 
                 // Try to fill known param patterns from pseo config
                 $uri = $this->fillKnownParams($uri);
-                if (preg_match('/\{[a-z_]+\}/i', $uri)) continue; // still has unfilled
+                if (preg_match('/\{[a-z_]+\}/i', $uri)) {
+                    continue;
+                } // still has unfilled
             }
 
             // Skip livewire internal endpoints, debugbar, telescope, dll
@@ -112,15 +127,20 @@ class SmokeTest extends Command
             $skipPrefixes = ['_ignition', '_debugbar', 'livewire/', 'sanctum/', 'telescope', 'horizon', '__pair', 'diagnose', 'clear-session'];
             $skipped = false;
             foreach ($skipPrefixes as $sp) {
-                if (str_starts_with($uri, $sp)) { $skipped = true; break; }
+                if (str_starts_with($uri, $sp)) {
+                    $skipped = true;
+                    break;
+                }
             }
-            if ($skipped) continue;
+            if ($skipped) {
+                continue;
+            }
 
             $routes[] = [
-                'uri'     => '/' . ltrim($uri, '/'),
+                'uri' => '/'.ltrim($uri, '/'),
                 'methods' => $methods,
-                'name'    => $r->getName(),
-                'action'  => $r->getActionName(),
+                'name' => $r->getName(),
+                'action' => $r->getActionName(),
             ];
         }
 
@@ -128,7 +148,9 @@ class SmokeTest extends Command
         $seen = [];
         $unique = [];
         foreach ($routes as $r) {
-            if (isset($seen[$r['uri']])) continue;
+            if (isset($seen[$r['uri']])) {
+                continue;
+            }
             $seen[$r['uri']] = true;
             $unique[] = $r;
         }
@@ -136,14 +158,24 @@ class SmokeTest extends Command
         // Sort: public first, then admin, then portal, then pSEO
         usort($unique, function ($a, $b) {
             $rank = function ($u) {
-                if ($u === '/') return 0;
-                if (str_starts_with($u, '/admin')) return 2;
-                if (str_starts_with($u, '/portal')) return 3;
-                if (str_starts_with($u, '/laporan')) return 4;
+                if ($u === '/') {
+                    return 0;
+                }
+                if (str_starts_with($u, '/admin')) {
+                    return 2;
+                }
+                if (str_starts_with($u, '/portal')) {
+                    return 3;
+                }
+                if (str_starts_with($u, '/laporan')) {
+                    return 4;
+                }
+
                 return 1;
             };
             $ra = $rank($a['uri']);
             $rb = $rank($b['uri']);
+
             return $ra <=> $rb ?: strcmp($a['uri'], $b['uri']);
         });
 
@@ -154,23 +186,29 @@ class SmokeTest extends Command
     {
         // Tentukan slug filler tergantung context URI (untuk route yang punya {slug})
         $slugReplacement = null;
-        if (str_contains($uri, '/panduan/')) $slugReplacement = 'cara-mendirikan-koperasi';
-        elseif (str_contains($uri, '/kalkulator/')) $slugReplacement = 'cicilan-pinjaman';
-        elseif (str_contains($uri, '/compare/')) $slugReplacement = 'koperasi-app-vs-siska';
+        if (str_contains($uri, '/panduan/')) {
+            $slugReplacement = 'cara-mendirikan-koperasi';
+        } elseif (str_contains($uri, '/kalkulator/')) {
+            $slugReplacement = 'cicilan-pinjaman';
+        } elseif (str_contains($uri, '/compare/')) {
+            $slugReplacement = 'koperasi-app-vs-siska';
+        }
 
         // Untuk route dengan {slug} tapi context tidak dikenal → jangan fabricate (skip)
-        if (str_contains($uri, '{slug}') && $slugReplacement === null) return $uri;
+        if (str_contains($uri, '{slug}') && $slugReplacement === null) {
+            return $uri;
+        }
 
         return strtr($uri, [
-            '{kota}'       => 'jakarta',
-            '{jenis}'      => 'syariah',
-            '{akad}'       => 'mudharabah',
-            '{slug}'       => $slugReplacement ?? 'demo',
+            '{kota}' => 'jakarta',
+            '{jenis}' => 'syariah',
+            '{akad}' => 'mudharabah',
+            '{slug}' => $slugReplacement ?? 'demo',
             '{competitor}' => 'siska',
         ]);
     }
 
-    private function testRoute(HttpKernel $kernel, array $route): void
+    private function test_route(HttpKernel $kernel, array $route): void
     {
         $start = microtime(true);
         $error = null;
@@ -184,7 +222,7 @@ class SmokeTest extends Command
             $size = strlen($response->getContent() ?? '');
             $kernel->terminate($request, $response);
         } catch (\Throwable $e) {
-            $error = get_class($e) . ': ' . $e->getMessage();
+            $error = get_class($e).': '.$e->getMessage();
             $status = 500;
             $this->errorLog[] = [
                 'uri' => $route['uri'],
@@ -206,30 +244,33 @@ class SmokeTest extends Command
         $isAdminOnAnggotaEndpoint = $status === 404 && $this->option('login')
             && (str_starts_with($route['uri'], '/api/') || str_starts_with($route['uri'], '/portal'));
         $passed = $status >= 200 && $status < 400;
-        $isWarning = !$passed && ($isAuthRelated || $isAdminOnAnggotaEndpoint);
-        $isFailure = !$passed && !$isWarning;
+        $isWarning = ! $passed && ($isAuthRelated || $isAdminOnAnggotaEndpoint);
+        $isFailure = ! $passed && ! $isWarning;
 
         $this->totalTested++;
-        if ($passed) $this->totalPassed++;
-        elseif ($isFailure) $this->totalFailed++;
+        if ($passed) {
+            $this->totalPassed++;
+        } elseif ($isFailure) {
+            $this->totalFailed++;
+        }
 
         $this->results[] = [
-            'uri'      => $route['uri'],
-            'name'     => $route['name'],
-            'status'   => $status,
-            'size'     => $size,
+            'uri' => $route['uri'],
+            'name' => $route['name'],
+            'status' => $status,
+            'size' => $size,
             'duration' => $duration,
-            'passed'   => $passed,
-            'warning'  => $isWarning,
-            'failure'  => $isFailure,
-            'error'    => $error,
+            'passed' => $passed,
+            'warning' => $isWarning,
+            'failure' => $isFailure,
+            'error' => $error,
         ];
     }
 
     private function printReport(): void
     {
         $this->info('═══════════════════════════════════════════════════════════');
-        $this->info("📊 SMOKE TEST REPORT");
+        $this->info('📊 SMOKE TEST REPORT');
         $this->info('═══════════════════════════════════════════════════════════');
         $this->newLine();
 
@@ -251,31 +292,31 @@ class SmokeTest extends Command
 
         // Show real failures detail
         $failures = array_filter($this->results, fn ($r) => $r['failure'] ?? false);
-        if (!empty($failures)) {
+        if (! empty($failures)) {
             $this->error('❌ FAILED ROUTES:');
             $this->newLine();
             foreach ($failures as $f) {
                 $color = $f['status'] >= 500 ? 'red' : 'yellow';
                 $this->line(sprintf('   <fg=%s>[%d]</> %s', $color, $f['status'], $f['uri']));
                 if ($f['error']) {
-                    $this->line('         <fg=gray>' . Str::limit($f['error'], 120) . '</>');
+                    $this->line('         <fg=gray>'.Str::limit($f['error'], 120).'</>');
                 }
                 if ($f['name']) {
-                    $this->line('         <fg=gray>name: ' . $f['name'] . '</>');
+                    $this->line('         <fg=gray>name: '.$f['name'].'</>');
                 }
             }
             $this->newLine();
 
-            if ($this->option('show-errors') && !empty($this->errorLog)) {
+            if ($this->option('show-errors') && ! empty($this->errorLog)) {
                 $this->error('🔬 ERROR DETAILS:');
                 $this->newLine();
                 foreach ($this->errorLog as $e) {
                     $this->line("URI: <fg=yellow>{$e['uri']}</>");
                     $this->line("Error: {$e['error']}");
-                    $this->line("Trace (top 5 lines):");
+                    $this->line('Trace (top 5 lines):');
                     $traceLines = array_slice(explode("\n", $e['trace']), 0, 5);
                     foreach ($traceLines as $line) {
-                        $this->line('  <fg=gray>' . Str::limit($line, 130) . '</>');
+                        $this->line('  <fg=gray>'.Str::limit($line, 130).'</>');
                     }
                     $this->newLine();
                 }
@@ -302,7 +343,7 @@ class SmokeTest extends Command
         $rows = '';
         foreach ($this->results as $r) {
             $statusColor = $r['passed'] ? '#10b981' : ($r['status'] >= 500 ? '#ef4444' : '#f59e0b');
-            $errorCell = $r['error'] ? '<code class="err">' . htmlspecialchars(Str::limit($r['error'], 200)) . '</code>' : '';
+            $errorCell = $r['error'] ? '<code class="err">'.htmlspecialchars(Str::limit($r['error'], 200)).'</code>' : '';
             $rows .= sprintf(
                 '<tr><td><code>%s</code></td><td><span class="badge" style="background:%s">%d</span></td><td>%dms</td><td>%s</td><td>%s</td><td>%s</td></tr>',
                 htmlspecialchars($r['uri']),

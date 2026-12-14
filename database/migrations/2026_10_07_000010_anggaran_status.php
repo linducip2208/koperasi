@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -15,8 +16,8 @@ return new class extends Migration
                 $table->timestamp('approved_at')->nullable()->after('approved_by');
             });
             // Data existing sedang dipakai → anggap disetujui agar laporan tidak kosong.
-            \Illuminate\Support\Facades\DB::table('anggaran')->whereNull('status')->orWhere('status', '')->update(['status' => 'approved']);
-            \Illuminate\Support\Facades\DB::table('anggaran')->where('status', 'draft')->update(['status' => 'approved']);
+            DB::table('anggaran')->whereNull('status')->orWhere('status', '')->update(['status' => 'approved']);
+            DB::table('anggaran')->where('status', 'draft')->update(['status' => 'approved']);
         }
     }
 

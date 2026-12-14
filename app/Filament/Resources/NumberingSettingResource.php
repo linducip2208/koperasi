@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\NumberingSettingResource\Pages;
 use App\Models\NumberingSetting;
 use Filament\Forms;
@@ -9,18 +10,25 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class NumberingSettingResource extends Resource
 {
     use HasRoleAccess;
+
     protected static ?string $permissionModule = 'setting';
+
     protected static ?string $model = NumberingSetting::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-hashtag';
+
     protected static ?string $navigationGroup = 'SYSTEM';
+
     protected static ?string $navigationLabel = 'Format Penomoran';
+
     protected static ?string $modelLabel = 'Format Nomor';
+
     protected static ?string $pluralModelLabel = 'Format Penomoran';
+
     protected static ?int $navigationSort = 94;
 
     public static function form(Form $form): Form
@@ -60,9 +68,9 @@ class NumberingSettingResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListNumberingSettings::route('/'),
+            'index' => Pages\ListNumberingSettings::route('/'),
             'create' => Pages\CreateNumberingSetting::route('/create'),
-            'edit'   => Pages\EditNumberingSetting::route('/{record}/edit'),
+            'edit' => Pages\EditNumberingSetting::route('/{record}/edit'),
         ];
     }
 }

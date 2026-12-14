@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HasRoleAccess;
 use App\Filament\Resources\AsuransiPolisResource\Pages;
 use App\Models\Anggota;
 use App\Models\AsuransiPolis;
@@ -14,19 +15,25 @@ use Filament\Forms\Set;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRoleAccess;
 
 class AsuransiPolisResource extends Resource
 {
     use HasRoleAccess;
 
     protected static ?string $permissionModule = 'asuransi';
+
     protected static ?string $model = AsuransiPolis::class;
+
     protected static ?string $navigationIcon = 'heroicon-o-document-check';
+
     protected static ?string $navigationGroup = 'OPERATIONS';
+
     protected static ?string $navigationLabel = 'Polis Anggota';
+
     protected static ?string $modelLabel = 'Polis Asuransi';
+
     protected static ?string $pluralModelLabel = 'Polis Asuransi';
+
     protected static ?int $navigationSort = 62;
 
     public static function form(Form $form): Form
@@ -50,7 +57,7 @@ class AsuransiPolisResource extends Resource
                         ->getSearchResultsUsing(fn (string $s) => Anggota::where('nama', 'like', "%{$s}%")->limit(30)->pluck('nama', 'id'))
                         ->searchable()->required(),
                     Forms\Components\Select::make('pinjaman_id')->label('Pinjaman terkait (opsional)')
-                        ->options(fn () => Pinjaman::with('anggota')->latest()->limit(50)->get()->mapWithKeys(fn ($p) => [$p->id => $p->nomor_akad . ' — ' . ($p->anggota->nama ?? '')]))
+                        ->options(fn () => Pinjaman::with('anggota')->latest()->limit(50)->get()->mapWithKeys(fn ($p) => [$p->id => $p->nomor_akad.' — '.($p->anggota->nama ?? '')]))
                         ->searchable()->placeholder('Tidak terkait pinjaman'),
                 ]),
             ]),
@@ -104,9 +111,9 @@ class AsuransiPolisResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListAsuransiPolises::route('/'),
+            'index' => Pages\ListAsuransiPolises::route('/'),
             'create' => Pages\CreateAsuransiPolis::route('/create'),
-            'edit'   => Pages\EditAsuransiPolis::route('/{record}/edit'),
+            'edit' => Pages\EditAsuransiPolis::route('/{record}/edit'),
         ];
     }
 }
