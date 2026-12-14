@@ -13,7 +13,8 @@
 /.zed
 /auth.json
 /node_modules
-/public/build
+# Build Vite di-commit agar server produksi bisa langsung memakai aset terbaru
+# /public/build
 /public/hot
 /public/storage
 /storage/*.key

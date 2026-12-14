@@ -1,0 +1,50 @@
+{
+  "resources/css/app.css": {
+    "file": "assets/app-DZHWoQ7c.css",
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "name": "app",
+    "names": [
+      "app.css"
+    ]
+  },
+  "resources/css/filament/admin/theme.css": {
+    "file": "assets/theme-BqNrmnEn.css",
+    "src": "resources/css/filament/admin/theme.css",
+    "isEntry": true,
+    "name": "theme",
+    "names": [
+      "theme.css"
+    ]
+  },
+  "resources/css/koperasi.css": {
+    "file": "assets/koperasi-zf2JRH01.css",
+    "src": "resources/css/koperasi.css",
+    "isEntry": true,
+    "name": "koperasi",
+    "names": [
+      "koperasi.css"
+    ]
+  },
+  "resources/css/tabler-app.css": {
+    "file": "assets/tabler-app-RqIsHSbh.css",
+    "src": "resources/css/tabler-app.css",
+    "isEntry": true,
+    "name": "tabler-app",
+    "names": [
+      "tabler-app.css"
+    ]
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-CWuXP4cJ.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/reports.js": {
+    "file": "assets/reports-CvkZM2pF.js",
+    "name": "reports",
+    "src": "resources/js/reports.js",
+    "isEntry": true
+  }
+}
